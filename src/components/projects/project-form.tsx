@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { CATEGORIES, SKILLS } from "@/lib/constants";
 import { AiEstimateButton } from "@/components/ai/estimate-button";
-import type { FormState } from "./model";
+import { LEVELS, LOCATIONS, projectTypeLabels, type FormState, type ProjectType } from "./model";
 import { buttonClass, inputClass, PreviewNotice, subButtonClass } from "./ui";
 
 export type ProjectFormValues = {
@@ -15,6 +15,14 @@ export type ProjectFormValues = {
   budget: string;
   startDate: string;
   endDate: string;
+  projectType: ProjectType;
+  clientLocation: string;
+  termRole: string;
+  termLevel: string;
+  careerMin: string;
+  careerMax: string;
+  monthlyAmount: string;
+  workLocation: string;
 };
 
 const STEPS = ["기본 정보", "모집 조건", "기술 스택"] as const;
@@ -39,6 +47,8 @@ export function ProjectForm({
   const [step, setStep] = useState(0);
   const [budget, setBudget] = useState(initial?.budget ?? "");
   const [startDate, setStartDate] = useState(initial?.startDate ?? today);
+  // 외주·기간제 (이슈 #58). 고른 유형에 따라 2단계에 보이는 칸이 바뀐다.
+  const [projectType, setProjectType] = useState<ProjectType>(initial?.projectType ?? "outsourcing");
   const formRef = useRef<HTMLFormElement>(null);
   const stepped = mode === "create";
   const visible = (index: number) => !stepped || step === index;
@@ -89,6 +99,22 @@ export function ProjectForm({
             placeholder="무엇을 만들고 싶은지, 원하는 결과물과 참고 자료를 적어 주세요." />
           <span className="text-xs font-normal text-slate-500">10~5,000자</span>
         </label>
+        <fieldset>
+          <legend className="text-sm font-semibold">프로젝트 유형</legend>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {(Object.keys(projectTypeLabels) as ProjectType[]).map((t) => (
+              <label key={t} className="cursor-pointer">
+                <input type="radio" name="project_type" value={t} checked={projectType === t} onChange={() => setProjectType(t)} className="peer sr-only" />
+                <span className="inline-flex rounded-full border border-slate-300 px-4 py-2 text-sm peer-checked:border-teal-800 peer-checked:bg-teal-800 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-teal-600">
+                  {projectTypeLabels[t]}
+                </span>
+              </label>
+            ))}
+          </div>
+          <p className="mt-2 text-xs text-slate-500">
+            {projectType === "term" ? "기간제: 정해진 기간 동안 역할을 맡아 일하는 방식이에요. 월 금액과 근무 위치를 적어요." : "외주: 결과물을 정해 맡기는 방식이에요."}
+          </p>
+        </fieldset>
         <label className="block text-sm font-semibold">카테고리
           <select name="category" required defaultValue={initial?.category ?? ""} className={inputClass}>
             <option value="" disabled>선택해 주세요</option>
@@ -127,6 +153,42 @@ export function ProjectForm({
         </div>
         {lockBudgetAndEnd && (
           <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">지원자가 있어서 예산과 모집 마감일은 바꿀 수 없어요.</p>
+        )}
+        {projectType === "outsourcing" ? (
+          <label className="block text-sm font-semibold">클라이언트 위치 <span className="font-normal text-slate-500">(선택)</span>
+            <select name="client_location" defaultValue={initial?.clientLocation ?? ""} className={inputClass}>
+              <option value="">정하지 않음</option>
+              {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
+            </select>
+          </label>
+        ) : (
+          <div className="grid gap-6 rounded-xl bg-slate-50 p-4 sm:grid-cols-2">
+            <label className="block text-sm font-semibold">역할
+              <input name="term_role" required maxLength={40} defaultValue={initial?.termRole} placeholder="예: 프론트엔드 개발자" className={inputClass} />
+            </label>
+            <label className="block text-sm font-semibold">레벨
+              <select name="term_level" required defaultValue={initial?.termLevel ?? ""} className={inputClass}>
+                <option value="" disabled>선택해 주세요</option>
+                {LEVELS.map((l) => <option key={l} value={l}>{l}</option>)}
+              </select>
+            </label>
+            <div className="text-sm font-semibold">경력 범위 (년) <span className="font-normal text-slate-500">(선택)</span>
+              <div className="mt-2 flex items-center gap-2">
+                <input type="number" name="career_min" min={0} max={50} step={1} defaultValue={initial?.careerMin} aria-label="최소 경력" placeholder="최소" className={inputClass} />
+                <span aria-hidden>~</span>
+                <input type="number" name="career_max" min={0} max={50} step={1} defaultValue={initial?.careerMax} aria-label="최대 경력" placeholder="최대" className={inputClass} />
+              </div>
+            </div>
+            <label className="block text-sm font-semibold">월 금액 (원)
+              <input type="number" name="monthly_amount" required min={0} max={999999999999} step={1} inputMode="numeric" defaultValue={initial?.monthlyAmount} className={inputClass} />
+            </label>
+            <label className="block text-sm font-semibold">근무 위치
+              <select name="work_location" required defaultValue={initial?.workLocation ?? ""} className={inputClass}>
+                <option value="" disabled>선택해 주세요</option>
+                {LOCATIONS.map((l) => <option key={l} value={l}>{l}</option>)}
+              </select>
+            </label>
+          </div>
         )}
       </div>
 

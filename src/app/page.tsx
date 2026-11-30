@@ -4,12 +4,9 @@ import { connection } from "next/server";
 import { CATEGORIES } from "@/lib/constants";
 import { isSupabaseConfigured, searchProjects } from "@/components/projects/server";
 import { buttonClass, Notice, PreviewNotice, ProjectCard, subButtonClass } from "@/components/projects/ui";
-import type { ListParams } from "@/components/projects/model";
+import { BASE_LIST_PARAMS, type ListParams } from "@/components/projects/model";
 
-const LATEST: ListParams = {
-  q: "", category: "", skills: [], budgetMin: null, budgetMax: null,
-  deadlineFrom: "", deadlineTo: "", status: "recruiting", sort: "latest", page: 1,
-};
+const LATEST: ListParams = { ...BASE_LIST_PARAMS, status: "recruiting" };
 
 export default function Home() {
   return (
@@ -38,6 +35,20 @@ export default function Home() {
             </Link>
           ))}
         </nav>
+      </section>
+
+      {/* 문장으로 비슷한 프로젝트 찾기 (이슈 #60) */}
+      <section aria-labelledby="similar" className="mt-12 rounded-2xl border border-slate-200 p-5 sm:p-6">
+        <h2 id="similar" className="text-lg font-bold">만들고 싶은 것을 문장으로 적어 보세요</h2>
+        <p className="mt-1 text-sm text-slate-600">제목·기술·설명이 비슷한 프로젝트를 사례로 찾아 드려요.</p>
+        <form action="/projects/similar" method="get" className="mt-4 flex flex-wrap gap-3">
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">만들고 싶은 것</span>
+            <input name="text" required maxLength={500} placeholder="예: 상품을 검색하고 장바구니에 담는 쇼핑몰을 만들고 싶어요"
+              className="w-full rounded-lg border border-slate-300 bg-background p-3 focus:outline-2 focus:outline-teal-600" />
+          </label>
+          <button type="submit" className={subButtonClass}>비슷한 프로젝트 찾기</button>
+        </form>
       </section>
 
       <section aria-labelledby="latest" className="mt-16">

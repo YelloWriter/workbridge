@@ -53,6 +53,12 @@ async function EditProjectContent({ params }: { params: Promise<{ id: string }> 
         initial={{
           title: project.title, description: project.description, category: project.category, skills: project.skills,
           budget: String(project.budget), startDate: kstDate(project.recruit_start_at), endDate: kstDate(project.recruit_end_at),
+          projectType: project.project_type, clientLocation: project.client_location ?? "",
+          termRole: project.term_role ?? "", termLevel: project.term_level ?? "",
+          careerMin: project.career_min === null ? "" : String(project.career_min),
+          careerMax: project.career_max === null ? "" : String(project.career_max),
+          monthlyAmount: project.monthly_amount === null ? "" : String(project.monthly_amount),
+          workLocation: project.work_location ?? "",
         }}
       />
       <section className="rounded-2xl border border-red-200 p-5">

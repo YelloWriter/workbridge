@@ -59,6 +59,7 @@ export function ProjectCard({ project, footer, statusLabel }: { project: Project
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={project.display_status} label={statusLabel} />
         {isNew(project.created_at, now) && <span className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">NEW</span>}
+        {project.project_type === "term" && <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800">기간제</span>}
         <span className="text-xs text-slate-500">{project.category}</span>
       </div>
       <h2 className="mt-3 text-lg font-semibold leading-snug">
@@ -67,7 +68,17 @@ export function ProjectCard({ project, footer, statusLabel }: { project: Project
       <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{project.description}</p>
       <div className="mt-3"><SkillTags skills={project.skills} /></div>
       <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">
-        <div className="flex gap-1.5"><dt className="text-slate-500">예산</dt><dd className="font-semibold">{money(project.budget)}</dd></div>
+        {project.project_type === "term" ? (
+          <>
+            <div className="flex gap-1.5"><dt className="text-slate-500">월 금액</dt><dd className="font-semibold">{money(project.monthly_amount ?? 0)}</dd></div>
+            <div className="flex gap-1.5"><dt className="text-slate-500">근무</dt><dd>{[project.work_location, project.term_role, project.term_level].filter(Boolean).join(" · ")}</dd></div>
+          </>
+        ) : (
+          <>
+            <div className="flex gap-1.5"><dt className="text-slate-500">예산</dt><dd className="font-semibold">{money(project.budget)}</dd></div>
+            {project.client_location && <div className="flex gap-1.5"><dt className="text-slate-500">위치</dt><dd>{project.client_location}</dd></div>}
+          </>
+        )}
         <div className="flex gap-1.5"><dt className="text-slate-500">모집 마감</dt><dd>{formatDate(project.recruit_end_at)}</dd></div>
         {project.display_status !== "closed" && <div className="text-teal-800">{remainingText(project.recruit_end_at, now)}</div>}
         <div className="flex gap-1.5"><dt className="text-slate-500">지원자</dt><dd>{project.applicant_count}명</dd></div>
