@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { ROLES } from "@/lib/constants";
+import { PublicReviews } from "@/components/reviews/public-reviews";
 import { createClient } from "@/lib/supabase/server";
 import { PUBLIC_PROFILE_COLUMNS, isSupabaseConfigured, type Profile } from "@/lib/supabase/profile";
 
@@ -67,8 +68,7 @@ async function UserContent({ params }: { params: Promise<{ id: string }> }) {
           ) : null,
         )}
       </dl>
-      {/* 5번 담당: 평균 별점과 리뷰 목록 컴포넌트를 이 자리에 넣어 주세요. userId 를 넘기면 됩니다. */}
-      <div data-slot="public-reviews" data-user-id={profile.id} className="mt-10" />
+      <PublicReviews userId={profile.id} />
     </section>
   );
 }
