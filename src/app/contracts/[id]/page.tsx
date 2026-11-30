@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { SignForm } from "@/components/contracts/sign-form";
+import { DeliveryActions } from "@/components/payments/delivery-actions";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -47,13 +48,17 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
     );
   }
 
-  const [{ data: project }, { data: people }] = await Promise.all([
-    supabase.from("projects").select("id, title").eq("id", contract.project_id).maybeSingle(),
+  const [{ data: project }, { data: people }, { data: payments }] = await Promise.all([
+    supabase.from("projects").select("id, title, status").eq("id", contract.project_id).maybeSingle(),
     supabase.from("profiles").select("id, name, company_name").in("id", [contract.client_id, contract.freelancer_id]),
+    supabase.from("payments").select("status").eq("contract_id", contract.id).is("deleted_at", null).order("created_at", { ascending: false }),
   ]);
   const byId = new Map((people ?? []).map((person) => [person.id, person]));
   const client = byId.get(contract.client_id);
   const freelancer = byId.get(contract.freelancer_id);
+  const paymentStatus = (payments ?? []).find((row) => ["ready", "paid", "paid_out"].includes(row.status))?.status
+    ?? payments?.[0]?.status
+    ?? null;
   const mineIsClient = user.id === contract.client_id;
   const mySignedAt = mineIsClient ? contract.client_signed_at : contract.freelancer_signed_at;
   const signed = contract.status === "signed";
@@ -87,6 +92,12 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
             <p className="text-xs leading-5 text-slate-500">의뢰인이 대금을 넣는 화면입니다. 결제가 끝나야 작업이 시작됩니다.</p>
           </div>
         )}
+        <DeliveryActions
+          contractId={contract.id}
+          role={mineIsClient ? "client" : "freelancer"}
+          projectStatus={project?.status ?? ""}
+          paymentStatus={paymentStatus}
+        />
       </article>
     </Shell>
   );

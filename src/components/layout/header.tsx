@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { signOut } from "@/app/(auth)/actions";
+import { NotificationBellWidget } from "@/components/notifications/notification-bell-widget";
 import { createClient } from "@/lib/supabase/client";
 import type { UserRole } from "@/lib/constants";
 
@@ -66,8 +67,17 @@ function LoggedInLinks({ role }: { role: UserRole | null }) {
         </>
       )}
       {role && (
-        // 3번 담당: 알림 아이콘 컴포넌트를 이 자리에 넣어 주세요.
-        <div data-slot="header-notifications" aria-label="알림" />
+        <>
+          <Link href="/contracts" className="hover:text-slate-950">
+            내 계약
+          </Link>
+          <Link href="/payments/history" className="hover:text-slate-950">
+            결제 내역
+          </Link>
+          <div data-slot="header-notifications" aria-label="알림">
+            <NotificationBellWidget />
+          </div>
+        </>
       )}
       <form action={signOut}>
         <button type="submit" className="hover:text-slate-950">
