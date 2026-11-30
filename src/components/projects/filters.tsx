@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CATEGORIES, SKILLS } from "@/lib/constants";
-import { activeFilterCount, displayStatusLabels, type ListParams } from "./model";
+import { activeFilterCount, displayStatusLabels, projectTypeLabels, searchTargetLabels, type ListParams, type ProjectType, type SearchTarget } from "./model";
 import { buttonClass, inputClass, subButtonClass } from "./ui";
 
 /** 목록의 검색·필터 폼. 주소(?)로 보내는 일반 폼이라 자바스크립트 없이도 동작합니다. */
@@ -11,9 +11,15 @@ export function ProjectFilters({ params }: { params: ListParams }) {
     <form key={JSON.stringify(params)} action="/projects" method="get" className="mb-6 space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-6">
       {params.sort !== "latest" && <input type="hidden" name="sort" value={params.sort} />}
       <div className="flex flex-wrap gap-3">
+        <label className="shrink-0">
+          <span className="sr-only">검색 대상</span>
+          <select name="target" defaultValue={params.target} className="h-full rounded-lg border border-slate-300 bg-background p-3 focus:outline-2 focus:outline-teal-600">
+            {(Object.keys(searchTargetLabels) as SearchTarget[]).map((t) => <option key={t} value={t}>{searchTargetLabels[t]}</option>)}
+          </select>
+        </label>
         <label className="min-w-0 flex-1">
-          <span className="sr-only">키워드 (제목과 설명에서 찾아요)</span>
-          <input type="search" name="q" defaultValue={params.q} maxLength={100} placeholder="제목이나 설명에서 키워드 검색"
+          <span className="sr-only">키워드</span>
+          <input type="search" name="q" defaultValue={params.q} maxLength={100} placeholder="키워드 검색 (예: 쇼핑몰, React)"
             className="w-full rounded-lg border border-slate-300 bg-background p-3 focus:outline-2 focus:outline-teal-600" />
         </label>
         <button type="submit" className={buttonClass}>검색</button>
@@ -24,6 +30,12 @@ export function ProjectFilters({ params }: { params: ListParams }) {
           필터 {count > 0 && <span className="ml-1 rounded-full bg-teal-800 px-2 py-0.5 text-xs text-white">{count}</span>}
         </summary>
         <div className="mt-4 grid gap-5 sm:grid-cols-2">
+          <label className="block text-sm font-semibold">프로젝트 유형
+            <select name="type" defaultValue={params.projectType} className={inputClass}>
+              <option value="">전체</option>
+              {(Object.keys(projectTypeLabels) as ProjectType[]).map((t) => <option key={t} value={t}>{projectTypeLabels[t]}</option>)}
+            </select>
+          </label>
           <label className="block text-sm font-semibold">카테고리
             <select name="category" defaultValue={params.category} className={inputClass}>
               <option value="">전체</option>

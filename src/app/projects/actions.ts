@@ -5,11 +5,21 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import {
-  displayStatus, kstDate, kstDayEnd, kstDayStart, parseProjectForm, projectErrorText, uuidPattern,
-  type FormState,
+  DEFAULT_TERMS, displayStatus, listHref, parseListParams, kstDate, kstDayEnd, kstDayStart, parseProjectForm, projectErrorText, uuidPattern,
+  type FormState, type ProjectTerms,
 } from "@/components/projects/model";
 
 const NOT_CONNECTED: FormState = { error: "데이터베이스가 아직 연결되지 않아 저장되지 않습니다. (화면 확인용 미리보기)" };
+
+/** 0204 SQL 을 실행하기 전이라 기간제·위치 칸이 DB 에 없을 때의 오류인지 */
+function isMissingColumn(error: { code?: string; message?: string } | null) {
+  return Boolean(error) && (["PGRST204", "42703"].includes(error?.code ?? "") || /column/i.test(error?.message ?? ""));
+}
+/** 외주이고 위치도 비어 있으면, 칸이 없어도 예전처럼 저장할 수 있다. */
+function isPlainTerms(terms: ProjectTerms) {
+  return JSON.stringify(terms) === JSON.stringify(DEFAULT_TERMS);
+}
+const TERMS_NOT_READY: FormState = { error: "기간제와 위치 칸은 데이터베이스 준비(0204 SQL 실행)가 끝난 뒤에 저장할 수 있습니다. 외주로, 위치 없이 저장해 주세요." };
 
 function refresh(projectId?: string) {
   revalidatePath("/");
@@ -48,11 +58,16 @@ export async function createProject(_prev: FormState, form: FormData): Promise<F
 
   // 등록할 때의 상태: 시작일이 앞으로이면 모집 예정, 아니면 모집 중 (TEAM.md)
   const status = new Date(kstDayStart(v.startDate)).getTime() > Date.now() ? "scheduled" : "recruiting";
-  const { data, error } = await member.supabase.from("projects").insert({
+  const row = {
     client_id: member.user.id,
     title: v.title, description: v.description, category: v.category, skills: v.skills, budget: v.budget,
     recruit_start_at: kstDayStart(v.startDate), recruit_end_at: kstDayEnd(v.endDate), status,
-  }).select("id").single();
+  };
+  let { data, error } = await member.supabase.from("projects").insert({ ...row, ...v.terms }).select("id").single();
+  if (isMissingColumn(error)) {
+    if (!isPlainTerms(v.terms)) return TERMS_NOT_READY;
+    ({ data, error } = await member.supabase.from("projects").insert(row).select("id").single());
+  }
   if (error || !data) return { error: "프로젝트를 등록하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요." };
   refresh();
   redirect(`/projects/${data.id}`);
@@ -91,10 +106,16 @@ export async function updateProject(projectId: string, _prev: FormState, form: F
   }
 
   const status = new Date(kstDayStart(v.startDate)).getTime() > Date.now() ? "scheduled" : "recruiting";
-  const { error } = await member.supabase.from("projects").update({
+  const changes = {
     title: v.title, description: v.description, category: v.category, skills: v.skills, budget: v.budget,
     recruit_start_at: kstDayStart(v.startDate), recruit_end_at: kstDayEnd(v.endDate), status,
-  }).eq("id", projectId).eq("client_id", member.user.id);
+  };
+  let { error } = await member.supabase.from("projects").update({ ...changes, ...v.terms })
+    .eq("id", projectId).eq("client_id", member.user.id);
+  if (isMissingColumn(error)) {
+    if (!isPlainTerms(v.terms)) return TERMS_NOT_READY;
+    ({ error } = await member.supabase.from("projects").update(changes).eq("id", projectId).eq("client_id", member.user.id));
+  }
   if (error) return { error: projectErrorText(error.message) };
   refresh(projectId);
   redirect(`/projects/${projectId}`);
@@ -149,5 +170,46 @@ export async function toggleBookmark(projectId: string, wanted: boolean, _prev: 
     : await supabase.from("bookmarks").delete().eq("user_id", user.id).eq("project_id", projectId);
   if (result.error) return { error: "북마크를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
   refresh(projectId);
+  return {};
+}
+
+/** 주소 ? 뒤 글을 믿지 않고, 목록 조건으로 다시 읽어 안전한 글로 만든다. (페이지 번호는 뺀다) */
+function cleanQuery(query: string) {
+  const raw: Record<string, string | string[]> = {};
+  for (const [key, value] of new URLSearchParams(query.slice(0, 1000))) {
+    const prev = raw[key];
+    raw[key] = prev === undefined ? value : Array.isArray(prev) ? [...prev, value] : [prev, value];
+  }
+  const href = listHref(parseListParams(raw), { page: 1 });
+  return href.includes("?") ? href.slice(href.indexOf("?") + 1) : "";
+}
+
+/** 지금 보는 검색 조건에 이름을 붙여 저장한다. (이슈 #59, 0206 saved_filters) */
+export async function saveFilter(query: string, _prev: FormState, form: FormData): Promise<FormState> {
+  if (!isSupabaseConfigured()) return NOT_CONNECTED;
+  const clean = cleanQuery(query);
+  const { supabase } = await requireMember(clean ? `/projects?${clean}` : "/projects");
+  const name = String(form.get("name") ?? "").trim();
+  if (name.length < 1 || name.length > 30) return { error: "필터 이름을 1~30자로 입력해 주세요." };
+  if (!clean) return { error: "검색어나 필터를 하나 이상 고른 뒤 저장해 주세요." };
+  const { error } = await supabase.from("saved_filters").insert({ name, query: clean });
+  if (error) {
+    if (error.code === "23505") return { error: "같은 이름의 필터가 이미 있어요. 다른 이름을 써 주세요." };
+    if (error.message.includes("SAVED_FILTER_LIMIT")) return { error: "필터는 20개까지 저장할 수 있어요. 안 쓰는 필터를 지워 주세요." };
+    return { error: "필터를 저장하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  }
+  revalidatePath("/projects");
+  return { message: `"${name}" 필터를 저장했어요.` };
+}
+
+/** 저장한 필터 지우기. 본인 것만, 소프트 삭제 (0206 delete_saved_filter) */
+// eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState 가 넘기는 자리 인자
+export async function removeSavedFilter(filterId: string, _prev: FormState, _form: FormData): Promise<FormState> {
+  if (!isSupabaseConfigured()) return NOT_CONNECTED;
+  if (!uuidPattern.test(filterId)) return { error: "올바른 필터가 아닙니다." };
+  const { supabase } = await requireMember("/projects");
+  const { error } = await supabase.rpc("delete_saved_filter", { p_id: filterId });
+  if (error) return { error: "필터를 지우지 못했습니다. 이미 지운 필터일 수 있어요." };
+  revalidatePath("/projects");
   return {};
 }

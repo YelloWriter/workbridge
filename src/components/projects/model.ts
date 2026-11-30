@@ -37,7 +37,58 @@ export type Project = {
   display_status: DisplayStatus;
   created_at: string;
   applicant_count: number;
+} & ProjectTerms;
+
+// ---------- 외주·기간제 (이슈 #58) ----------
+
+export type ProjectType = "outsourcing" | "term";
+export const projectTypeLabels: Record<ProjectType, string> = { outsourcing: "외주", term: "기간제" };
+/** 기간제 레벨 */
+export const LEVELS = ["초급", "중급", "고급", "특급"] as const;
+/** 근무 위치·클라이언트 위치 (시·도 + 원격) */
+export const LOCATIONS = [
+  "원격", "서울", "경기", "인천", "부산", "대구", "광주", "대전", "울산", "세종",
+  "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주",
+] as const;
+
+/** 0204_project_types.sql 의 칸. DB 에 칸이 아직 없으면 외주·빈 값으로 본다. */
+export type ProjectTerms = {
+  project_type: ProjectType;
+  client_location: string | null;
+  term_role: string | null;
+  term_level: string | null;
+  career_min: number | null;
+  career_max: number | null;
+  monthly_amount: number | null;
+  work_location: string | null;
 };
+export const TERM_COLUMNS = "project_type, client_location, term_role, term_level, career_min, career_max, monthly_amount, work_location";
+export const DEFAULT_TERMS: ProjectTerms = {
+  project_type: "outsourcing", client_location: null, term_role: null, term_level: null,
+  career_min: null, career_max: null, monthly_amount: null, work_location: null,
+};
+/** DB 줄에서 기간제 칸만 골라 안전한 값으로 */
+export function pickTerms(row: Partial<Record<keyof ProjectTerms, unknown>>): ProjectTerms {
+  const n = (v: unknown) => (v === null || v === undefined ? null : Number(v));
+  const t = (v: unknown) => (typeof v === "string" && v ? v : null);
+  return {
+    project_type: row.project_type === "term" ? "term" : "outsourcing",
+    client_location: t(row.client_location),
+    term_role: t(row.term_role),
+    term_level: t(row.term_level),
+    career_min: n(row.career_min),
+    career_max: n(row.career_max),
+    monthly_amount: n(row.monthly_amount),
+    work_location: t(row.work_location),
+  };
+}
+/** "경력 3~7년" 같은 글 */
+export function careerText(min: number | null, max: number | null) {
+  if (min === null && max === null) return "경력 무관";
+  if (max === null) return `경력 ${min}년 이상`;
+  if (min === null) return `경력 ${max}년 이하`;
+  return min === max ? `경력 ${min}년` : `경력 ${min}~${max}년`;
+}
 
 export const PROJECT_COLUMNS =
   "id, client_id, title, description, category, skills, budget, recruit_start_at, recruit_end_at, status, created_at";
@@ -62,11 +113,21 @@ export function dealStatusLabel(project: Pick<Project, "status" | "recruit_start
 // ---------- 목록 검색 조건 ----------
 
 export const PAGE_SIZE = 10;
-export type SortKey = "latest" | "deadline" | "budget";
+export type SortKey = "latest" | "deadline" | "budget" | "applicants";
 export const sortLabels: Record<SortKey, string> = {
   latest: "최신순",
   deadline: "마감 임박순",
   budget: "예산 높은순",
+  applicants: "지원 적은순",
+};
+
+/** 검색어를 어디에서 찾을지 (이슈 #56) */
+export type SearchTarget = "all" | "title" | "skills" | "description";
+export const searchTargetLabels: Record<SearchTarget, string> = {
+  all: "전체",
+  title: "제목",
+  skills: "관련 기술",
+  description: "프로젝트 내용",
 };
 
 export type ListParams = {
@@ -80,6 +141,15 @@ export type ListParams = {
   status: DisplayStatus | "";
   sort: SortKey;
   page: number;
+  target: SearchTarget;
+  projectType: ProjectType | "";
+};
+
+/** 아무 조건 없는 목록 조건 */
+export const BASE_LIST_PARAMS: ListParams = {
+  q: "", category: "", skills: [], budgetMin: null, budgetMax: null,
+  deadlineFrom: "", deadlineTo: "", status: "", sort: "latest", page: 1,
+  target: "all", projectType: "",
 };
 
 type RawParams = Record<string, string | string[] | undefined>;
@@ -107,6 +177,8 @@ export function parseListParams(raw: RawParams): ListParams {
   const from = first(raw.deadline_from) ?? "";
   const to = first(raw.deadline_to) ?? "";
   const page = toInt(first(raw.page)) ?? 1;
+  const target = first(raw.target) ?? "all";
+  const projectType = first(raw.type) ?? "";
   return {
     q: (first(raw.q) ?? "").trim().slice(0, 100),
     category: (CATEGORIES as readonly string[]).includes(category) ? category : "",
@@ -116,8 +188,10 @@ export function parseListParams(raw: RawParams): ListParams {
     deadlineFrom: isDateString(from) ? from : "",
     deadlineTo: isDateString(to) ? to : "",
     status: status === "scheduled" || status === "recruiting" || status === "closed" ? status : "",
-    sort: sort === "deadline" || sort === "budget" ? sort : "latest",
+    sort: sort === "deadline" || sort === "budget" || sort === "applicants" ? sort : "latest",
     page: Math.min(Math.max(page, 1), 1000),
+    target: target === "title" || target === "skills" || target === "description" ? target : "all",
+    projectType: projectType === "outsourcing" || projectType === "term" ? projectType : "",
   };
 }
 
@@ -126,6 +200,8 @@ export function listHref(params: ListParams, overrides: Partial<ListParams> = {}
   const p = { ...params, ...overrides };
   const query = new URLSearchParams();
   if (p.q) query.set("q", p.q);
+  if (p.target !== "all") query.set("target", p.target);
+  if (p.projectType) query.set("type", p.projectType);
   if (p.category) query.set("category", p.category);
   for (const s of p.skills) query.append("skills", s);
   if (p.budgetMin !== null) query.set("budget_min", String(p.budgetMin));
@@ -141,7 +217,7 @@ export function listHref(params: ListParams, overrides: Partial<ListParams> = {}
 
 /** 활성화된 필터 개수 (검색어·정렬·페이지는 제외) */
 export function activeFilterCount(p: ListParams) {
-  return [p.category, p.skills.length, p.budgetMin !== null, p.budgetMax !== null, p.deadlineFrom, p.deadlineTo, p.status].filter(Boolean).length;
+  return [p.projectType, p.category, p.skills.length, p.budgetMin !== null, p.budgetMax !== null, p.deadlineFrom, p.deadlineTo, p.status].filter(Boolean).length;
 }
 
 // ---------- 날짜·금액 (한국 시간 기준) ----------
@@ -192,6 +268,7 @@ export type ProjectInput = {
   budget: number;
   startDate: string;
   endDate: string;
+  terms: ProjectTerms;
 };
 export type FormState = { error?: string; message?: string };
 export const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -219,7 +296,42 @@ export function parseProjectForm(form: FormData): { ok: true; value: ProjectInpu
   }
   if (!isDateString(startDate) || !isDateString(endDate)) return { ok: false, error: "모집 시작일과 마감일을 선택해 주세요." };
   if (endDate < startDate) return { ok: false, error: "모집 마감일은 시작일보다 같거나 뒤여야 합니다." };
-  return { ok: true, value: { title, description, category, skills, budget: Number(budgetText), startDate, endDate } };
+  const terms = parseTerms(text);
+  if (!terms.ok) return terms;
+  return { ok: true, value: { title, description, category, skills, budget: Number(budgetText), startDate, endDate, terms: terms.value } };
+}
+
+/** 외주·기간제 칸 검사 (0204 의 DB 규칙과 같음) */
+function parseTerms(text: (name: string) => string): { ok: true; value: ProjectTerms } | { ok: false; error: string } {
+  const type = text("project_type") === "term" ? "term" : "outsourcing";
+  const place = (value: string) => ((LOCATIONS as readonly string[]).includes(value) ? value : null);
+  const years = (value: string) => (/^\d{1,2}$/.test(value) && Number(value) <= 50 ? Number(value) : null);
+  if (type === "outsourcing") {
+    const location = text("client_location");
+    if (location && !place(location)) return { ok: false, error: "클라이언트 위치를 목록에서 골라 주세요." };
+    return { ok: true, value: { ...DEFAULT_TERMS, client_location: place(location) } };
+  }
+  const role = text("term_role");
+  const level = text("term_level");
+  const minText = text("career_min");
+  const maxText = text("career_max");
+  const monthlyText = text("monthly_amount").replace(/,/g, "");
+  const workLocation = place(text("work_location"));
+  if (role.length < 1 || role.length > 40) return { ok: false, error: "기간제 역할을 1~40자로 입력해 주세요. (예: 프론트엔드 개발자)" };
+  if (!(LEVELS as readonly string[]).includes(level)) return { ok: false, error: "기간제 레벨을 골라 주세요." };
+  const min = minText ? years(minText) : null;
+  const max = maxText ? years(maxText) : null;
+  if ((minText && min === null) || (maxText && max === null)) return { ok: false, error: "경력은 0~50 사이의 년수로 입력해 주세요." };
+  if (min !== null && max !== null && min > max) return { ok: false, error: "최소 경력이 최대 경력보다 클 수 없습니다." };
+  if (!/^\d{1,12}$/.test(monthlyText)) return { ok: false, error: "월 금액은 0 이상의 숫자(원 단위)로 입력해 주세요." };
+  if (!workLocation) return { ok: false, error: "근무 위치를 골라 주세요." };
+  return {
+    ok: true,
+    value: {
+      project_type: "term", client_location: null, term_role: role, term_level: level,
+      career_min: min, career_max: max, monthly_amount: Number(monthlyText), work_location: workLocation,
+    },
+  };
 }
 
 /** DB 와 서버 동작에서 올라오는 영어 오류 이름을 쉬운 한국어로 */
@@ -235,4 +347,28 @@ export function projectErrorText(message: string) {
     ["NOT_DUE", "아직 모집 마감일이 되지 않았습니다."],
   ];
   return errors.find(([code]) => message.includes(code))?.[1] ?? "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.";
+}
+
+// ---------- 문장으로 비슷한 프로젝트 찾기 (이슈 #60, 0207 similar_projects 와 같은 규칙) ----------
+
+/** 문장을 낱말로 나눈다. 2글자 이상, 최대 20개. 한글로 끝나는 3글자 이상 낱말은 끝 한 글자(조사)를 뗀 낱말도 넣는다. */
+export function similarWords(text: string) {
+  const words = new Set<string>();
+  for (const raw of text.slice(0, 500).split(/[^0-9A-Za-z가-힣]+/)) {
+    const w = raw.toLowerCase();
+    if (w.length >= 2) words.add(w);
+    if (w.length >= 3 && /[가-힣]$/.test(w)) words.add(w.slice(0, -1));
+  }
+  return [...words].slice(0, 20);
+}
+
+/** 제목 3점, 기술 2점, 설명 1점 */
+export function similarScore(project: Pick<Project, "title" | "description" | "skills">, words: string[]) {
+  const title = project.title.toLowerCase();
+  const description = project.description.toLowerCase();
+  const skills = project.skills.map((s) => s.toLowerCase());
+  return words.reduce((sum, w) => sum
+    + (title.includes(w) ? 3 : 0)
+    + (skills.some((s) => s.includes(w)) ? 2 : 0)
+    + (description.includes(w) ? 1 : 0), 0);
 }

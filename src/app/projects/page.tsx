@@ -2,9 +2,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { ProjectFilters } from "@/components/projects/filters";
-import { isSupabaseConfigured, searchProjects } from "@/components/projects/server";
-import { listHref, parseListParams, sortLabels, type SortKey } from "@/components/projects/model";
+import { getViewer, isSupabaseConfigured, listSavedFilters, searchProjects } from "@/components/projects/server";
+import { listHref, parseListParams, sortLabels, type ListParams, type SortKey } from "@/components/projects/model";
+import { ActionButton } from "@/components/projects/action-button";
+import { SaveFilterForm } from "@/components/projects/saved-filters";
 import { buttonClass, Notice, PageShell, Pagination, PreviewNotice, ProjectCard } from "@/components/projects/ui";
+import { removeSavedFilter, saveFilter } from "@/app/projects/actions";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -25,13 +28,15 @@ export default function ProjectsPage({ searchParams }: { searchParams: SearchPar
 async function ProjectList({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   const params = parseListParams(await searchParams);
-  const { items, total } = await searchProjects(params);
+  const [{ items, total }, viewer] = await Promise.all([searchProjects(params), getViewer()]);
+  const saved = await listSavedFilters(viewer.id);
   const last = Math.max(1, Math.ceil(total / 10));
 
   return (
     <>
       {!isSupabaseConfigured() && <PreviewNotice />}
       <ProjectFilters params={params} />
+      {saved && <SavedFilters params={params} saved={saved} />}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-slate-600">총 <b className="text-slate-900">{total.toLocaleString("ko-KR")}</b>개{params.page > 1 && ` · ${params.page}/${last} 페이지`}</p>
         <nav aria-label="정렬" className="flex gap-1 text-sm">
@@ -50,5 +55,30 @@ async function ProjectList({ searchParams }: { searchParams: SearchParams }) {
       )}
       <Pagination params={params} total={total} />
     </>
+  );
+}
+
+/** 로그인한 사람의 저장 필터 (이슈 #59). 표(0206)가 없거나 로그인 전이면 그리지 않는다. */
+function SavedFilters({ params, saved }: { params: ListParams; saved: { id: string; name: string; query: string }[] }) {
+  const href = listHref(params, { page: 1 });
+  const query = href.includes("?") ? href.slice(href.indexOf("?") + 1) : "";
+  return (
+    <section aria-label="저장한 필터" className="mb-6 space-y-3 rounded-2xl border border-slate-200 p-4 sm:p-6">
+      <h2 className="text-sm font-semibold text-slate-700">저장한 필터 <span className="font-normal text-slate-500">({saved.length}/20)</span></h2>
+      {saved.length === 0 ? (
+        <p className="text-sm text-slate-500">아직 저장한 필터가 없어요. 검색어나 필터를 고른 뒤 이름을 붙여 저장해 보세요.</p>
+      ) : (
+        <ul className="flex flex-wrap gap-2">
+          {saved.map((f) => (
+            <li key={f.id} className="flex items-center gap-1 rounded-full border border-slate-300 py-1 pl-3 pr-1 text-sm">
+              <Link href={`/projects?${f.query}`} className="font-semibold text-teal-800 hover:underline">{f.name}</Link>
+              <ActionButton action={removeSavedFilter.bind(null, f.id)} label="✕" pendingLabel="…"
+                className="rounded-full px-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900" />
+            </li>
+          ))}
+        </ul>
+      )}
+      {query && <SaveFilterForm action={saveFilter.bind(null, query)} />}
+    </section>
   );
 }

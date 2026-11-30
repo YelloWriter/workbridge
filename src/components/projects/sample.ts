@@ -1,8 +1,8 @@
 // Supabase 키를 받기 전에 화면을 확인하려고 쓰는 가짜 데이터입니다.
 // 키(.env.local)가 들어오면 이 파일은 쓰이지 않습니다. 저장은 되지 않습니다.
 import {
-  displayStatus, PAGE_SIZE,
-  type ListParams, type Project,
+  DEFAULT_TERMS, displayStatus, PAGE_SIZE,
+  type ListParams, type Project, type ProjectTerms,
 } from "./model";
 
 export const SAMPLE_CLIENT = {
@@ -30,6 +30,12 @@ const seeds: Seed[] = [
   ["배달 앱 사장님 화면", "사장님용 주문 확인 앱입니다.", "앱 개발", ["Kotlin"], 5_500_000, -5, 7, "recruiting", 6],
 ];
 
+// 기간제 예시 2개 (이슈 #58)
+const sampleTerms: Record<number, ProjectTerms> = {
+  4: { project_type: "term", client_location: null, term_role: "서비스 기획자", term_level: "중급", career_min: 3, career_max: 7, monthly_amount: 6_000_000, work_location: "서울" },
+  9: { project_type: "term", client_location: null, term_role: "프론트엔드 개발자", term_level: "고급", career_min: 5, career_max: null, monthly_amount: 8_500_000, work_location: "원격" },
+};
+
 export function sampleProjects(now = Date.now()): Project[] {
   return seeds.map(([title, description, category, skills, budget, startDay, endDay, status, applicants], i) => {
     const start = new Date(now + startDay * DAY).toISOString();
@@ -43,6 +49,7 @@ export function sampleProjects(now = Date.now()): Project[] {
       display_status: displayStatus(status, start, end, now),
       created_at: new Date(now - (seeds.length - i) * DAY * 0.7).toISOString(),
       applicant_count: applicants,
+      ...(sampleTerms[i] ?? { ...DEFAULT_TERMS, client_location: i % 3 === 0 ? "서울" : null }),
     };
   });
 }
@@ -54,7 +61,13 @@ export function sampleSearch(params: ListParams, perPage = PAGE_SIZE, now = Date
   const to = params.deadlineTo ? new Date(`${params.deadlineTo}T23:59:59+09:00`).getTime() : null;
   const rows = sampleProjects(now).filter((p) => {
     const end = new Date(p.recruit_end_at).getTime();
-    return (!q || p.title.toLowerCase().includes(q) || p.description.toLowerCase().includes(q))
+    const inTitle = p.title.toLowerCase().includes(q);
+    const inDesc = p.description.toLowerCase().includes(q);
+    const inSkills = p.skills.some((s) => s.toLowerCase().includes(q));
+    const hit = params.target === "title" ? inTitle : params.target === "description" ? inDesc
+      : params.target === "skills" ? inSkills : inTitle || inDesc || inSkills;
+    return (!q || hit)
+      && (!params.projectType || p.project_type === params.projectType)
       && (!params.category || p.category === params.category)
       && (params.budgetMin === null || p.budget >= params.budgetMin)
       && (params.budgetMax === null || p.budget <= params.budgetMax)
@@ -66,6 +79,7 @@ export function sampleSearch(params: ListParams, perPage = PAGE_SIZE, now = Date
   const closedLast = (p: Project) => (p.display_status === "closed" ? 1 : 0);
   rows.sort((a, b) => {
     if (params.sort === "budget" && b.budget !== a.budget) return b.budget - a.budget;
+    if (params.sort === "applicants" && a.applicant_count !== b.applicant_count) return a.applicant_count - b.applicant_count;
     if (params.sort === "deadline") {
       const diff = closedLast(a) - closedLast(b) || new Date(a.recruit_end_at).getTime() - new Date(b.recruit_end_at).getTime();
       if (diff) return diff;

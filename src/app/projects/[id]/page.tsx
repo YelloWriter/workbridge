@@ -7,7 +7,7 @@ import {
   getClientSummary, getProject, getRecommended, getViewer, isBookmarked, isSupabaseConfigured,
   type Viewer,
 } from "@/components/projects/server";
-import { currentTime, formatDate, money, remainingText, uuidPattern, type Project } from "@/components/projects/model";
+import { careerText, currentTime, formatDate, money, projectTypeLabels, remainingText, uuidPattern, type Project } from "@/components/projects/model";
 import {
   buttonClass, dangerButtonClass, Notice, PageShell, PreviewNotice, ProjectCard, SkillTags, StatusBadge, subButtonClass,
 } from "@/components/projects/ui";
@@ -45,6 +45,7 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
         <article>
           <div className="flex flex-wrap items-center gap-2">
             <StatusBadge status={project.display_status} />
+            <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800">{projectTypeLabels[project.project_type]}</span>
             <span className="text-sm text-slate-500">{project.category}</span>
             <span className="text-sm text-slate-500">· 등록 {formatDate(project.created_at)}</span>
           </div>
@@ -52,6 +53,16 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
 
           <dl className="mt-6 grid gap-4 rounded-xl bg-slate-50 p-5 sm:grid-cols-2">
             <Fact label="예산" value={money(project.budget)} />
+            {project.project_type === "term" ? (
+              <>
+                <Fact label="월 금액" value={money(project.monthly_amount ?? 0)} />
+                <Fact label="역할 · 레벨" value={`${project.term_role ?? "-"} · ${project.term_level ?? "-"}`} />
+                <Fact label="경력" value={careerText(project.career_min, project.career_max)} />
+                <Fact label="근무 위치" value={project.work_location ?? "-"} />
+              </>
+            ) : (
+              <Fact label="클라이언트 위치" value={project.client_location ?? "정해 두지 않았어요"} />
+            )}
             <Fact label="지원자" value={`${project.applicant_count}명`} />
             <Fact label="모집 시작" value={formatDate(project.recruit_start_at)} />
             <Fact label="모집 마감" value={`${formatDate(project.recruit_end_at)}${project.display_status === "closed" ? "" : ` · ${remainingText(project.recruit_end_at, now)}`}`} />
