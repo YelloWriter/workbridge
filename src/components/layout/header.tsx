@@ -36,9 +36,14 @@ export function Header() {
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-4">
-        <Link href="/" className="text-lg font-semibold tracking-tight text-slate-900">
-          WorkBridge
-        </Link>
+        <div className="flex items-center gap-4">
+          <Link href="/" className="text-lg font-semibold tracking-tight text-slate-900">
+            WorkBridge
+          </Link>
+          <Link href="/partners" className="text-sm text-slate-700 hover:text-slate-950">
+            파트너
+          </Link>
+        </div>
         {session.status === "in" ? <LoggedInLinks role={session.role} /> : <LoggedOutLinks />}
       </div>
     </header>
@@ -60,6 +65,9 @@ function LoggedInLinks({ role }: { role: UserRole | null }) {
         <>
           <Link href="/me/applications" className="hover:text-slate-950">
             내 지원 현황
+          </Link>
+          <Link href="/me/requests" className="hover:text-slate-950">
+            지원 요청
           </Link>
           <Link href="/me/bookmarks" className="hover:text-slate-950">
             북마크

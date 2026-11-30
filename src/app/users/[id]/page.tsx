@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { ROLES } from "@/lib/constants";
 import { PublicReviews } from "@/components/reviews/public-reviews";
+import { RequestForm } from "./request-form";
 import { createClient } from "@/lib/supabase/server";
 import { PUBLIC_PROFILE_COLUMNS, isSupabaseConfigured, type Profile } from "@/lib/supabase/profile";
 
@@ -68,7 +69,42 @@ async function UserContent({ params }: { params: Promise<{ id: string }> }) {
           ) : null,
         )}
       </dl>
+      <ProfileEntries userId={profile.id} />
+      <SupportRequest freelancerId={profile.id} role={profile.role} />
       <PublicReviews userId={profile.id} />
     </section>
   );
+}
+
+const ENTRY_LABEL: Record<string, string> = {
+  education: "학력",
+  certificate: "자격",
+  award: "수상",
+  portfolio: "작품",
+};
+
+async function ProfileEntries({ userId }: { userId: string }) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("profile_entries").select("id, kind, title, detail, year").eq("user_id", userId).is("deleted_at", null).order("year", { ascending: false });
+  if (!data?.length) return null;
+  return (
+    <ul className="mt-8 space-y-2 text-sm">
+      {data.map((entry) => (
+        <li key={entry.id}>
+          <span className="text-slate-500">{ENTRY_LABEL[entry.kind] ?? entry.kind}</span> · {entry.title}
+          {entry.year ? ` (${entry.year})` : ""}
+          {entry.detail ? <span className="block text-slate-600">{entry.detail}</span> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+async function SupportRequest({ freelancerId, role }: { freelancerId: string; role: string | null }) {
+  if (role !== "freelancer") return null;
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return null;
+  const { data: projects } = await supabase.from("projects").select("id, title").eq("client_id", user.id).eq("status", "recruiting").is("deleted_at", null);
+  return <RequestForm freelancerId={freelancerId} projects={projects ?? []} />;
 }
