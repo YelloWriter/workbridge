@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { ProfileEntries } from "@/app/me/profile/entries";
 import { ProfileForm } from "@/app/me/profile/profile-form";
 import { createClient } from "@/lib/supabase/client";
 import { PUBLIC_PROFILE_COLUMNS, type Profile } from "@/lib/supabase/profile";
@@ -44,6 +45,7 @@ export function ProfileLoader({ next }: { next: string }) {
         이름만 있어도 프로젝트 등록과 지원을 이어갈 수 있습니다. 저장 후 원래 하던 화면이 있으면 그곳으로 돌아갑니다.
       </p>
       <ProfileForm profile={profile} email={email} next={next} />
+      <ProfileEntries userId={profile.id} freelancer={profile.role === "freelancer"} />
     </section>
   );
 }
