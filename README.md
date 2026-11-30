@@ -4,6 +4,7 @@
 
 - 팀 운영 규칙·담당 영역·DB 약속: [docs/TEAM.md](docs/TEAM.md)
 - 환경 변수 목록: [.env.example](.env.example)
+- 배포 주소와 시연 계정: [docs/setup.md](docs/setup.md)
 
 ## 실행 방법
 
@@ -13,77 +14,103 @@ cp .env.example .env.local   # 값 채우기
 npm run dev                   # http://localhost:3000
 ```
 
-## DB 재현 방법
+화면을 돌리려면 창고 주소와 공개 키를 `.env.local`에 넣습니다. 키를 이 문서, GitHub, 단톡방에 붙여 넣지 마세요. 넣는 칸 이름은 [docs/setup.md](docs/setup.md)에 있습니다.
 
-데이터베이스는 회원, 프로젝트, 북마크가 저장되는 공용 창고입니다. 코드를 받아도 창고 안 표는 자동으로 생기지 않습니다. 아래 SQL 파일을 번호가 작은 것부터 한 번씩 실행해야 합니다.
+## 2026년 12월 1일 확인 (한국시간)
 
-SQL 파일은 표 만들기 지시서입니다. 파일 내용을 사람이 고치지 말고, 통째로 복사해서 Supabase에 실행합니다.
+배포 사이트 https://workbridge-tom-f7d5.vercel.app 는 빌드가 된 상태인데, 홈과 프로젝트 목록을 열면 서버 오류가 납니다. 화면에는 "이 페이지를 열 수 없습니다"가 보입니다. 코드가 프로젝트 목록을 가져오지 못하면 이 문구로 멈춥니다.
 
-### 팀이 쓰는 창고
+원인은 사이트가 바라보는 공용 창고입니다. Vercel에 저장된 주소는 `https://tztgirorrcahhrrqrain.supabase.co` 인데, 2026년 12월 1일 기준으로 이 이름은 인터넷에 없습니다. 같은 방식으로 다른 Supabase 프로젝트 이름은 열립니다. 창고가 잠시 잠긴 상태가 아니라, 주소 자체가 사라진 상태입니다.
 
-새 Supabase 프로젝트를 만들지 마세요. 이미 있는 공용 프로젝트를 씁니다.
+### 공용 창고가 어느 조직에 있나
+
+지금 이 계정으로 보이는 Supabase 조직은 **YelloWriter's Org** 하나뿐입니다. 그 안 프로젝트는 `carebrief-mobile-otp-test` 뿐입니다. README에 적혀 있던 `workbridge` (`tztgirorrcahhrrqrain`) 는 이 조직 목록에 없습니다.
+
+그래서 "그 조직에도 초대해 주세요"에 대한 답은 이렇습니다. 이 계정은 그 프로젝트 대시보드를 열 권한이 없어서, 여기서 팀원을 초대할 수 없습니다. 프로젝트를 만든 Supabase 계정으로 들어가 조직과 프로젝트 삭제 여부를 확인해야 합니다. [docs/setup.md](docs/setup.md)에는 만들 때 본인 계정의 무료 조직을 고르라고 되어 있습니다. 팀원은 대시보드가 아니라 키로만 접속하는 구조였습니다.
+
+조직 멤버 명단을 보여주는 기능이 이 연결에 없어서, YelloWriter's Org에 누가 초대돼 있는지는 여기서 확인하지 못했습니다.
+
+### 배포
 
 | 항목 | 값 |
 | --- | --- |
-| 이름 | `workbridge` |
-| 지역 | 서울 |
-| 주소 | `https://tztgirorrcahhrrqrain.supabase.co` |
-| 대시보드 | https://supabase.com/dashboard/project/tztgirorrcahhrrqrain |
+| 사이트 | https://workbridge-tom-f7d5.vercel.app |
+| Vercel 팀 | `tom-f7d5` |
+| 프로덕션 브랜치 | `main` |
+| 마지막 프로덕션 | 2026년 11월 30일 13:48 (한국시간), `main` `63d3261`, 상태 READY |
+| 미리보기 보호 | 미리보기 주소만 로그인 필요. 위 사이트 주소는 공개 |
 
-화면을 돌리려면 1번이 개인 메시지로 보낸 주소와 키를 내 컴퓨터의 `.env.local`에 넣습니다. 키를 이 문서, GitHub, 단톡방에 붙여 넣지 마세요. 넣는 칸 이름은 [docs/setup.md](docs/setup.md)에 있습니다.
+최근 7일 런타임 오류는 두 종류입니다. "프로젝트 목록을 불러오지 못했습니다"가 홈과 `/projects`에서 11번, "회원 상태를 확인하지 못했습니다"가 `/me/applications`에서 11월 26일에 3번입니다. 둘 다 창고 조회가 실패할 때 나오는 문구입니다.
 
-### 지금 실행 상태 (2026년 11월 24일)
+Vercel 팀 멤버는 소유자 한 명입니다. `tidlstidl-5646` (GitHub `YelloWriter`, 메일 `tidlstidl@gmail.com`). 다른 팀원 계정은 이 팀에 없습니다.
 
-| 순서 | 파일 | 생기는 것 | 공용 창고 |
+### GitHub 권한
+
+저장소 `YelloWriter/workbridge` 에 직접 초대된 사람입니다. 열린 풀 리퀘스트는 없었습니다.
+
+| GitHub 계정 | 권한 |
+| --- | --- |
+| `YelloWriter` (JiEun) | 관리자. 읽고 쓰고 설정을 바꿉니다 |
+| `nblcodes` | 쓰기. 브랜치에 올리고 풀 리퀘스트를 만듭니다 |
+| `byeolthree` | 쓰기 |
+| `naefficial` | 쓰기 |
+| `leehyering01-spec` | 쓰기 |
+
+### 브랜치에 남아 있던 작업
+
+2026년 12월 1일에 `main`과 담당 브랜치를 비교했습니다.
+
+| 브랜치 | main과 비교 | 처리 |
+| --- | --- | --- |
+| `feat/1-auth-profile` | main보다 1커밋 뒤. 새 작업 없음 | 이미 합쳐져 있음 |
+| `feat/2-projects` | main보다 2커밋 앞 | 이번 합치기에 포함. 검색 대상, 지원 적은 순, 외주·기간제, 저장한 필터, 비슷한 프로젝트 |
+| `feat/3-applications-notifications` | main보다 42커밋 뒤. 새 작업 없음 | 이미 합쳐져 있음 |
+| `feat/4-ai-contract` | main보다 13커밋 뒤. 새 작업 없음 | 이미 합쳐져 있음 |
+| `feat/5-payment-review` | main보다 39커밋 뒤. 새 작업 없음 | 이미 합쳐져 있음 |
+
+`main`에 이미 있는 화면은 로그인·프로필·파트너, 프로젝트 등록과 탐색, 지원·알림, AI 견적·계약·서명, 결제·리뷰입니다. 2번이 추가한 화면은 `/projects/similar` 입니다.
+
+## DB 파일
+
+데이터베이스는 회원, 프로젝트, 지원, 계약, 결제가 저장되는 공용 창고입니다. SQL 파일은 표 만들기 지시서입니다. 파일 내용을 사람이 고치지 말고, 통째로 복사해서 실행합니다.
+
+아래 "실행 기록"은 예전에 대시보드에서 돌렸다고 문서에 남은 것입니다. 2026년 12월 1일에는 창고가 열리지 않아 표가 실제로 있는지는 다시 확인하지 못했습니다. 주소가 다시 생기기 전에는 Run 하지 마세요.
+
+| 순서 | 파일 | 생기는 것 | 실행 기록 |
 | --- | --- | --- | --- |
-| 1 | `supabase/migrations/0100_profiles.sql` | 회원 프로필 표, 가입하면 프로필이 자동으로 생기는 장치, 프로필 사진 보관함 `avatars` | 이미 실행됨. 다시 실행하지 않음 |
-| 2 | `supabase/migrations/0200_projects.sql` | 프로젝트 표. 의뢰인이 올린 외주 글 | 이미 실행됨. 다시 실행하지 않음 |
-| 3 | `supabase/migrations/0201_bookmarks.sql` | 북마크 표. 프리랜서가 프로젝트를 찜하는 기록 | 이미 실행됨. 다시 실행하지 않음 |
-| 4 | `supabase/migrations/0300_applications.sql` 다음 파일들 | 지원, 알림, 계약, 결제, 리뷰 | 아직 실행 안 됨. 번호 순서대로, 한 파일씩 |
+| 1 | `supabase/migrations/0100_profiles.sql` | 회원 프로필, 가입 시 프로필 생성, 사진 보관함 `avatars` | 2026-11-24에 실행됨. 다시 실행하지 않음 |
+| 2 | `supabase/migrations/0101_profile_entries.sql` | 학력·자격·수상·작품 | 2026-11-30에 권한 거절로 실행하지 못함 |
+| 3 | `supabase/migrations/0200_projects.sql` | 프로젝트 | 2026-11-24에 실행됨 |
+| 4 | `supabase/migrations/0201_bookmarks.sql` | 북마크 | 2026-11-24에 실행됨 |
+| 5 | `supabase/migrations/0202_project_search.sql` | 목록 검색 함수 | 저장소에만 확인. 창고 재확인 불가 |
+| 6 | `supabase/migrations/0203_project_status_guard.sql` | 상태 변경 제한 | 저장소에만 확인 |
+| 7 | `supabase/migrations/0204_project_types.sql` | 외주·기간제와 근무 조건 | 2026-12-01에 저장소로 합침. 창고에는 아직 |
+| 8 | `supabase/migrations/0205_project_search_v2.sql` | 검색 대상·지원 적은 순 | 창고에는 아직 |
+| 9 | `supabase/migrations/0206_saved_filters.sql` | 저장한 필터 | 창고에는 아직 |
+| 10 | `supabase/migrations/0207_similar_projects.sql` | 비슷한 프로젝트 함수 | 창고에는 아직 |
+| 11 | `supabase/migrations/0300_applications.sql` 부터 `0303_profile_completion.sql` | 지원·알림·권한 | 저장소에만 확인 |
+| 12 | `supabase/migrations/0304_application_requests.sql` | 의뢰인의 지원 요청 | 2026-11-30에 권한 거절로 실행하지 못함 |
+| 13 | `supabase/migrations/0305_close_due_projects.sql` | 마감 시각이 지나면 모집 닫기 | 2026-11-30에 권한 거절로 실행하지 못함 |
+| 14 | `supabase/migrations/0400_ai_estimates.sql` 부터 `0403_contract_agreement.sql` | 견적·계약·금액 합의 | 저장소에만 확인 |
+| 15 | `supabase/migrations/0500_payments.sql` 부터 `0502_payment_sync.sql` | 결제·리뷰·결제 동기화 | 저장소에만 확인 |
 
-앞으로 파일이 더 생기면 파일 이름 앞의 숫자가 실행 순서입니다.
+번호 구간은 담당과 같습니다. `0100`~`0199`는 1번, `0200`~`0299`는 2번, `0300`~`0399`는 3번, `0400`~`0499`는 4번, `0500`~`0599`는 5번입니다. `0201`을 `0200`보다 먼저 실행하면 실패합니다.
 
-- `0100`~`0199`: 1번 (로그인·프로필)
-- `0200`~`0299`: 2번 (프로젝트·북마크)
-- `0300`~`0399`: 3번 (지원·알림)
-- `0400`~`0499`: 4번 (견적·계약)
-- `0500`~`0599`: 5번 (결제·리뷰)
+`0204`~`0207`이 없어도 2번 화면은 예전 검색으로 돌아갑니다. 창고 주소가 없으면 그 되돌리기도 동작하지 않고, 목록 화면이 서버 오류로 끝납니다.
 
-`0201`을 `0200`보다 먼저 실행하면 실패합니다. 북마크는 프로젝트가 있어야 붙기 때문입니다.
+### 창고가 다시 열린 뒤에 파일 하나 실행하는 방법
 
-### 파일 하나 실행하는 방법
-
-아직 안 돌린 파일만 하면 됩니다. 다음은 `0300_applications.sql`입니다. 그 앞에 `0100`, `0200`, `0201`은 이미 끝났습니다.
-
-1. 브라우저에서 SQL을 붙여 넣는 화면을 엽니다. https://supabase.com/dashboard/project/tztgirorrcahhrrqrain/sql/new
-2. GitHub에서 실행할 파일을 엽니다. 파일 전체를 선택해서 복사합니다. 맨 위 설명 주석부터 맨 마지막 줄까지입니다.
-   - 0200: https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0200_projects.sql
-   - 0201: https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0201_bookmarks.sql
-3. Supabase 화면의 빈 칸에 붙여 넣습니다. 예전에 적어 둔 글이 있으면 지우고 이번 파일만 남깁니다.
+1. 브라우저에서 SQL을 붙여 넣는 화면을 엽니다. 프로젝트 주소가 바뀌었다면 새 대시보드의 SQL Editor를 씁니다. 예전 주소는 https://supabase.com/dashboard/project/tztgirorrcahhrrqrain/sql/new 이었고, 지금은 열리지 않습니다.
+2. GitHub에서 실행할 파일을 엽니다. 맨 위 설명부터 맨 마지막 줄까지 통째로 복사합니다.
+3. 빈 칸에 붙여 넣습니다. 예전에 적어 둔 글이 있으면 지우고 이번 파일만 남깁니다.
 4. 오른쪽 아래 **Run**을 누릅니다. 키보드라면 Ctrl+Enter (맥은 Command+Enter)입니다.
-5. 아래에 초록색 **Success**가 보이면 그 파일은 끝난 것입니다. 다음 번호 파일로 넘어가 새 쿼리 화면에서 같은 일을 반복합니다.
-
-성공했는지 눈으로 확인하려면 왼쪽 **Table Editor**를 엽니다.
-
-- `0100` 이후: `profiles`가 보여야 합니다. 왼쪽 **Storage**에는 `avatars`가 있어야 합니다.
-- `0200` 이후: `projects`가 보여야 합니다.
-- `0201` 이후: `bookmarks`가 보여야 합니다.
+5. 아래에 초록색 **Success**가 보이면 다음 번호로 넘어가 새 쿼리 화면에서 같은 일을 반복합니다.
 
 ### 이렇게 하면 안 됩니다
 
-- 성공한 파일을 또 실행하지 않습니다. `already exists` 같은 글이 나오면, 그 표는 이미 있는 것입니다. 다음 번호로 가면 됩니다.
+- 성공한 파일을 또 실행하지 않습니다. `already exists` 같은 글이 나오면, 그 표는 이미 있는 것입니다. 다음 번호로 가면 됩니다. `0204`~`0207`은 다시 실행해도 같은 결과가 되도록 적어 두었습니다.
 - 에러가 났다고 문장을 직접 고쳐서 다시 실행하지 않습니다. 앞부분만 만들어지고 보안 규칙은 빠질 수 있습니다.
-- 에러 글을 그대로 복사해서 그 파일 담당자에게 보냅니다. 0100은 1번, 0200과 0201은 2번입니다.
+- 에러 글을 그대로 복사해서 그 파일 담당자에게 보냅니다.
 - 여러 파일을 한 칸에 이어 붙이지 않습니다. 파일 하나, Run 한 번입니다.
 
-### 창고를 비우고 처음부터 다시 만들 때만
-
-평소에는 이 절을 쓰지 않습니다. 공용 프로젝트를 지우고 새로 만든 뒤에만, 아래 순서대로 다시 실행합니다.
-
-1. [docs/setup.md](docs/setup.md)대로 프로젝트를 만들고, 가입 메일 확인을 끄고, 사이트 주소를 넣습니다.
-2. `0100_profiles.sql` 전체를 Run 합니다.
-3. `0200_projects.sql` 전체를 Run 합니다.
-4. `0201_bookmarks.sql` 전체를 Run 합니다.
-5. 그 뒤에 번호가 더 큰 파일이 있으면 작은 번호부터 같은 방식으로 이어서 실행합니다.
-
-이 SQL을 실행하기 전에 만들어 둔 테스트 계정은 프로필 줄이 생기지 않습니다. 그 계정은 Authentication에서 지운 뒤 다시 가입합니다.
+창고를 새로 만들 때의 순서와 로그인 주소 설정은 [docs/setup.md](docs/setup.md)에 있습니다. 새 프로젝트를 만들기 전에 팀과 창고 이름을 먼저 정합니다. 상태값 이름과 표 이름은 [docs/TEAM.md](docs/TEAM.md) 2장을 그대로 씁니다.
