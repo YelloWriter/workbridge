@@ -18,15 +18,37 @@ npm run dev                   # http://localhost:3000
 
 ## 2026년 12월 1일 확인 (한국시간)
 
-배포 사이트 https://workbridge-tom-f7d5.vercel.app 는 2026년 12월 1일 오전에 다시 열렸습니다. 홈에 모집 중인 "쇼핑몰 상품 목록"과 "매장 예약 앱"이 보입니다. 시연 문서의 세 번째 글인 "판매 수치 대시보드"는 이번 홈 화면에는 보이지 않았습니다.
+배포 사이트 https://workbridge-tom-f7d5.vercel.app 는 다시 열렸습니다. 홈에 모집 중인 "쇼핑몰 상품 목록"과 "매장 예약 앱"이 보입니다. 시연 문서의 세 번째 글인 "판매 수치 대시보드"는 그 홈 화면에는 보이지 않았습니다.
 
-공용 창고 주소는 그대로 `https://tztgirorrcahhrrqrain.supabase.co` 입니다. 오전에는 이 이름이 없어서 홈이 서버 오류였습니다. 프로젝트는 **YelloWriter's Free Org**에서 일주일 활동이 없어 일시정지된 상태였고, 같은 날 다시 켜서 복구했습니다. 복구 중에는 프로젝트가 꺼져 있다가, 복구가 끝난 뒤 주소와 목록이 돌아왔습니다. 환경 변수는 바꾸지 않았습니다.
+공용 창고 주소는 그대로 `https://tztgirorrcahhrrqrain.supabase.co` 입니다. 오전에는 무료 조직에서 일주일 활동이 없어 일시정지되어 홈이 서버 오류였습니다. 같은 날 다시 켜서 복구했고, 대시보드 상태는 Healthy입니다. 환경 변수는 바꾸지 않았습니다.
+
+그 다음 `workbridge` 프로젝트만 들어 있는 무료 조직으로 옮겼습니다. 조직 구독료는 0원입니다. 프로 조직으로 바꾸지 않았습니다. 프로젝트 주소와 Vercel에 저장된 주소는 그대로입니다.
 
 ### 공용 창고가 어느 조직에 있나
 
-`workbridge` (`tztgirorrcahhrrqrain`) 는 **YelloWriter's Free Org**에 있습니다. 커서에 연결된 Supabase 계정에 보이는 조직은 프로 조직 **YelloWriter's Org** 하나이고, 그 안 프로젝트는 `carebrief-mobile-otp-test` 뿐입니다. 그래서 이 연결로는 무료 조직의 대시보드를 열거나 팀원을 초대할 수 없습니다. 초대는 무료 조직에 로그인한 화면에서 해야 합니다.
+| 조직 | 요금 | 들어 있는 프로젝트 |
+| --- | --- | --- |
+| `workbridge` | 무료 | `workbridge` (`tztgirorrcahhrrqrain`) 만 |
+| YelloWriter's Free Org | 무료 | `carebrief-org-preview-test` 만. `workbridge`는 여기로 옮긴 뒤 빠짐 |
+| YelloWriter's Org | 프로 | `carebrief-mobile-otp-test` 만. 워크브릿지 팀원을 여기 초대하지 않음 |
 
-이 연결에는 조직 멤버 명단이 없어서, 무료 조직에 누가 들어가 있는지는 대시보드 Team 화면에서 따로 봐야 합니다.
+공용 창고 대시보드: https://supabase.com/dashboard/project/tztgirorrcahhrrqrain
+
+팀 화면: https://supabase.com/dashboard/org/rrjicougxfxecmiligdy/team
+
+무료 조직에서는 프로젝트 하나만 골라 권한을 줄 수 없습니다. 그래서 `workbridge`만 있는 조직을 만들고, 그 조직의 Developer로 초대했습니다. Developer는 표, SQL, 로그인 사용자를 다룰 수 있고, 조직 설정, 프로젝트 삭제, 다른 사람 초대는 못 합니다. 초대 메일은 24시간 안에 수락해야 합니다.
+
+2026년 12월 1일 오전에 확인한 멤버입니다.
+
+| GitHub | 이메일 | 역할 | 상태 |
+| --- | --- | --- | --- |
+| `YelloWriter` | `tidlstidl@gmail.com` | Owner | 본인 계정 |
+| `nblcodes` | `kiybigs@gmail.com` | Developer | 초대 메일을 보낸 상태. 아직 수락 전 |
+| `byeolthree` | `chongaaa19@gmail.com` | Developer | 초대 메일을 보낸 상태. 아직 수락 전 |
+| `leehyering01-spec` | `leehyering01@gmail.com` | Developer | 초대 메일을 보낸 상태. 아직 수락 전 |
+| `naefficial` | `naefficial@naver.com` | 아직 없음 | 로그인 세션이 끊겨 초대를 보내지 못함 |
+
+커서에 연결된 Supabase 계정에는 프로 조직만 보여서, 이 무료 조직의 멤버 변경은 대시보드에 로그인한 화면에서 합니다.
 
 ### 배포
 
@@ -35,7 +57,7 @@ npm run dev                   # http://localhost:3000
 | 사이트 | https://workbridge-tom-f7d5.vercel.app |
 | Vercel 팀 | `tom-f7d5` |
 | 프로덕션 브랜치 | `main` |
-| 마지막 프로덕션 | 2026년 11월 30일 13:48 (한국시간), `main` `63d3261`, 상태 READY |
+| 마지막 확인 | 2026년 12월 1일 오전. 창고가 복구된 뒤 홈 목록이 다시 보임. 환경 변수는 그대로 |
 | 미리보기 보호 | 미리보기 주소만 로그인 필요. 위 사이트 주소는 공개 |
 
 최근 7일 런타임 오류는 두 종류입니다. "프로젝트 목록을 불러오지 못했습니다"가 홈과 `/projects`에서 11번, "회원 상태를 확인하지 못했습니다"가 `/me/applications`에서 11월 26일에 3번입니다. 둘 다 창고 조회가 실패할 때 나오는 문구입니다.
@@ -54,17 +76,9 @@ Vercel 팀 멤버는 소유자 한 명입니다. `tidlstidl-5646` (GitHub `Yello
 | `naefficial` | 쓰기 |
 | `leehyering01-spec` | 쓰기 |
 
-### 브랜치에 남아 있던 작업
+### 브랜치
 
-2026년 12월 1일에 `main`과 담당 브랜치를 비교했습니다.
-
-| 브랜치 | main과 비교 | 처리 |
-| --- | --- | --- |
-| `feat/1-auth-profile` | main보다 1커밋 뒤. 새 작업 없음 | 이미 합쳐져 있음 |
-| `feat/2-projects` | main보다 2커밋 앞 | 이번 합치기에 포함. 검색 대상, 지원 적은 순, 외주·기간제, 저장한 필터, 비슷한 프로젝트 |
-| `feat/3-applications-notifications` | main보다 42커밋 뒤. 새 작업 없음 | 이미 합쳐져 있음 |
-| `feat/4-ai-contract` | main보다 13커밋 뒤. 새 작업 없음 | 이미 합쳐져 있음 |
-| `feat/5-payment-review` | main보다 39커밋 뒤. 새 작업 없음 | 이미 합쳐져 있음 |
+2026년 12월 1일 오전에 `main`과 담당 브랜치를 다시 비교했습니다. 1번부터 5번 브랜치 모두 `main`보다 앞에 있는 커밋이 없습니다. 2번의 검색 대상, 지원 적은 순, 외주·기간제, 저장한 필터, 비슷한 프로젝트는 이미 `main`에 있습니다. 열린 풀 리퀘스트는 없었습니다.
 
 `main`에 이미 있는 화면은 로그인·프로필·파트너, 프로젝트 등록과 탐색, 지원·알림, AI 견적·계약·서명, 결제·리뷰입니다. 2번이 추가한 화면은 `/projects/similar` 입니다.
 
@@ -72,7 +86,7 @@ Vercel 팀 멤버는 소유자 한 명입니다. `tidlstidl-5646` (GitHub `Yello
 
 데이터베이스는 회원, 프로젝트, 지원, 계약, 결제가 저장되는 공용 창고입니다. SQL 파일은 표 만들기 지시서입니다. 파일 내용을 사람이 고치지 말고, 통째로 복사해서 실행합니다.
 
-아래 "실행 기록"은 대시보드에서 돌렸다고 문서에 남은 것과, 2026년 12월 1일 오전에 홈 목록이 다시 보인 것을 나눈 것입니다. 홈에 프로젝트 두 개가 보이므로 프로젝트 표와 목록 검색은 응답합니다. 나머지 표가 모두 있는지는 표마다 다시 열어 보지 않았습니다. 이미 성공한 파일은 다시 Run 하지 마세요.
+아래 "실행 기록"은 문서에 남은 실행과, 2026년 12월 1일 대시보드에 보인 마지막 마이그레이션을 나눈 것입니다. 대시보드의 마지막 마이그레이션은 `0502_payment_sync`입니다. 홈에 프로젝트 두 개가 보이므로 프로젝트 표와 목록 검색은 응답합니다. `0204`~`0207`은 그 목록보다 뒤에 저장소에 합쳐졌고, 대시보드 마지막 이름이 `0502`라서 창고에 들어갔는지는 아직 모릅니다. 이미 성공한 파일은 다시 Run 하지 마세요.
 
 | 순서 | 파일 | 생기는 것 | 실행 기록 |
 | --- | --- | --- | --- |
@@ -90,7 +104,7 @@ Vercel 팀 멤버는 소유자 한 명입니다. `tidlstidl-5646` (GitHub `Yello
 | 12 | `supabase/migrations/0304_application_requests.sql` | 의뢰인의 지원 요청 | 2026-11-30에 권한 거절로 실행하지 못함 |
 | 13 | `supabase/migrations/0305_close_due_projects.sql` | 마감 시각이 지나면 모집 닫기 | 2026-11-30에 권한 거절로 실행하지 못함 |
 | 14 | `supabase/migrations/0400_ai_estimates.sql` 부터 `0403_contract_agreement.sql` | 견적·계약·금액 합의 | 저장소에만 확인 |
-| 15 | `supabase/migrations/0500_payments.sql` 부터 `0502_payment_sync.sql` | 결제·리뷰·결제 동기화 | 저장소에만 확인 |
+| 15 | `supabase/migrations/0500_payments.sql` 부터 `0502_payment_sync.sql` | 결제·리뷰·결제 동기화 | 대시보드 마지막 마이그레이션이 `0502_payment_sync` |
 
 번호 구간은 담당과 같습니다. `0100`~`0199`는 1번, `0200`~`0299`는 2번, `0300`~`0399`는 3번, `0400`~`0499`는 4번, `0500`~`0599`는 5번입니다. `0201`을 `0200`보다 먼저 실행하면 실패합니다.
 
