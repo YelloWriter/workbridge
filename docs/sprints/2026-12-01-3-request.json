@@ -1,0 +1,13 @@
+{
+  "environment": "external-supabase",
+  "at": "2026-12-01T05:32:26.419Z",
+  "project": "0bb57879-ba38-4ec7-a8fa-65c1c7e6a6fc",
+  "checks": [
+    "UI-created invitation visible to recipient",
+    "other member cannot close project",
+    "owner manual closure before deadline succeeds",
+    "closed project invitation hidden from recipient",
+    "request after close blocked"
+  ],
+  "status": "passed"
+}

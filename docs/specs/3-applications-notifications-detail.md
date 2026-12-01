@@ -2,9 +2,9 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 버전 / 기준일 | 1.0 / 2026-11-25, 한국 시간 |
+| 버전 / 기준일 | 1.1 / 2026-12-01, 한국 시간 |
 | 범위 | 3번 화면·Server Action·DB 함수·권한·알림·팀 연결·검증 |
-| 코드 기준 | 지원·알림 `5323b19`, 최신 main `028186c` 반영 |
+| 코드 기준 | 최신 main `a859abd` + 0306·0307 보완 |
 | 상위 문서 | [기능명세서](./3-applications-notifications.md) |
 | 준수 문서 | `CLAUDE.md`, `AGENTS.md`, `docs/TEAM.md` |
 
@@ -126,7 +126,7 @@
 
 ## 5. RPC 입력·출력·부수 효과
 
-0302는 접근 검사를 보완하고 0303은 최종 프로필 조건을 이름 필수로 교체한다. 0301만 읽고 bio/category/skills까지 필수라고 판단하지 않는다.
+0302는 접근 검사를 보완하고 0303은 프로필 조건을 이름 필수로 교체한다. 0306은 마감 권한·저장 경로를 분리하며 최종 정의는 11장을 따른다. 0301만 읽고 bio/category/skills까지 필수라고 판단하지 않는다.
 
 | 함수 | 입력 | 반환 | 실행 허용 |
 | --- | --- | --- | --- |
@@ -302,14 +302,14 @@ import { NotificationBellWidget } from '@/components/notifications/notification-
 | 전제·담당 | 명세 |
 | --- | --- |
 | 선행 테이블 | 1번 profiles, 2번 projects. UUID 키와 TEAM.md 필드 필요 |
-| 3번 SQL 순서 | `0300_applications.sql` → `0301_notifications.sql` → `0302_application_access.sql` → `0303_profile_completion.sql` |
+| 3번 SQL 순서 | 0300 → 0301 → 0302 → 0303 → 0304 → 0305 → 0306 → 0307. 기존 적용분 재실행 금지. 0305만 적용하고 멈추지 않음 |
 | 기존 적용 SQL | 권한 있는 담당자가 적용 상태 확인 후 미적용 파일만 실행. 사용자 확인상 이미 적용된 0200·0201 재실행 금지 |
 | 최신 2번 변경 | main에 0202·0203 소스 존재. 2번 기록은 공용 0203 적용을 보고함. 이번 3번 작업에서 DB를 재검증한 것은 아님 |
 | 0203 연계 | 수락·마감은 특권 함수 안의 상태 변경이므로 일반 사용자 직접 변경 제한과 연계. 공용 통합 확인 필요 |
 | 일반 앱 환경 | NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, NEXT_PUBLIC_SITE_URL |
 | 서버 알림·자동 마감 | SUPABASE_SERVICE_ROLE_KEY. 일반 사용자의 지원·결정 RPC와 읽음에는 사용하지 않음 |
-| 1번 | 헤더 종 삽입, 프로필 next 복귀, SQL 실행 권한·환경 준비 |
-| 2번 | 지원/관리 링크와 마감 호출. 현재 자동 전환은 화면 조회 후 실행, 30초 간격 제한·만료 대상 최대 50개 조회. 상시 예약 실행 아님 |
+| 1번 | 헤더 종 연결 완료·공용 SQL 접근 확인. 프로필 next 로컬 확인. Vercel 자정 예약은 유지 |
+| 2번 | 지원/관리 링크와 마감 호출. 조회 후 전환은 유지. 별도로 0307 DB 예약이 매분 마감 배치를 실행 (11장) |
 | 4번 | 수락 application ID·선정 금액으로 계약 연결, 중복 방지, 합의 결렬 시 지원·프로젝트·알림을 한 RPC로 처리. 자동 거절 지원은 복구하지 않음 |
 | 4·5번 | 단독 알림은 JS 함수, 업무 변경과 묶는 알림은 업무 RPC 내부 SQL 함수 |
 
@@ -351,7 +351,7 @@ import { NotificationBellWidget } from '@/components/notifications/notification-
 | 브라우저 시연 | 주요 흐름 확인 | 로컬 세 계정·프로필 복귀·선정·알림·읽음·WebSocket 대역 갱신 |
 | 공용 API | 프로젝트 조회·시연 두 계정 로그인 성공 | 지원·알림 PGRST205, 회원 RPC PGRST202, 관리 SQL 권한 거절. 마지막 직접 확인 11-24 |
 
-기본 fixture.mjs는 0202·0203을 로드하지 않는다. 최신 프로젝트·상태 가드의 통합까지 72개 검사로 보장하지 않는다. 2번은 별도 [권한 검사 기록](../sprints/2026-11-24-2-rls-check.md)에 0203과 수락·마감의 임시 DB 확인을 보고했다. 공용 세 계정 시연·실제 Supabase Realtime 수신·계약 연계는 미확인이다.
+기본 fixture.mjs는 0202·0203을 로드하지 않는다. 최신 프로젝트·상태 가드의 통합까지 72개 검사로 보장하지 않는다. 2번은 별도 [권한 검사 기록](../sprints/2026-11-24-2-rls-check.md)에 0203과 수락·마감의 임시 DB 확인을 보고했다. 이 문단은 11월 24일 기록이다. 12월 1일 공용 세 계정 시연·실제 Realtime 확인을 완료했다. 최신 결과는 11장을 따른다. 계약 서명·결제는 별도 담당 범위다.
 
 ### 10.3 재현 방법
 
@@ -369,7 +369,7 @@ npm run build
 node --env-file=.env.local src/components/applications/tests/live-smoke.mjs
 ```
 
-공용 시연은 별도 `--run`으로 실제 프로젝트·지원·알림을 남긴다. SQL·세 계정·권한을 준비한 뒤 [실행 환경·전체 방법](../sprints/2026-11-24-3-final.md#공용-supabase-검증-실행)을 따른다. 이번 문서 작성에서는 공용 시연이나 SQL을 실행하지 않았다.
+공용 시연은 별도 `--run`으로 실제 프로젝트·지원·알림을 남긴다. SQL·세 계정·권한을 준비한 뒤 [실행 환경·전체 방법](../sprints/2026-11-24-3-final.md#공용-supabase-검증-실행)을 따른다. 11월 25일에는 공용 시연·SQL을 실행하지 않았다. 12월 1일에는 0304~0307 설치와 공용 시연을 완료했다 (11장).
 
 ### 10.4 이번 문서화 확인 — 2026-11-25
 
@@ -377,4 +377,40 @@ node --env-file=.env.local src/components/applications/tests/live-smoke.mjs
 - 기존의 미수령 환경 변수·미연결 프로젝트 화면 설명을 갱신했다. 실제 공용 지원·알림 검증은 미확인 상태로 유지했다.
 - 상대 링크·제목 앵커 11개, 기능 ID 15개, 코드 블록 닫힘·키 형식 포함 여부 검사를 통과했다. 화면·액션·SQL 경로는 실제 소스와 대조했다.
 - 최신 main 반영 후 `npm run build` 성공. TypeScript 검사와 전체 20개 페이지 생성이 완료됐다. 문서 변경이므로 기존 DB·구독·브라우저 검사는 이번에 다시 실행하지 않았다.
-- 이번 명세 작성으로 구현 파일·DB 스키마·다른 담당자의 문서를 수정하지 않는다.
+- 11월 25일 문서화에서는 구현·스키마를 수정하지 않았다. 12월 1일 변경은 아래와 같다.
+
+
+## 11. 2026-12-01 공용 적용·최종 인터페이스
+
+이 절이 기존 마감·지원 요청·공용 확인 상태 설명을 갱신한다. [이슈별 결과와 시연 순서](../sprints/2026-12-01-3-issues.md), [설계 이유](../decisions/2026-12-01-3-request-expiry.md)를 참고한다.
+
+### 11.1 APP-09 지원 요청
+
+- UI는 main의 `src/app/users/[id]/request-form.tsx`, 액션 `src/app/projects/request-actions.ts`, 목록 `src/app/me/requests/page.tsx`를 재사용한다. 이번 수정은 3번 SQL·검사·문서에 한정한다.
+- `request_application(p_project_id uuid,p_freelancer_id uuid,p_message text) → uuid`. 활동 중인 의뢰인·프로젝트 소유자·활동 중인 프리랜서를 검사한다. 프로젝트는 recruiting, 시작 시각 이상·종료 시각 미만, 미삭제여야 한다. 메시지 trim 길이는 1~500이다.
+- `application_requests`: id UUID 기본키, project_id·client_id·freelancer_id 외래키, message, created_at, deleted_at. UNIQUE(project_id,freelancer_id), 미삭제 수신자·생성일 인덱스. 같은 대상 재요청은 기존 행을 갱신한다.
+- 요청과 대상자 알림을 같은 트랜잭션으로 저장한다. 기존 type application_submitted, link `/projects/<id>/apply`, event_key `request:<requestId>` 사용. 중복 알림을 발송하지 않는다.
+- 일반 사용자는 SELECT만 가능하며 활동 중인 당사자이고 프로젝트가 아직 모집 중일 때만 보인다. `application_request_is_open(uuid) → boolean`이 프로젝트 상태·삭제·모집 시각을 판별한다. 모집 종료·수락 후 요청은 목록에서 숨겨지며 행·이전 알림은 삭제하지 않는다.
+
+### 11.2 마감 권한과 실행 경로
+
+0306의 public.close_project_applications는 사용자의 JWT 역할과 소유자를 검사한다. 일반 의뢰인은 본인 프로젝트를 종료 시각 전에도 수동 마감할 수 있다. service_role 직접 호출은 종료 시각이 지나야 한다. SECURITY DEFINER 안의 current_user를 호출자로 해석하지 않는다.
+
+저장·일괄 거절·알림은 `applications_private.close_project(uuid) → integer`에 모은다. 비공개 스키마와 함수는 PUBLIC·anon·authenticated·service_role에서 직접 접근할 수 없다. 인증된 공개 진입 함수와 예약 함수의 소유자 권한으로만 호출한다. 기존 지원 거절 이유·사건 키·원자적 저장 규칙은 같다.
+
+`close_due_projects() → integer`는 이번에 마감한 프로젝트 수를 반환한다. service_role과 DB 소유자만 실행할 수 있다. recruiting·미삭제·종료 시각 경과 프로젝트를 종료 시각·ID 순으로 최대 500개 잠그고 처리한다. FOR UPDATE SKIP LOCKED로 선정 또는 다른 예약과 경합한 행은 후속 실행에 넘긴다. 일반 회원은 실행 권한이 없다.
+
+### 11.3 접속 없는 실제 예약
+
+0307이 Supabase pg_cron에 workbridge-close-due-projects를 `* * * * *`로 등록한다. SQL은 `select public.close_due_projects();`이며 HTTP·서버 키·방문자가 필요하지 않다. Vercel의 매일 자정 예약 파일·키는 수정하지 않는다. 중복 호출은 프로젝트 잠금·상태·사건 키로 보호한다.
+
+정상 운영 중 다음 분 실행에서 처리하되 잠금·500개 상한·프로젝트 일시정지에 따른 지연은 가능하다. 예약 상태는 cron.job, 실행 성공·실패는 cron.job_run_details에서 본다. DB 소유자가 예약·함수를 관리한다. 이미 등록된 작업 이름으로 다시 예약하면 동일 작업의 설정을 갱신한다.
+
+### 11.4 공용 확인 결과
+
+- 기본 지원·알림 객체는 존재했으며 0300~0303을 재실행하지 않았다. 누락된 0304·0305 및 0306·0307을 공용 SQL Editor에서 설치했다.
+- 실제 Supabase SDK 흐름 22개, 지원 요청·마감 권한 5개, 접속 없는 예약 만료 검증 통과. 배포 UI에서 의뢰인 1·프리랜서 2가 지원·수락·자동 거절·알림·읽음·모두 읽음을 확인했다.
+- 의뢰인 종과 알림 목록은 새로고침 없이 0→1→2, 다른 지원자는 자동 거절 알림 도착 시 3→4로 바뀌었다. 실제 Realtime INSERT 수신도 SDK에서 확인했다.
+- 종료 시각 14:24:44.322, DB 예약 성공 14:25:00.048929, 14:25:10 SQL 조회에서 closed·rejected/closed 2개·알림 2개. 이 구간에 앱 서버를 호출하지 않았다.
+- 기존 임시 DB 72개·구독 38개, 새 `requests-cron.mjs` 24개, 새 파일 ESLint, 앱 빌드 통과. 새 회귀 검사는 0203 및 0304~0306을 포함한다. pg_cron 자체는 실제 DB에서 확인했다.
+- [서비스 JSON](../sprints/2026-12-01-3-service.json), [요청 JSON](../sprints/2026-12-01-3-request.json), [예약 JSON](../sprints/2026-12-01-3-expiry.json). 비밀번호·키·토큰은 포함하지 않았다.
