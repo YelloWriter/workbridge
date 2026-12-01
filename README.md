@@ -43,10 +43,10 @@ npm run dev                   # http://localhost:3000
 | GitHub | 이메일 | 역할 | 상태 |
 | --- | --- | --- | --- |
 | `YelloWriter` | `tidlstidl@gmail.com` | Owner | 본인 계정 |
-| `nblcodes` | `kiybigs@gmail.com` | Developer | 초대 메일을 보낸 상태. 아직 수락 전 |
-| `byeolthree` | `chongaaa19@gmail.com` | Developer | 초대 메일을 보낸 상태. 아직 수락 전 |
-| `leehyering01-spec` | `leehyering01@gmail.com` | Developer | 초대 메일을 보낸 상태. 아직 수락 전 |
-| `naefficial` | `naefficial@naver.com` | 아직 없음 | 로그인 세션이 끊겨 초대를 보내지 못함 |
+| `nblcodes` | `kiybigs@gmail.com` | Developer | 초대 메일을 보낸 상태. 2026년 12월 1일 오후 1시에도 아직 수락 전 |
+| `byeolthree` | `chongaaa19@gmail.com` | Developer | 수락함 |
+| `leehyering01-spec` | `leehyering01@gmail.com` | Developer | 수락함 |
+| `naefficial` | `naefficial@naver.com` | Developer | 2026년 12월 1일 오후 1시 5분쯤 다시 초대함. 아직 수락 전 |
 
 커서에 연결된 Supabase 계정에는 프로 조직만 보여서, 이 무료 조직의 멤버 변경은 대시보드에 로그인한 화면에서 합니다.
 
@@ -86,7 +86,7 @@ Vercel 팀 멤버는 소유자 한 명입니다. `tidlstidl-5646` (GitHub `Yello
 
 데이터베이스는 회원, 프로젝트, 지원, 계약, 결제가 저장되는 공용 창고입니다. SQL 파일은 표 만들기 지시서입니다. 파일 내용을 사람이 고치지 말고, 통째로 복사해서 실행합니다.
 
-아래 "실행 기록"은 문서에 남은 실행과, 2026년 12월 1일 대시보드에 보인 마지막 마이그레이션을 나눈 것입니다. 대시보드의 마지막 마이그레이션은 `0502_payment_sync`입니다. 홈에 프로젝트 두 개가 보이므로 프로젝트 표와 목록 검색은 응답합니다. `0204`~`0207`은 그 목록보다 뒤에 저장소에 합쳐졌고, 대시보드 마지막 이름이 `0502`라서 창고에 들어갔는지는 아직 모릅니다. 이미 성공한 파일은 다시 Run 하지 마세요.
+아래 "실행 기록"은 문서에 남은 실행과, 2026년 12월 1일 2번이 공용 창고에서 직접 실행한 기록을 나눈 것입니다. 2번은 오전에 `0204`부터 `0207`까지 파일 그대로 실행했고 네 개 모두 성공했다고 적었습니다. 홈에 프로젝트 두 개가 보입니다. 이미 성공한 파일은 다시 Run 하지 마세요.
 
 | 순서 | 파일 | 생기는 것 | 실행 기록 |
 | --- | --- | --- | --- |
@@ -96,10 +96,10 @@ Vercel 팀 멤버는 소유자 한 명입니다. `tidlstidl-5646` (GitHub `Yello
 | 4 | `supabase/migrations/0201_bookmarks.sql` | 북마크 | 2026-11-24에 실행됨 |
 | 5 | `supabase/migrations/0202_project_search.sql` | 목록 검색 함수 | 2026-12-01 홈 목록이 이 검색으로 응답함 |
 | 6 | `supabase/migrations/0203_project_status_guard.sql` | 상태 변경 제한 | 저장소에만 확인 |
-| 7 | `supabase/migrations/0204_project_types.sql` | 외주·기간제와 근무 조건 | 2026-12-01에 저장소로 합침. 창고에는 아직 |
-| 8 | `supabase/migrations/0205_project_search_v2.sql` | 검색 대상·지원 적은 순 | 창고에는 아직 |
-| 9 | `supabase/migrations/0206_saved_filters.sql` | 저장한 필터 | 창고에는 아직 |
-| 10 | `supabase/migrations/0207_similar_projects.sql` | 비슷한 프로젝트 함수 | 창고에는 아직 |
+| 7 | `supabase/migrations/0204_project_types.sql` | 외주·기간제와 근무 조건 | 2026-12-01 오전, 2번이 공용 창고에서 실행 성공 |
+| 8 | `supabase/migrations/0205_project_search_v2.sql` | 검색 대상·지원 적은 순 | 2026-12-01 오전, 2번이 실행 성공 |
+| 9 | `supabase/migrations/0206_saved_filters.sql` | 저장한 필터 | 2026-12-01 오전, 2번이 실행 성공 |
+| 10 | `supabase/migrations/0207_similar_projects.sql` | 비슷한 프로젝트 함수 | 2026-12-01 오전, 2번이 실행 성공 |
 | 11 | `supabase/migrations/0300_applications.sql` 부터 `0303_profile_completion.sql` | 지원·알림·권한 | 저장소에만 확인 |
 | 12 | `supabase/migrations/0304_application_requests.sql` | 의뢰인의 지원 요청 | 2026-11-30에 권한 거절로 실행하지 못함 |
 | 13 | `supabase/migrations/0305_close_due_projects.sql` | 마감 시각이 지나면 모집 닫기 | 2026-11-30에 권한 거절로 실행하지 못함 |
