@@ -1,0 +1,34 @@
+{
+  "environment": "external-supabase",
+  "at": "2026-12-01T05:22:12.911Z",
+  "checks": [
+    "client active",
+    "client role",
+    "freelancerA active",
+    "freelancerA role",
+    "freelancerB active",
+    "freelancerB role",
+    "three distinct accounts",
+    "realtime insert received",
+    "duplicate blocked",
+    "selected accepted",
+    "amount handoff preserved",
+    "other applicant auto rejected",
+    "other application hidden",
+    "manual rejection preserved",
+    "close rejects all pending",
+    "closed reason A",
+    "closed reason B",
+    "accepted manual closed notifications",
+    "freelancer links",
+    "auto notification",
+    "owner link",
+    "read state isolated per user"
+  ],
+  "projects": [
+    "4d7a1dcd-3a81-4e31-96b0-ca2f94b4ba57",
+    "0bb57879-ba38-4ec7-a8fa-65c1c7e6a6fc",
+    "ac1b3dd2-f7a8-421b-a7aa-01550d9e8ecf"
+  ],
+  "status": "passed"
+}

@@ -1,4 +1,6 @@
 -- 3번. 아무도 사이트를 열지 않아도 마감 시각이 지난 모집을 닫습니다.
+-- 신규 설치는 0306까지 연속 적용해야 합니다. 0306이 아래 current_user 기반
+-- 권한 검사를 교체합니다. 실제 매분 DB 예약 등록은 0307에서 합니다.
 
 create function public.close_due_projects()
 returns integer
