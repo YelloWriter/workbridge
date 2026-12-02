@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { HomeSearchChat } from "@/components/ai/home-search-chat";
 import { ScrollHero } from "@/components/home/scroll-hero";
 import { connection } from "next/server";
 import { CATEGORIES } from "@/lib/constants";
@@ -21,14 +22,7 @@ export default function Home() {
         </h2>
         <p className="mt-4 max-w-xl text-lg text-slate-600">의뢰인은 프로젝트를 올리고, 프리랜서는 지원해요. 계약과 결제까지 한곳에서 해결합니다.</p>
 
-        <form action="/projects" method="get" role="search" className="mt-8 flex max-w-2xl flex-wrap gap-3">
-          <label className="min-w-0 flex-1">
-            <span className="sr-only">프로젝트 검색</span>
-            <input type="search" name="q" maxLength={100} placeholder="어떤 프로젝트를 찾으세요? 예: 쇼핑몰, 앱, 로고"
-              className="w-full rounded-lg border border-slate-300 bg-background p-4 focus:outline-2 focus:outline-teal-600" />
-          </label>
-          <button type="submit" className={buttonClass}>검색</button>
-        </form>
+        <HomeSearchChat />
 
         <nav aria-label="카테고리" className="mt-6 flex flex-wrap gap-2">
           {CATEGORIES.map((category) => (

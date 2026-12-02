@@ -14,6 +14,7 @@ const GUIDE = [
   { href: "/help", label: "이용방법" },
   { href: "/pricing", label: "요금표" },
   { href: "/support", label: "고객센터" },
+  { href: "/reviews", label: "이용후기" },
 ];
 
 export function Header() {
@@ -114,6 +115,7 @@ function LoggedInLinks({ role, onNavigate }: { role: UserRole | null; onNavigate
       )}
       {role && (
         <>
+          <TextLink href="/meetings" onNavigate={onNavigate}>미팅</TextLink>
           <TextLink href="/contracts" onNavigate={onNavigate}>내 계약</TextLink>
           {role === "client" && <TextLink href="/payments/history" onNavigate={onNavigate}>결제 내역</TextLink>}
           <div data-slot="header-notifications" aria-label="알림">
