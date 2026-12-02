@@ -7,7 +7,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/profile";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export type ContractActionState = { error?: string };
+export type ContractActionState = { error?: string; ok?: boolean };
 
 function readId(form: FormData, key: string) {
   const value = form.get(key);
@@ -87,4 +87,30 @@ export async function signContract(_prev: ContractActionState, form: FormData): 
   if (error) return { error: message(error) };
   refresh(contract?.project_id, contractId);
   redirect(`/contracts/${contractId}`);
+}
+
+export async function uploadStamp(_prev: ContractActionState, form: FormData): Promise<ContractActionState> {
+  if (!isSupabaseConfigured()) return { error: "데이터베이스가 연결되지 않아 저장하지 않았습니다." };
+  const contractId = readId(form, "contract_id");
+  if (!contractId) return { error: "올바른 계약이 아닙니다." };
+  const file = form.get("stamp");
+  if (!(file instanceof File) || file.size === 0) return { error: "이미지를 선택해 주세요." };
+  if (file.size > 2_000_000) return { error: "2MB 이하만 올릴 수 있습니다." };
+  if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) return { error: "png, jpg, webp만 올릴 수 있습니다." };
+  const { supabase, user } = await requireUser(`/contracts/${contractId}`);
+  const path = `${user.id}/${contractId}`;
+  const { error: uploadError } = await supabase.storage.from("stamps").upload(path, file, {
+    upsert: true,
+    contentType: file.type,
+  });
+  if (uploadError) return { error: "도장 보관함이 없으면 0404 SQL을 실행해 주세요." };
+  const { data } = supabase.storage.from("stamps").getPublicUrl(path);
+  const { error } = await supabase.rpc("set_contract_stamp", {
+    p_contract_id: contractId,
+    p_url: `${data.publicUrl}?v=${Date.now()}`,
+  });
+  if (error) return { error: "도장 주소를 계약서에 저장하지 못했습니다." };
+  revalidatePath(`/contracts/${contractId}`);
+  revalidatePath(`/contracts/${contractId}/paper`);
+  return { ok: true };
 }
