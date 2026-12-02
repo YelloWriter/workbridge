@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { PartForm } from "./part-form";
 
 const STATUS_LABEL: Record<string, string> = {
   ready: "결제 대기",
@@ -32,10 +33,19 @@ async function HistoryContent() {
     .order("created_at", { ascending: false });
 
   if (error) return <p className="mx-auto max-w-xl p-8">결제 내역을 불러오지 못했습니다.</p>;
+  const ids = (payments ?? []).map((payment) => payment.id);
+  const { data: parts } = ids.length
+    ? await supabase.from("payment_parts").select("id, payment_id, amount, note").in("payment_id", ids).is("deleted_at", null)
+    : { data: [] };
 
   return (
     <main className="mx-auto w-full max-w-2xl px-4 py-12">
       <h1 className="text-2xl font-semibold">내 결제 내역</h1>
+      <p className="mt-2 text-sm text-slate-600">
+        <Link href="/payments/refund" className="underline">환불</Link>
+        {" · "}
+        <Link href="/payments/tax-invoice" className="underline">세금계산서</Link>
+      </p>
       <ul className="mt-6 space-y-3">
         {(payments ?? []).length === 0 && <li className="text-sm text-slate-500">아직 결제가 없습니다.</li>}
         {(payments ?? []).map((payment) => (
@@ -43,6 +53,12 @@ async function HistoryContent() {
             <Link href={`/payments/${payment.contract_id}`} className="font-medium underline">{payment.order_id}</Link>
             <p className="mt-1">{STATUS_LABEL[payment.status] ?? payment.status} · {Number(payment.amount).toLocaleString("ko-KR")}원</p>
             <p className="text-slate-500">수수료 {Number(payment.fee_amount).toLocaleString("ko-KR")}원 · 정산 {Number(payment.payout_amount).toLocaleString("ko-KR")}원</p>
+            <ul className="mt-2 space-y-1 text-xs text-slate-600">
+              {(parts ?? []).filter((part) => part.payment_id === payment.id).map((part) => (
+                <li key={part.id}>부분 정산 {Number(part.amount).toLocaleString("ko-KR")}원 · {part.note}</li>
+              ))}
+            </ul>
+            {(payment.status === "paid" || payment.status === "paid_out") && <PartForm paymentId={payment.id} />}
           </li>
         ))}
       </ul>
