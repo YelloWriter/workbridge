@@ -35,6 +35,19 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
+  if (user) {
+    const { data: withdrawn, error: withdrawnError } = await supabase.rpc("profile_is_withdrawn");
+    if (!withdrawnError && withdrawn === true) {
+      await supabase.auth.signOut();
+      const alreadyTold =
+        path === "/login" && request.nextUrl.searchParams.get("error") === "withdrawn";
+      if (alreadyTold) return response;
+      const redirectResponse = NextResponse.redirect(new URL("/login?error=withdrawn", request.url));
+      response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
+      return redirectResponse;
+    }
+  }
+
   if (user && (path === "/login" || path === "/signup")) {
     const next = safeNext(request.nextUrl.searchParams.get("next"));
     const { data } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();

@@ -30,14 +30,27 @@ async function LoginContent({
       action={signIn}
       submitLabel="로그인"
       next={next}
-      extraMessage={params.error === "google" ? "구글 로그인에 실패했습니다. 이메일로 로그인해 주세요." : undefined}
+      extraMessage={
+        params.error === "google"
+          ? "구글 로그인에 실패했습니다. 이메일로 로그인해 주세요."
+          : params.error === "withdrawn"
+            ? "탈퇴한 계정입니다."
+            : undefined
+      }
       footer={
-        <p>
-          계정이 없나요?{" "}
-          <Link className="underline" href={`/signup?next=${encodeURIComponent(next)}`}>
-            회원가입
-          </Link>
-        </p>
+        <div className="space-y-2">
+          <p>
+            <Link className="underline" href="/forgot-password">
+              비밀번호 찾기
+            </Link>
+          </p>
+          <p>
+            계정이 없나요?{" "}
+            <Link className="underline" href={`/signup?next=${encodeURIComponent(next)}`}>
+              회원가입
+            </Link>
+          </p>
+        </div>
       }
     />
   );

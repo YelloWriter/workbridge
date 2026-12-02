@@ -67,7 +67,55 @@ export async function signIn(_state: AuthState, formData: FormData): Promise<Aut
   const { error } = await supabase.auth.signInWithPassword({ email, password });
 
   if (error) return { message: "이메일 또는 비밀번호가 맞지 않습니다." };
+  if (await withdrawnAccount(supabase)) {
+    await supabase.auth.signOut();
+    return { message: "탈퇴한 계정입니다." };
+  }
   redirect(await pathAfterLogin(supabase, next));
+}
+
+export async function requestPasswordReset(_state: AuthState, formData: FormData): Promise<AuthState> {
+  if (!isSupabaseConfigured()) return { message: "Supabase 연결 정보가 아직 없습니다." };
+
+  const email = String(formData.get("email") ?? "").trim();
+  if (!email.includes("@")) return { message: "이메일 형식을 확인해 주세요." };
+
+  const origin = await siteUrl();
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: `${origin}/auth/callback?next=${encodeURIComponent("/reset-password")}`,
+  });
+
+  if (error) {
+    const text = error.message.toLowerCase();
+    if (text.includes("rate limit")) return { message: "메일을 너무 자주 요청했습니다. 잠시 뒤에 다시 해 주세요." };
+    return { message: "재설정 메일을 보내지 못했습니다. 주소를 다시 확인해 주세요." };
+  }
+  return { message: "입력한 주소로 계정이 있으면 재설정 링크를 보냈습니다. 메일함을 확인해 주세요." };
+}
+
+export async function updatePassword(_state: AuthState, formData: FormData): Promise<AuthState> {
+  if (!isSupabaseConfigured()) return { message: "Supabase 연결 정보가 아직 없습니다." };
+
+  const password = String(formData.get("password") ?? "");
+  const confirm = String(formData.get("confirm") ?? "");
+  if (password.length < 8) return { message: "비밀번호는 8자 이상이어야 합니다." };
+  if (password !== confirm) return { message: "비밀번호 확인이 비밀번호와 다릅니다." };
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return { message: "재설정 링크가 만료되었습니다. 비밀번호 찾기부터 다시 해 주세요." };
+
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) return { message: "비밀번호를 바꾸지 못했습니다. 링크를 다시 받아 주세요." };
+  redirect("/");
+}
+
+async function withdrawnAccount(supabase: Awaited<ReturnType<typeof createClient>>) {
+  const { data, error } = await supabase.rpc("profile_is_withdrawn");
+  return !error && data === true;
 }
 
 export async function signInWithGoogle(formData: FormData) {

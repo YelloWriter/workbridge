@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ScrollHero } from "@/components/home/scroll-hero";
 import { connection } from "next/server";
 import { CATEGORIES } from "@/lib/constants";
 import { isSupabaseConfigured, searchProjects } from "@/components/projects/server";
@@ -10,12 +11,14 @@ const LATEST: ListParams = { ...BASE_LIST_PARAMS, status: "recruiting" };
 
 export default function Home() {
   return (
+    <>
+    <ScrollHero />
     <main className="mx-auto w-full max-w-5xl px-5 py-12 sm:py-20">
       <section aria-labelledby="hero">
         <p className="mb-3 text-sm font-semibold text-teal-700">WorkBridge</p>
-        <h1 id="hero" className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
+        <h2 id="hero" className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl">
           맞는 프로젝트와 맞는 사람을 안전하게 이어 드려요
-        </h1>
+        </h2>
         <p className="mt-4 max-w-xl text-lg text-slate-600">의뢰인은 프로젝트를 올리고, 프리랜서는 지원해요. 계약과 결제까지 한곳에서 해결합니다.</p>
 
         <form action="/projects" method="get" role="search" className="mt-8 flex max-w-2xl flex-wrap gap-3">
@@ -64,6 +67,7 @@ export default function Home() {
         </Suspense>
       </section>
     </main>
+    </>
   );
 }
 

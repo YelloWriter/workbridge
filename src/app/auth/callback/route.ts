@@ -15,6 +15,13 @@ export async function GET(request: NextRequest) {
   const { error } = await supabase.auth.exchangeCodeForSession(code);
   if (error) return NextResponse.redirect(login);
 
+  const { data: withdrawn, error: withdrawnError } = await supabase.rpc("profile_is_withdrawn");
+  if (!withdrawnError && withdrawn === true) {
+    await supabase.auth.signOut();
+    login.searchParams.set("error", "withdrawn");
+    return NextResponse.redirect(login);
+  }
+
   const destination = await pathAfterLogin(supabase, next);
   return NextResponse.redirect(new URL(destination, url.origin));
 }
