@@ -45,6 +45,47 @@ export async function approveDelivery(contractId: string) {
   return { error: null };
 }
 
+export async function requestRefund(paymentId: string) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("request_refund", { p_payment_id: paymentId });
+  if (error) return { error: message(error, "환불을 요청하지 못했습니다. 0503 SQL이 있는지 확인해 주세요.") };
+  revalidatePath("/payments/history");
+  revalidatePath("/payments/refund");
+  return { error: null };
+}
+
+export async function requestTaxInvoice(_state: { message: string; ok: boolean } | null, formData: FormData) {
+  const supabase = await createClient();
+  const paymentId = String(formData.get("payment_id") ?? "");
+  const businessName = String(formData.get("business_name") ?? "");
+  const email = String(formData.get("email") ?? "");
+  const { error } = await supabase.rpc("request_tax_invoice", {
+    p_payment_id: paymentId,
+    p_business_name: businessName,
+    p_email: email,
+  });
+  if (error) return { ok: false, message: message(error, "세금계산서 신청을 저장하지 못했습니다. 0503 SQL을 확인해 주세요.") ?? "세금계산서 신청을 저장하지 못했습니다." };
+  return { ok: true, message: "세금계산서 신청을 남겼습니다." };
+}
+
+export async function addPaymentPart(_state: { message: string; ok: boolean } | null, formData: FormData) {
+  const supabase = await createClient();
+  const paymentId = String(formData.get("payment_id") ?? "");
+  const amount = Number(formData.get("amount") ?? 0);
+  const note = String(formData.get("note") ?? "");
+  const { error } = await supabase.rpc("add_payment_part", {
+    p_payment_id: paymentId,
+    p_amount: amount,
+    p_note: note,
+  });
+  if (error) {
+    if (error.message.includes("PART_EXCEEDS_PAYOUT")) return { ok: false, message: "정산 금액을 넘는 부분 정산은 적을 수 없습니다." };
+    return { ok: false, message: message(error, "부분 정산을 저장하지 못했습니다.") ?? "부분 정산을 저장하지 못했습니다." };
+  }
+  revalidatePath("/payments/history");
+  return { ok: true, message: "부분 정산을 기록했습니다." };
+}
+
 export async function markPaymentFailed(orderId: string) {
   const supabase = await createClient();
   await supabase.rpc("mark_payment_failed", { p_order_id: orderId });

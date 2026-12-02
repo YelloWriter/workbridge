@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { SignForm } from "@/components/contracts/sign-form";
+import { StampForm } from "@/components/contracts/stamp-form";
 import { DeliveryActions } from "@/components/payments/delivery-actions";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -92,6 +93,12 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
             <p className="text-xs leading-5 text-slate-500">의뢰인이 대금을 넣는 화면입니다. 결제가 끝나야 작업이 시작됩니다.</p>
           </div>
         )}
+        <p className="mt-4 text-sm">
+          <Link href={`/contracts/${contract.id}/paper`} className="text-teal-800 underline">인쇄용으로 보기</Link>
+          {" · "}
+          <Link href="/meetings" className="text-teal-800 underline">미팅</Link>
+        </p>
+        <StampForm contractId={contract.id} />
         <DeliveryActions
           contractId={contract.id}
           role={mineIsClient ? "client" : "freelancer"}
