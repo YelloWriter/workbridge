@@ -24,7 +24,7 @@
 
 표 이름은 `profiles` 입니다. 한 사람당 한 행이고, `id` 는 `auth.users.id` 와 같습니다. 가입하면 트리거가 행을 만듭니다. 화면에서 직접 insert 하지 않습니다.
 
-역할은 `client` 또는 `freelancer` 이거나, 아직 고르기 전이면 비어 있습니다. 이름 제약은 앞뒤 공백을 뺀 1~40자입니다. 삭제는 `deleted_at` 만 쓰고, 이번 주에는 탈퇴 화면이 없습니다.
+역할은 `client` 또는 `freelancer` 이거나, 아직 고르기 전이면 비어 있습니다. 이름 제약은 앞뒤 공백을 뺀 1~40자입니다. 삭제는 `deleted_at` 만 쓰고, 탈퇴 화면은 `/me/account` 입니다.
 
 브라우저에 허용하는 조회 칸은 `id, role, name, avatar_url, bio, company_name, business_field, website, category, skills, career_years, hourly_rate, portfolio_url` 입니다. `email` 과 `deleted_at` 은 이 목록에 넣지 않습니다. `select *` 는 이메일 권한이 없어 실패합니다.
 
@@ -104,4 +104,4 @@
 
 ## 9. 이번 주에 만들지 않는 것
 
-비밀번호 찾기, 이메일 변경, 회원 탈퇴, 페이스북·카카오 로그인, 약관 화면, 홈과 프로젝트 본문, 알림·리뷰의 실제 데이터.
+페이스북·카카오 로그인, 약관 화면, 다른 회사 상품 메뉴. 비밀번호 찾기와 이메일 변경, 탈퇴는 `/forgot-password`, `/reset-password`, `/me/account` 에 있습니다.
