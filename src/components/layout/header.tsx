@@ -19,6 +19,15 @@ const GUIDE = [
 
 export function Header() {
   const pathname = usePathname();
+  return pathname === "/" ? null : <SiteHeader />;
+}
+
+export function HeroHeader() {
+  return <SiteHeader hero />;
+}
+
+function SiteHeader({ hero = false }: { hero?: boolean }) {
+  const pathname = usePathname();
   const [session, setSession] = useState<SessionState>({ status: "out" });
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
@@ -54,16 +63,16 @@ export function Header() {
     { href: "/admin", label: "관리" },
   ] : [];
 
-  return <header className="wb-shell-header">
-    <a href="#main-content" className="wb-shell-skipLink">본문으로 바로가기</a>
-    <div className="wb-shell-utility">
+  return <header className={`wb-shell-header ${hero ? "wb-shell-headerHero" : ""}`}>
+    <a href={hero ? "#home-title" : "#main-content"} className="wb-shell-skipLink">본문으로 바로가기</a>
+    {!hero && <div className="wb-shell-utility">
       <div className="wb-shell-utilityInner">
         <span><BriefcaseBusiness size={13} aria-hidden="true" /> 함께 일할 사람을 찾는 곳</span>
         <Link href="/projects">나에게 맞는 프로젝트 찾기 <ArrowUpRight size={13} aria-hidden="true" /></Link>
       </div>
-    </div>
+    </div>}
     <div className="wb-shell-headerInner">
-      <Brand onNavigate={closeMenu} />
+      <Brand light={hero} onNavigate={closeMenu} />
       <button className="wb-shell-menuToggle" type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-controls="site-header-nav" aria-expanded={open}
         onClick={() => setOpenPath(open ? null : pathname)}>{open ? <X size={23} /> : <Menu size={23} />}</button>
       <div id="site-header-nav" className={`wb-shell-navigation ${open ? "wb-shell-navigationOpen" : ""}`}>
