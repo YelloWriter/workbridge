@@ -8,11 +8,13 @@ export function DeliveryActions({
   role,
   projectStatus,
   paymentStatus,
+  deliveryRequestedAt,
 }: {
   contractId: string;
   role: "client" | "freelancer";
   projectStatus: string;
   paymentStatus: string | null;
+  deliveryRequestedAt?: string | null;
 }) {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
@@ -26,7 +28,12 @@ export function DeliveryActions({
 
   const canDeliver = role === "freelancer" && paymentStatus === "paid" && projectStatus === "in_progress";
   const canApprove = role === "client" && paymentStatus === "paid" && projectStatus === "delivered";
-  if (!canDeliver && !canApprove) return null;
+  const waitingApproval = paymentStatus === "paid" && projectStatus === "delivered";
+  if (!canDeliver && !waitingApproval) return null;
+  const autoAt = deliveryRequestedAt ? new Date(new Date(deliveryRequestedAt).getTime() + 7 * 24 * 60 * 60 * 1000) : null;
+  const autoLabel = autoAt
+    ? new Intl.DateTimeFormat("ko-KR", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Seoul" }).format(autoAt)
+    : null;
 
   return (
     <div className="mt-6 space-y-2">
@@ -39,6 +46,12 @@ export function DeliveryActions({
         <button type="button" disabled={pending} onClick={() => void run(approveDelivery)} className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50">
           완료 승인
         </button>
+      )}
+      {waitingApproval && (
+        <p className="text-sm leading-6 text-slate-700">
+          의뢰인이 완료 승인을 눌러야 프리랜서 정산 금액이 확정됩니다.
+          {autoLabel ? ` ${autoLabel}까지 승인이 없으면 자동으로 승인됩니다.` : " 납품 요청 후 7일이 지나면 자동으로 승인됩니다."}
+        </p>
       )}
       <p className="text-xs text-slate-500">실제 계좌 송금은 하지 않습니다. 수수료 10%를 뺀 금액만 확정합니다.</p>
       {error && <p className="text-sm text-red-600">{error}</p>}

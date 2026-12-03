@@ -34,6 +34,11 @@ async function HistoryContent() {
 
   if (error) return <p className="mx-auto max-w-xl p-8">결제 내역을 불러오지 못했습니다.</p>;
   const ids = (payments ?? []).map((payment) => payment.id);
+  const contractIds = [...new Set((payments ?? []).map((payment) => payment.contract_id))];
+  const { data: mine } = contractIds.length
+    ? await supabase.from("reviews").select("contract_id").eq("reviewer_id", user.id).in("contract_id", contractIds).is("deleted_at", null)
+    : { data: [] };
+  const reviewed = new Set((mine ?? []).map((review) => review.contract_id));
   const { data: parts } = ids.length
     ? await supabase.from("payment_parts").select("id, payment_id, amount, note").in("payment_id", ids).is("deleted_at", null)
     : { data: [] };
@@ -59,6 +64,9 @@ async function HistoryContent() {
               ))}
             </ul>
             {(payment.status === "paid" || payment.status === "paid_out") && <PartForm paymentId={payment.id} />}
+            {payment.status === "paid_out" && (reviewed.has(payment.contract_id)
+              ? <p className="mt-2 text-xs text-slate-500">리뷰를 작성했습니다.</p>
+              : <p className="mt-2"><Link href={`/reviews/new/${payment.contract_id}`} className="underline">리뷰 작성</Link></p>)}
           </li>
         ))}
       </ul>

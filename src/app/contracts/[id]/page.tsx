@@ -7,6 +7,10 @@ import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { SignForm } from "@/components/contracts/sign-form";
 import { StampForm } from "@/components/contracts/stamp-form";
 import { DeliveryActions } from "@/components/payments/delivery-actions";
+import { ExtensionDecision, ExtensionRequestForm, ReviewLink } from "@/components/contracts/deal-panel";
+import { ActionButton } from "@/components/projects/action-button";
+import { cancelDeal } from "@/app/contracts/deal-actions";
+import { dangerButtonClass } from "@/components/projects/ui";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -28,6 +32,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
 
   const next = `/contracts/${id}`;
   const supabase = await createClient();
+  await supabase.rpc("approve_due_deliveries");
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
   const { data: profile } = await supabase.from("profiles").select("role, name").eq("id", user.id).maybeSingle();
@@ -49,10 +54,12 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
     );
   }
 
-  const [{ data: project }, { data: people }, { data: payments }] = await Promise.all([
-    supabase.from("projects").select("id, title, status").eq("id", contract.project_id).maybeSingle(),
+  const [{ data: project }, { data: people }, { data: payments }, { data: extensions }, { data: myReview }] = await Promise.all([
+    supabase.from("projects").select("id, title, status, delivery_requested_at").eq("id", contract.project_id).maybeSingle(),
     supabase.from("profiles").select("id, name, company_name").in("id", [contract.client_id, contract.freelancer_id]),
     supabase.from("payments").select("status").eq("contract_id", contract.id).is("deleted_at", null).order("created_at", { ascending: false }),
+    supabase.from("contract_extensions").select("id, extra_days, reason, status").eq("contract_id", contract.id).is("deleted_at", null).order("created_at", { ascending: false }),
+    supabase.from("reviews").select("id").eq("contract_id", contract.id).eq("reviewer_id", user.id).is("deleted_at", null).maybeSingle(),
   ]);
   const byId = new Map((people ?? []).map((person) => [person.id, person]));
   const client = byId.get(contract.client_id);
@@ -104,7 +111,33 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
           role={mineIsClient ? "client" : "freelancer"}
           projectStatus={project?.status ?? ""}
           paymentStatus={paymentStatus}
+          deliveryRequestedAt={project?.delivery_requested_at ?? null}
         />
+        {!mineIsClient && project?.status === "in_progress" && contract.status === "signed" && (
+          <ExtensionRequestForm contractId={contract.id} />
+        )}
+        {mineIsClient && project?.status === "in_progress" && (extensions ?? []).filter((row) => row.status === "pending").map((row) => (
+          <ExtensionDecision key={row.id} extensionId={row.id} days={row.extra_days} reason={row.reason} />
+        ))}
+        {(extensions ?? []).some((row) => row.status !== "pending") && (
+          <ul className="mt-4 space-y-1 text-sm text-slate-600">
+            {(extensions ?? []).filter((row) => row.status !== "pending").map((row) => (
+              <li key={row.id}>{row.status === "approved" ? "연장 승인" : "연장 거절"} · {row.extra_days}일</li>
+            ))}
+          </ul>
+        )}
+        {contract.status === "signed" && project?.status === "completed" && !myReview && <ReviewLink contractId={contract.id} />}
+        {mineIsClient && project && !["completed", "cancelled"].includes(project.status) && (
+          <div className="mt-6">
+            <ActionButton
+              action={cancelDeal.bind(null, project.id)}
+              label="거래 취소"
+              pendingLabel="취소하고 있어요…"
+              confirmText="이 거래를 취소할까요? 모집과 합의, 작업이 함께 끝나고, 보관 중인 대금은 정산하지 않습니다."
+              className={dangerButtonClass}
+            />
+          </div>
+        )}
       </article>
     </Shell>
   );
