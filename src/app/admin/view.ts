@@ -31,6 +31,9 @@ const TYPE_KO: Record<string, string> = {
   delivery_requested: "납품 요청",
   delivery_approved: "납품 승인",
   review_requested: "리뷰 요청",
+  extension_requested: "기간 연장 요청",
+  extension_decided: "기간 연장 결과",
+  deal_cancelled: "거래 취소",
 };
 
 const COLUMN_KO: Record<string, string> = {
