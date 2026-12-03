@@ -17,7 +17,7 @@ async function AdminHome() {
   await connection();
   const { user, allowed } = await requireAdmin();
   if (!user) redirect("/login?next=/admin");
-  if (!allowed) return <p className="wb-page py-14">관리자 계정이 아닙니다. 0104 SQL 실행 후 시연 계정의 역할을 admin으로 저장해야 합니다.</p>;
+  if (!allowed) return <p className="wb-page py-14">관리자 계정이 아닙니다.</p>;
 
   const groups = [...new Set(ADMIN_TABLES.map((table) => table.group))];
   return (
