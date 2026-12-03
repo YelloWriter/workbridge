@@ -22,7 +22,7 @@ async function UserContent({ params }: { params: Promise<{ id: string }> }) {
   const supabase = await createClient();
   const { data } = await supabase.from("profiles").select(PUBLIC_PROFILE_COLUMNS).eq("id", id).maybeSingle();
   const profile = data as Profile | null;
-  if (!profile?.role) {
+  if (!profile?.role || String(profile.role) === "admin") {
     return <p className="mx-auto max-w-2xl p-8">프로필을 찾을 수 없습니다.</p>;
   }
 

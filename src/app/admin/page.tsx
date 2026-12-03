@@ -3,12 +3,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/admin";
-
-const LINKS = [
-  { href: "/admin/support", title: "고객센터 글", body: "문의로 남긴 이름, 이메일, 내용" },
-  { href: "/admin/tax-invoices", title: "세금계산서 신청", body: "사업자 이름과 받을 이메일" },
-  { href: "/admin/refunds", title: "환불된 결제", body: "환불 상태로 바뀐 결제" },
-];
+import { ADMIN_TABLES } from "@/lib/admin-tables";
 
 export default function AdminHomePage() {
   return (
@@ -22,22 +17,27 @@ async function AdminHome() {
   await connection();
   const { user, allowed } = await requireAdmin();
   if (!user) redirect("/login?next=/admin");
-  if (!allowed) return <p className="wb-page py-14">이 목록은 팀에서 정한 계정만 볼 수 있습니다.</p>;
+  if (!allowed) return <p className="wb-page py-14">관리자 계정이 아닙니다. 0104 SQL 실행 후 시연 계정의 역할을 admin으로 저장해야 합니다.</p>;
 
+  const groups = [...new Set(ADMIN_TABLES.map((table) => table.group))];
   return (
     <main className="wb-page py-14">
-      <h1 className="text-3xl font-semibold">관리 목록</h1>
-      <p className="mt-2 text-sm text-slate-600">창고 표를 열지 않고 세 가지만 봅니다. 여기서 수정하거나 지우지는 않습니다.</p>
-      <ul className="mt-8 grid gap-4 sm:grid-cols-3">
-        {LINKS.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} className="block rounded-2xl border border-slate-200 p-5 hover:border-slate-400">
-              <h2 className="font-semibold">{link.title}</h2>
-              <p className="mt-2 text-sm text-slate-600">{link.body}</p>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <h1 className="text-3xl font-semibold">관리</h1>
+      <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">사이트가 저장하는 표를 보고, 고치고, 지우거나 되돌립니다. 비밀번호와 비밀 키는 여기 없습니다.</p>
+      {groups.map((group) => (
+        <section key={group} className="mt-8">
+          <h2 className="text-lg font-semibold">{group}</h2>
+          <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+            {ADMIN_TABLES.filter((table) => table.group === group).map((table) => (
+              <li key={table.key}>
+                <Link href={`/admin/tables/${table.key}`} className="block rounded-2xl border border-slate-200 p-4 hover:border-slate-400">
+                  {table.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </main>
   );
 }

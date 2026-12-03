@@ -6,9 +6,8 @@ import { useEffect, useState } from "react";
 import { signOut } from "@/app/(auth)/actions";
 import { NotificationBellWidget } from "@/components/notifications/notification-bell-widget";
 import { createClient } from "@/lib/supabase/client";
-import type { UserRole } from "@/lib/constants";
 
-type SessionState = { status: "out" } | { status: "in"; role: UserRole | null };
+type SessionState = { status: "out" } | { status: "in"; role: string | null };
 
 const GUIDE = [
   { href: "/help", label: "이용방법" },
@@ -37,7 +36,7 @@ export function Header() {
         return;
       }
       const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-      if (!ignore) setSession({ status: "in", role: (profile?.role as UserRole | null) ?? null });
+      if (!ignore) setSession({ status: "in", role: (profile?.role as string | null) ?? null });
     });
     return () => {
       ignore = true;
@@ -93,13 +92,13 @@ function LoggedOutLinks({ onNavigate }: { onNavigate: () => void }) {
   );
 }
 
-function LoggedInLinks({ role, onNavigate }: { role: UserRole | null; onNavigate: () => void }) {
+function LoggedInLinks({ role, onNavigate }: { role: string | null; onNavigate: () => void }) {
   return (
     <nav aria-label="로그인 후 메뉴" className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-end">
       <TextLink href="/projects" onNavigate={onNavigate}>프로젝트 찾기</TextLink>
       {role && <TextLink href="/projects/similar" onNavigate={onNavigate}>비슷한 사례</TextLink>}
       <TextLink href="/partners" onNavigate={onNavigate}>파트너</TextLink>
-      <TextLink href="/admin" onNavigate={onNavigate}>관리</TextLink>
+      {role === "admin" && <TextLink href="/admin" onNavigate={onNavigate}>관리</TextLink>}
       {role === null && <TextLink href="/onboarding/role" onNavigate={onNavigate}>역할 선택</TextLink>}
       {role === "client" && (
         <>
