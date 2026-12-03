@@ -41,7 +41,9 @@ export async function pathAfterLogin(supabase: SupabaseClient, nextValue: string
   if (!user) return next;
 
   const { data } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (!data?.role) return `/onboarding/role?next=${encodeURIComponent(next)}`;
+  if (!data?.role && user.app_metadata?.role !== "admin") {
+    return `/onboarding/role?next=${encodeURIComponent(next)}`;
+  }
   return next;
 }
 
