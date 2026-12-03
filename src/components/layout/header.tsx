@@ -100,7 +100,6 @@ function LoggedInLinks({ role, onNavigate }: { role: string | null; onNavigate: 
       <TextLink href="/projects" onNavigate={onNavigate}>프로젝트 찾기</TextLink>
       {role && <TextLink href="/projects/similar" onNavigate={onNavigate}>비슷한 사례</TextLink>}
       <TextLink href="/partners" onNavigate={onNavigate}>파트너</TextLink>
-      {role === "admin" && <TextLink href="/admin" onNavigate={onNavigate}>관리</TextLink>}
       {role === null && <TextLink href="/onboarding/role" onNavigate={onNavigate}>역할 선택</TextLink>}
       {role === "client" && (
         <>
@@ -136,8 +135,13 @@ function LoggedInLinks({ role, onNavigate }: { role: string | null; onNavigate: 
           ))}
         </>
       )}
+      {role === "admin" && (
+        <Link href="/admin" onClick={onNavigate} className="rounded-lg border border-slate-900 px-3 py-2 text-center text-sm font-medium text-slate-900 hover:bg-slate-50">
+          관리자 콘솔
+        </Link>
+      )}
       <form action={signOut}>
-        <button type="submit" className="text-left text-sm text-wb-ink hover:underline">
+        <button type="submit" className="rounded-lg bg-slate-900 px-3 py-2 text-center text-sm text-white hover:bg-slate-700">
           로그아웃
         </button>
       </form>
