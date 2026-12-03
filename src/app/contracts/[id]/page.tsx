@@ -116,7 +116,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
         {!mineIsClient && project?.status === "in_progress" && contract.status === "signed" && (
           <ExtensionRequestForm contractId={contract.id} />
         )}
-        {mineIsClient && (extensions ?? []).filter((row) => row.status === "pending").map((row) => (
+        {mineIsClient && project?.status === "in_progress" && (extensions ?? []).filter((row) => row.status === "pending").map((row) => (
           <ExtensionDecision key={row.id} extensionId={row.id} days={row.extra_days} reason={row.reason} />
         ))}
         {(extensions ?? []).some((row) => row.status !== "pending") && (
@@ -126,7 +126,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
             ))}
           </ul>
         )}
-        {project?.status === "completed" && !myReview && <ReviewLink contractId={contract.id} />}
+        {contract.status === "signed" && project?.status === "completed" && !myReview && <ReviewLink contractId={contract.id} />}
         {mineIsClient && project && !["completed", "cancelled"].includes(project.status) && (
           <div className="mt-6">
             <ActionButton
