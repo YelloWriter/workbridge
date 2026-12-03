@@ -10,6 +10,7 @@ export function AdminNav() {
 
   return (
     <nav className="wb-admin-nav" aria-label="관리 메뉴">
+      <p className="wb-admin-brand">관리 콘솔</p>
       <Link
         href="/admin"
         className={pathname === "/admin" ? "wb-admin-home is-active" : "wb-admin-home"}

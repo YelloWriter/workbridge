@@ -118,10 +118,23 @@ export function optionLabel(table: AdminTable, key: string, value: string) {
   return field?.options?.find((option) => option.value === value)?.label ?? "";
 }
 
+export type PillTone = "good" | "wait" | "bad" | "neutral" | "role";
+
+const GOOD = new Set(["recruiting", "accepted", "signed", "paid", "paid_out", "completed", "in_progress", "discussing"]);
+const WAIT = new Set(["pending", "ready", "negotiating", "signing", "contract_pending", "delivered", "scheduled"]);
+
+function pillTone(key: string, value: string): PillTone {
+  if (key === "role") return "role";
+  if (ACCENT.has(value)) return "bad";
+  if (GOOD.has(value)) return "good";
+  if (WAIT.has(value)) return "wait";
+  return "neutral";
+}
+
 export type RowBits = {
   lead: string;
   meta: string[];
-  pill: { label: string; hot: boolean } | null;
+  pill: { label: string; tone: PillTone } | null;
   deleted: boolean;
 };
 
@@ -205,7 +218,7 @@ export function rowBits(table: AdminTable, row: Record<string, unknown>): RowBit
   return {
     lead,
     meta: visible,
-    pill: pillLabel ? { label: pillLabel, hot: ACCENT.has(pillValue) } : null,
+    pill: pillLabel && pillKey ? { label: pillLabel, tone: pillTone(pillKey, pillValue) } : null,
     deleted: Boolean(deletedAt),
   };
 }
