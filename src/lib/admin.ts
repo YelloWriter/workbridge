@@ -8,7 +8,8 @@ export async function requireAdmin() {
   if (!user) return { user: null, allowed: false };
   const { data } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
   const { data: withdrawn } = await supabase.rpc("profile_is_withdrawn");
-  return { user, allowed: data?.role === "admin" && withdrawn !== true };
+  const marked = user.app_metadata?.role === "admin";
+  return { user, allowed: (data?.role === "admin" || marked) && withdrawn !== true };
 }
 
 export function serviceClient() {
