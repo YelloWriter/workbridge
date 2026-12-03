@@ -31,7 +31,7 @@ Supabase **Authentication → URL Configuration** 에 아래를 넣어야 로그
 | 프리랜서 | `freelancer.demo@mailinator.com` | 김서준 |
 | 관리자 | `admin.demo@mailinator.com` | 관리자 |
 
-관리자 비밀번호도 `Workbridge-demo-1124` 입니다. `0104_admin_role.sql`을 실행한 뒤, 이 이메일로 가입하고 역할이 비어 있으면 아래를 SQL Editor에서 한 번 실행합니다.
+관리자 비밀번호도 `Workbridge-demo-1124` 입니다. 이 계정은 이미 만들어 두었습니다. 창고 제약이 `admin`을 아직 거절하면 로그인 표시의 역할로 관리 화면이 열립니다. `0104_admin_role.sql`을 실행한 뒤 아래를 SQL Editor에서 한 번 실행하면 프로필 역할도 `admin`이 됩니다.
 
 ```sql
 update public.profiles set role = 'admin' where email = 'admin.demo@mailinator.com';
