@@ -99,6 +99,7 @@ function LoggedInLinks({ role, onNavigate }: { role: UserRole | null; onNavigate
       <TextLink href="/projects" onNavigate={onNavigate}>프로젝트 찾기</TextLink>
       {role && <TextLink href="/projects/similar" onNavigate={onNavigate}>비슷한 사례</TextLink>}
       <TextLink href="/partners" onNavigate={onNavigate}>파트너</TextLink>
+      <TextLink href="/admin" onNavigate={onNavigate}>관리</TextLink>
       {role === null && <TextLink href="/onboarding/role" onNavigate={onNavigate}>역할 선택</TextLink>}
       {role === "client" && (
         <>
