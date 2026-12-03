@@ -8,6 +8,7 @@ function known(message: string, fallback: string) {
     INVALID_INPUT: "기간은 1~365일, 이유는 1~500자로 적어 주세요.",
     EXTENSION_PENDING: "이미 답변을 기다리는 연장 요청이 있습니다.",
     EXTENSION_NOT_PENDING: "이미 처리된 연장 요청입니다.",
+    EXTENSION_CLOSED: "작업이 끝난 뒤에는 기간 연장을 승인할 수 없습니다.",
     PROJECT_NOT_IN_PROGRESS: "작업 중인 계약만 기간을 늘릴 수 있습니다.",
     FREELANCER_REQUIRED: "작업을 맡은 프리랜서만 연장을 요청할 수 있습니다.",
     CLIENT_REQUIRED: "의뢰인만 할 수 있습니다.",

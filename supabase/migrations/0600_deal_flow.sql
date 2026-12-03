@@ -9,6 +9,27 @@ begin;
 alter table public.projects
   add column if not exists delivery_requested_at timestamptz;
 
+create or replace function public.projects_guard_delivery_requested_at()
+returns trigger language plpgsql set search_path = '' as $$
+begin
+  if tg_op = 'UPDATE'
+     and new.delivery_requested_at is distinct from old.delivery_requested_at
+     and current_user in ('authenticated', 'anon') then
+    raise exception 'DELIVERY_TIMER_LOCKED: 자동 승인 시각은 납품 요청 기능만 기록합니다.'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists projects_guard_delivery_requested_at on public.projects;
+create trigger projects_guard_delivery_requested_at
+  before update on public.projects
+  for each row execute function public.projects_guard_delivery_requested_at();
+
+update public.projects
+  set delivery_requested_at = now()
+  where status = 'delivered' and delivery_requested_at is null and deleted_at is null;
+
 do $$
 declare
   v_name text;
@@ -114,8 +135,7 @@ begin
     or v_project.client_id = auth.uid() then
     raise exception 'FREELANCER_REQUIRED' using errcode = '42501';
   end if;
-  if nullif(btrim(v_profile.name), '') is null or nullif(btrim(v_profile.bio), '') is null
-    or nullif(btrim(v_profile.category), '') is null or coalesce(cardinality(v_profile.skills), 0) = 0 then
+  if nullif(btrim(v_profile.name), '') is null then
     raise exception 'PROFILE_INCOMPLETE';
   end if;
   if v_project.status <> 'recruiting' or v_project.recruit_start_at is null or v_project.recruit_end_at is null
@@ -142,14 +162,16 @@ $$;
 create or replace function public.update_my_application(
   p_application_id uuid, p_cover_letter text, p_proposed_amount numeric, p_proposed_days integer
 ) returns uuid language plpgsql security definer set search_path = '' as $$
-declare v_app public.applications%rowtype; v_project public.projects%rowtype;
+declare v_app public.applications%rowtype; v_project public.projects%rowtype; v_project_id uuid;
 begin
   if auth.uid() is null then raise exception 'AUTH_REQUIRED' using errcode = '42501'; end if;
+  select project_id into v_project_id from public.applications where id = p_application_id and deleted_at is null;
+  if v_project_id is null then raise exception 'APPLICATION_NOT_FOUND'; end if;
+  select * into v_project from public.projects where id = v_project_id for update;
+  if not found or v_project.deleted_at is not null then raise exception 'PROJECT_NOT_FOUND'; end if;
   select * into v_app from public.applications where id = p_application_id and deleted_at is null for update;
   if not found then raise exception 'APPLICATION_NOT_FOUND'; end if;
   if v_app.freelancer_id is distinct from auth.uid() then raise exception 'FREELANCER_REQUIRED' using errcode = '42501'; end if;
-  select * into v_project from public.projects where id = v_app.project_id for update;
-  if not found or v_project.deleted_at is not null then raise exception 'PROJECT_NOT_FOUND'; end if;
   if v_app.status <> 'pending' or v_project.status <> 'recruiting' then raise exception 'APPLICATION_LOCKED'; end if;
   if p_cover_letter is null or char_length(btrim(p_cover_letter)) not between 1 and 5000
     or p_proposed_amount is null or p_proposed_amount not between 1 and 999999999999
@@ -170,13 +192,16 @@ $$;
 
 create or replace function public.withdraw_my_application(p_application_id uuid)
 returns uuid language plpgsql security definer set search_path = '' as $$
-declare v_app public.applications%rowtype; v_project public.projects%rowtype;
+declare v_app public.applications%rowtype; v_project public.projects%rowtype; v_project_id uuid;
 begin
   if auth.uid() is null then raise exception 'AUTH_REQUIRED' using errcode = '42501'; end if;
+  select project_id into v_project_id from public.applications where id = p_application_id and deleted_at is null;
+  if v_project_id is null then raise exception 'APPLICATION_NOT_FOUND'; end if;
+  select * into v_project from public.projects where id = v_project_id for update;
+  if not found or v_project.deleted_at is not null then raise exception 'PROJECT_NOT_FOUND'; end if;
   select * into v_app from public.applications where id = p_application_id and deleted_at is null for update;
   if not found then raise exception 'APPLICATION_NOT_FOUND'; end if;
   if v_app.freelancer_id is distinct from auth.uid() then raise exception 'FREELANCER_REQUIRED' using errcode = '42501'; end if;
-  select * into v_project from public.projects where id = v_app.project_id for update;
   if v_app.status <> 'pending' or v_project.status <> 'recruiting' then raise exception 'APPLICATION_LOCKED'; end if;
   update public.applications set deleted_at = now(), updated_at = now() where id = v_app.id;
   perform public.create_notification(v_project.client_id, 'application_rejected', '지원자가 지원을 철회했습니다',
@@ -188,14 +213,16 @@ $$;
 -- 선정된 프리랜서가 서명 전에 합의를 포기한다. 다른 지원은 검토중으로 남는다.
 create or replace function public.give_up_selection(p_application_id uuid)
 returns uuid language plpgsql security definer set search_path = '' as $$
-declare v_app public.applications%rowtype; v_project public.projects%rowtype;
+declare v_app public.applications%rowtype; v_project public.projects%rowtype; v_project_id uuid;
 begin
   if auth.uid() is null then raise exception 'AUTH_REQUIRED' using errcode = '42501'; end if;
+  select project_id into v_project_id from public.applications where id = p_application_id and deleted_at is null;
+  if v_project_id is null then raise exception 'APPLICATION_NOT_FOUND'; end if;
+  select * into v_project from public.projects where id = v_project_id for update;
+  if not found or v_project.deleted_at is not null then raise exception 'PROJECT_NOT_FOUND'; end if;
   select * into v_app from public.applications where id = p_application_id and deleted_at is null for update;
   if not found then raise exception 'APPLICATION_NOT_FOUND'; end if;
   if v_app.freelancer_id is distinct from auth.uid() then raise exception 'NOT_THE_FREELANCER' using errcode = '42501'; end if;
-  select * into v_project from public.projects where id = v_app.project_id for update;
-  if not found or v_project.deleted_at is not null then raise exception 'PROJECT_NOT_FOUND'; end if;
   if v_app.status = 'rejected' and v_app.reject_reason = 'negotiation_failed' and v_project.status = 'recruiting' then
     return v_app.id;
   end if;
@@ -261,6 +288,8 @@ begin
       where id = v_row.project_id and status = 'delivered' and deleted_at is null;
     if not found then continue; end if;
     update public.payments set status = 'paid_out', paid_out_at = now() where id = v_row.payment_id and status = 'paid';
+    update public.contract_extensions set status = 'declined', decided_at = now()
+      where contract_id = v_row.contract_id and status = 'pending' and deleted_at is null;
     perform public.create_notification(v_row.freelancer_id, 'delivery_approved', '완료가 자동 승인되었습니다',
       '납품 요청 후 7일이 지나 정산 금액이 확정되었습니다.', '/payments/history',
       'auto-delivery:' || v_row.payment_id::text);
@@ -308,7 +337,7 @@ $$;
 
 create or replace function public.decide_contract_extension(p_extension_id uuid, p_approve boolean)
 returns uuid language plpgsql security definer set search_path = '' as $$
-declare v_row public.contract_extensions%rowtype; v_contract public.contracts%rowtype;
+declare v_row public.contract_extensions%rowtype; v_contract public.contracts%rowtype; v_project public.projects%rowtype;
 begin
   if auth.uid() is null then raise exception 'AUTH_REQUIRED' using errcode = '42501'; end if;
   select * into v_row from public.contract_extensions where id = p_extension_id and deleted_at is null for update;
@@ -316,6 +345,11 @@ begin
   select * into v_contract from public.contracts where id = v_row.contract_id and deleted_at is null for update;
   if not found or v_contract.client_id is distinct from auth.uid() then
     raise exception 'CLIENT_REQUIRED' using errcode = '42501';
+  end if;
+  select * into v_project from public.projects where id = v_contract.project_id and deleted_at is null for update;
+  if v_contract.status is distinct from 'signed' or v_project.status is distinct from 'in_progress' then
+    update public.contract_extensions set status = 'declined', decided_at = now() where id = v_row.id;
+    raise exception 'EXTENSION_CLOSED';
   end if;
   if p_approve then
     update public.contracts
@@ -355,6 +389,10 @@ begin
     from public.contracts c
     where pay.contract_id = c.id and c.project_id = v_project.id and pay.deleted_at is null
       and pay.status in ('paid', 'ready');
+  update public.contract_extensions e
+    set status = 'declined', decided_at = now()
+    from public.contracts c
+    where e.contract_id = c.id and c.project_id = v_project.id and e.status = 'pending' and e.deleted_at is null;
   update public.contracts set status = 'cancelled'
     where project_id = v_project.id and deleted_at is null and status <> 'cancelled';
   update public.applications
@@ -440,6 +478,67 @@ begin
     end if;
   end if;
   return new;
+end;
+$$;
+
+create or replace function public.approve_delivery(p_contract_id uuid)
+returns uuid language plpgsql security definer set search_path = '' as $$
+declare v_contract record; v_payment public.payments%rowtype;
+begin
+  if auth.uid() is null then raise exception 'AUTH_REQUIRED' using errcode = '42501'; end if;
+  select * into v_contract from public.contracts where id = p_contract_id for update;
+  if not found or v_contract.deleted_at is not null then raise exception 'CONTRACT_NOT_FOUND'; end if;
+  if v_contract.client_id is distinct from auth.uid() then raise exception 'CLIENT_REQUIRED' using errcode = '42501'; end if;
+  if v_contract.status is distinct from 'signed' then raise exception 'CONTRACT_NOT_SIGNED'; end if;
+  select * into v_payment from public.payments
+    where contract_id = p_contract_id and deleted_at is null and status = 'paid' for update;
+  if not found then raise exception 'ESCROW_REQUIRED'; end if;
+  update public.projects set status = 'completed'
+    where id = v_contract.project_id and status = 'delivered' and deleted_at is null;
+  if not found then raise exception 'PROJECT_NOT_DELIVERED'; end if;
+  update public.payments set status = 'paid_out', paid_out_at = now() where id = v_payment.id;
+  update public.contract_extensions set status = 'declined', decided_at = now()
+    where contract_id = p_contract_id and status = 'pending' and deleted_at is null;
+  perform public.create_notification(v_contract.freelancer_id, 'delivery_approved', '완료가 승인되었습니다',
+    '의뢰인이 작업을 확인했습니다. 정산 금액이 확정되었습니다.', '/payments/history', 'delivery_approved:' || v_payment.id::text);
+  perform public.create_notification(v_contract.client_id, 'review_requested', '리뷰를 남겨 주세요',
+    '완료된 작업에 대해 프리랜서를 평가해 주세요.', '/reviews/new/' || p_contract_id::text,
+    'review_requested:' || v_contract.client_id::text || ':' || p_contract_id::text);
+  perform public.create_notification(v_contract.freelancer_id, 'review_requested', '리뷰를 남겨 주세요',
+    '완료된 작업에 대해 의뢰인을 평가해 주세요.', '/reviews/new/' || p_contract_id::text,
+    'review_requested:' || v_contract.freelancer_id::text || ':' || p_contract_id::text);
+  return v_payment.id;
+end;
+$$;
+
+create or replace function public.create_review(
+  p_contract_id uuid, p_rating integer, p_content text, p_tags text[]
+) returns uuid language plpgsql security definer set search_path = '' as $$
+declare v_contract record; v_project_status text; v_reviewee uuid; v_id uuid;
+begin
+  if auth.uid() is null then raise exception 'AUTH_REQUIRED' using errcode = '42501'; end if;
+  if p_rating is null or p_rating not between 1 and 5 then raise exception 'INVALID_RATING'; end if;
+  if p_content is null or char_length(btrim(p_content)) not between 1 and 1000 then raise exception 'INVALID_CONTENT'; end if;
+  if p_tags is null then p_tags := '{}'; end if;
+  if cardinality(p_tags) > 5 or not (p_tags <@ array['소통', '일정', '품질', '전문성', '재계약']::text[]) then
+    raise exception 'INVALID_TAGS';
+  end if;
+  select * into v_contract from public.contracts where id = p_contract_id for share;
+  if not found or v_contract.deleted_at is not null then raise exception 'CONTRACT_NOT_FOUND'; end if;
+  if v_contract.status is distinct from 'signed' then raise exception 'CONTRACT_NOT_SIGNED'; end if;
+  if auth.uid() is distinct from v_contract.client_id and auth.uid() is distinct from v_contract.freelancer_id then
+    raise exception 'PARTY_REQUIRED' using errcode = '42501';
+  end if;
+  if auth.uid() = v_contract.client_id then v_reviewee := v_contract.freelancer_id; else v_reviewee := v_contract.client_id; end if;
+  select status into v_project_status from public.projects where id = v_contract.project_id and deleted_at is null;
+  if v_project_status is distinct from 'completed' then raise exception 'PROJECT_NOT_COMPLETED'; end if;
+  if exists (select 1 from public.reviews r where r.contract_id = p_contract_id and r.reviewer_id = auth.uid() and r.deleted_at is null) then
+    raise exception 'REVIEW_ALREADY_EXISTS';
+  end if;
+  insert into public.reviews (contract_id, reviewer_id, reviewee_id, rating, content, tags)
+    values (p_contract_id, auth.uid(), v_reviewee, p_rating, btrim(p_content), p_tags)
+    returning id into v_id;
+  return v_id;
 end;
 $$;
 
