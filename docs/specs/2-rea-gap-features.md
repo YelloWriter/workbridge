@@ -17,7 +17,7 @@ Supabase 대시보드 SQL Editor 에서 아래 순서로 실행합니다. 이미
 
 | 언제 | 누가 | 어디서 | 무엇을 | 결과 |
 | --- | --- | --- | --- | --- |
-| 2026-12-01 오전 (한국시간) | 2번 (`chongaaa19@gmail.com`, Supabase 계정) | 공용 프로젝트 `workbridge` (`tztgirorrcahhrrqrain`, YelloWriter's Free Org) SQL Editor | `0204` → `0205` → `0206` → `0207` 을 파일 그대로 한 번씩 | 4개 모두 성공 |
+| 2026-12-01 오전 (한국시간) | 2번 (`chongaaa19@gmail.com`, Supabase 계정) | 공용 프로젝트 `workbridge` (`tztgirorrcahhrrqrain`) SQL Editor | `0204` → `0205` → `0206` → `0207` 을 파일 그대로 한 번씩 | 4개 모두 성공 |
 
 - 실행 전 확인: 네 파일의 칸·표·함수가 하나도 없었고, 기대는 함수(`project_applicant_counts`, `project_display_status`)는 있었습니다.
 - 실행 뒤 확인: `projects` 새 칸 8개, `saved_filters` 표(보안 규칙 켜짐), `search_projects_v2`·`similar_projects`·`delete_saved_filter` 함수가 생겼습니다. 기존 프로젝트 8개는 모두 외주로 들어갔고, 다른 번호의 표와 함수는 건드리지 않았습니다.
