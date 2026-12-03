@@ -51,7 +51,8 @@ export async function updateSession(request: NextRequest) {
   if (user && (path === "/login" || path === "/signup")) {
     const next = safeNext(request.nextUrl.searchParams.get("next"));
     const { data } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-    const destination = data?.role ? next : `/onboarding/role?next=${encodeURIComponent(next)}`;
+    const markedAdmin = user.app_metadata?.role === "admin";
+    const destination = data?.role || markedAdmin ? next : `/onboarding/role?next=${encodeURIComponent(next)}`;
     const redirectResponse = NextResponse.redirect(new URL(destination, request.url));
     response.cookies.getAll().forEach((cookie) => redirectResponse.cookies.set(cookie));
     return redirectResponse;

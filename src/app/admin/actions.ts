@@ -47,11 +47,21 @@ export async function saveAdminRow(_state: AdminState, formData: FormData): Prom
     payload.fee_amount = Math.floor((payload.amount * 10) / 100);
     payload.payout_amount = payload.amount - Number(payload.fee_amount);
   }
+  if (table.key === "notifications" && typeof payload.link === "string" && payload.link !== "") {
+    if (!payload.link.startsWith("/") || payload.link.startsWith("//")) {
+      return { message: "링크는 /로 시작하는 우리 화면 주소만 저장할 수 있습니다." };
+    }
+  }
 
   let query = admin.from(table.key).update(payload);
   for (const [key, value] of Object.entries(id)) query = query.eq(key, value);
   const { error } = await query;
-  if (error) return { message: error.message };
+  if (error) {
+    if (error.message.includes("profiles_role_check")) {
+      return { message: "역할 admin은 0104 SQL을 실행한 뒤에 저장할 수 있습니다. 지금은 비어 있음, 의뢰인, 프리랜서만 됩니다." };
+    }
+    return { message: error.message };
+  }
   revalidatePath(`/admin/tables/${table.key}`);
   return { ok: true, message: "저장했습니다." };
 }
