@@ -130,12 +130,12 @@
 .wb-home-searchBox [role="tabpanel"] { background:#fff; border:1px solid #deddd8; border-top-right-radius:15px; border-bottom-right-radius:15px; border-bottom-left-radius:15px; padding:24px; }
 .wb-home-searchForm { display:flex; align-items:center; gap:18px; padding:8px 9px 8px 20px; border:2px solid #deded7; border-radius:48px; min-height:70px; background:#fff; }
 .wb-home-queryLabel { flex:1; min-width:0; }
-.wb-home-queryLabel > span, .wb-home-categorySelect > span { display:block; color:#65685e; font-size:10px; font-weight:550; margin-bottom:5px; }
+.wb-home-queryLabel > span, .wb-home-regionSelect > span { display:block; color:#65685e; font-size:10px; font-weight:550; margin-bottom:5px; }
 .wb-home-queryLabel input { color:#333b31; font-size:14px; height:22px; padding:0; outline:0; width:100%; border:0; background:transparent; }
 .wb-home-queryLabel input::placeholder { color:#878b80; }
-.wb-home-categorySelect { width:126px; border-left:1px solid #dddcd5; padding-left:18px; position:relative; flex-shrink:0; }
-.wb-home-categorySelect select { width:100%; appearance:none; padding-right:17px; border:0; outline:0; background:transparent; color:#62685b; font-size:12px; cursor:pointer; }
-.wb-home-categorySelect svg { position:absolute; right:0; bottom:3px; pointer-events:none; color:#62685b; }
+.wb-home-regionSelect { width:126px; border-left:1px solid #dddcd5; padding-left:18px; position:relative; flex-shrink:0; }
+.wb-home-regionSelect select { width:100%; appearance:none; padding-right:17px; border:0; outline:0; background:transparent; color:#62685b; font-size:12px; cursor:pointer; }
+.wb-home-regionSelect svg { position:absolute; right:0; bottom:3px; pointer-events:none; color:#62685b; }
 .wb-home-searchSubmit { display:flex; align-items:center; justify-content:center; gap:13px; border-radius:40px; background:#e5e3dd; color:#343731; min-width:98px; align-self:stretch; padding:13px 19px; font-size:14px; cursor:pointer; }
 .wb-home-searchSubmit:hover { background:#d4d2c9; }
 .wb-home-searchSubmit:disabled { cursor:wait; opacity:.65; }
@@ -155,7 +155,7 @@
  .wb-home-heroContent { padding:65px 24px 90px; } .wb-home-hero h1 { font-size:38px; line-height:1.25; letter-spacing:-1.7px; } .wb-home-heroDescription { font-size:13px; line-height:1.9; margin:24px 0 28px; } .wb-home-heroShade { background:linear-gradient(90deg,#102022c4,#10202278); } .wb-home-heroImage, .wb-home-heroVideo { object-position:60% center; }
  .wb-home-searchTabs { gap:5px; } .wb-home-searchTabs button { padding:12px 11px; gap:6px; font-size:11px; min-height:44px; } .wb-home-searchTabs button[aria-selected="true"] { padding-top:15px; } .wb-home-searchTabs svg { width:13px; } .wb-home-newLabel { display:none; }
  .wb-home-searchBox [role="tabpanel"] { padding:14px; border-radius:0 13px 13px 13px; } .wb-home-searchForm { flex-wrap:wrap; border-radius:17px; padding:14px; gap:14px; }
- .wb-home-queryLabel { flex-basis:100%; padding-bottom:13px; border-bottom:1px solid #e2e3db; } .wb-home-queryLabel input { font-size:12px; margin-top:3px; } .wb-home-queryLabel > span { font-size:9px; } .wb-home-categorySelect { flex:1; width:auto; border:0; padding:0; } .wb-home-categorySelect select { font-size:11px; } .wb-home-searchSubmit { min-width:80px; font-size:12px; min-height:42px; padding:10px 13px; gap:7px; }
+ .wb-home-queryLabel { flex-basis:100%; padding-bottom:13px; border-bottom:1px solid #e2e3db; } .wb-home-queryLabel input { font-size:12px; margin-top:3px; } .wb-home-queryLabel > span { font-size:9px; } .wb-home-regionSelect { flex:1; width:auto; border:0; padding:0; } .wb-home-regionSelect select { font-size:11px; } .wb-home-searchSubmit { min-width:80px; font-size:12px; min-height:42px; padding:10px 13px; gap:7px; }
  .wb-home-quickSearch { font-size:10px; gap:12px; row-gap:10px; margin-top:17px; } .wb-home-quickSearch > span { flex-basis:100%; } .wb-home-videoToggle { right:20px; bottom:19px; }
 }
 @media (max-width:350px) { .wb-home-heroContent { padding-inline:18px; } .wb-home-hero h1 { font-size:32px; } .wb-home-searchTabs button { font-size:10px; padding-inline:9px; } .wb-home-searchBox [role="tabpanel"] { padding:10px; } .wb-home-searchForm { padding:11px; } .wb-home-searchSubmit { min-width:69px; padding-inline:9px; } }
