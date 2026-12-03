@@ -29,6 +29,13 @@ Supabase **Authentication → URL Configuration** 에 아래를 넣어야 로그
 | --- | --- | --- |
 | 의뢰인 | `client.demo@mailinator.com` | 한지민 |
 | 프리랜서 | `freelancer.demo@mailinator.com` | 김서준 |
+| 관리자 | `admin.demo@mailinator.com` | 관리자 |
+
+관리자 비밀번호도 `Workbridge-demo-1124` 입니다. `0104_admin_role.sql`을 실행한 뒤, 이 이메일로 가입하고 역할이 비어 있으면 아래를 SQL Editor에서 한 번 실행합니다.
+
+```sql
+update public.profiles set role = 'admin' where email = 'admin.demo@mailinator.com';
+```
 
 의뢰인 계정으로 만든 프로젝트는 쇼핑몰 상품 목록, 매장 예약 앱, 판매 수치 대시보드입니다. 같은 내용을 빈 데이터베이스에 다시 넣으려면 `0201` 다음에 `supabase/seed.sql` 을 실행합니다.
 
