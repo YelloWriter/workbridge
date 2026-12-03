@@ -3,18 +3,18 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { ArrowUpRight, ChevronDown, Menu, X, BriefcaseBusiness, UserRound } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
 import { NotificationBellWidget } from "@/components/notifications/notification-bell-widget";
 import { createClient } from "@/lib/supabase/client";
 import type { UserRole } from "@/lib/constants";
+import { Brand } from "./brand";
+import "./shell.css";
 
 type SessionState = { status: "out" } | { status: "in"; role: UserRole | null };
-
 const GUIDE = [
-  { href: "/help", label: "이용방법" },
-  { href: "/pricing", label: "요금표" },
-  { href: "/support", label: "고객센터" },
-  { href: "/reviews", label: "이용후기" },
+  { href: "/help", label: "이용방법" }, { href: "/pricing", label: "요금표" },
+  { href: "/reviews", label: "이용후기" }, { href: "/support", label: "고객센터" },
 ];
 
 export function Header() {
@@ -25,129 +25,78 @@ export function Header() {
   const closeMenu = () => setOpenPath(null);
 
   useEffect(() => {
-    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) {
-      return;
-    }
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return;
     const supabase = createClient();
-    let ignore = false;
-    supabase.auth.getUser().then(async ({ data }) => {
-      if (ignore) return;
-      if (!data.user) {
-        setSession({ status: "out" });
-        return;
-      }
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-      if (!ignore) setSession({ status: "in", role: (profile?.role as UserRole | null) ?? null });
-    });
-    return () => {
-      ignore = true;
-    };
-  }, []);
+    let active = true;
+    let revision = 0;
+    async function updateSession() {
+      const current = ++revision;
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!active || current !== revision) return;
+      if (!user) { setSession({ status: "out" }); return; }
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
+      if (active && current === revision) setSession({ status: "in", role: (profile?.role as UserRole | null) ?? null });
+    }
+    void updateSession();
+    return () => { active = false; };
+  }, [pathname]);
 
-  return (
-    <header className="sticky top-0 z-40 border-b border-wb-line bg-white/95 backdrop-blur relative">
-      <div className="wb-page flex min-h-[var(--wb-header)] items-center justify-between gap-4 py-3">
-        <Link href="/" onClick={closeMenu} className="text-lg font-semibold tracking-tight text-wb-ink">
-          WorkBridge
-        </Link>
-        <button
-          type="button"
-          className="rounded-lg border border-wb-line px-3 py-2 text-sm text-wb-ink md:hidden"
-          aria-expanded={open}
-          onClick={() => setOpenPath(open ? null : pathname)}
-        >
-          메뉴
-        </button>
-        <div
-          id="site-header-nav"
-          className={`${open ? "absolute inset-x-0 top-full border-b border-wb-line bg-white px-5 py-4" : "hidden"} md:static md:block md:border-0 md:bg-transparent md:p-0`}
-        >
-          {session.status === "in" ? (
-            <LoggedInLinks role={session.role} onNavigate={closeMenu} />
-          ) : (
-            <LoggedOutLinks onNavigate={closeMenu} />
-          )}
+  const workspace = session.status === "in" ? [
+    ...(session.role === null ? [{ href: "/onboarding/role", label: "역할 선택" }] : []),
+    ...(session.role === "client" ? [{ href: "/me/projects", label: "내 프로젝트" }] : []),
+    ...(session.role === "freelancer" ? [
+      { href: "/me/applications", label: "내 지원 현황" }, { href: "/me/requests", label: "받은 지원 요청" },
+      { href: "/me/bookmarks", label: "북마크" },
+    ] : []),
+    ...(session.role ? [{ href: "/meetings", label: "미팅" }, { href: "/contracts", label: "내 계약" },
+      ...(session.role === "client" ? [{ href: "/payments/history", label: "결제 내역" }] : []),
+      { href: "/me/profile", label: "내 프로필" }, { href: "/me/account", label: "계정 설정" }] : []),
+    { href: "/admin", label: "관리" },
+  ] : [];
+
+  return <header className="wb-shell-header">
+    <a href="#main-content" className="wb-shell-skipLink">본문으로 바로가기</a>
+    <div className="wb-shell-utility">
+      <div className="wb-shell-utilityInner">
+        <span><BriefcaseBusiness size={13} aria-hidden="true" /> 함께 일할 사람을 찾는 곳</span>
+        <Link href="/projects">나에게 맞는 프로젝트 찾기 <ArrowUpRight size={13} aria-hidden="true" /></Link>
+      </div>
+    </div>
+    <div className="wb-shell-headerInner">
+      <Brand onNavigate={closeMenu} />
+      <button className="wb-shell-menuToggle" type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-controls="site-header-nav" aria-expanded={open}
+        onClick={() => setOpenPath(open ? null : pathname)}>{open ? <X size={23} /> : <Menu size={23} />}</button>
+      <div id="site-header-nav" className={`wb-shell-navigation ${open ? "wb-shell-navigationOpen" : ""}`}>
+        <nav aria-label="주 메뉴" className="wb-shell-primaryNav">
+          <Link href="/projects" onClick={closeMenu} aria-current={pathname === "/projects" ? "page" : undefined}>프로젝트 찾기</Link>
+          <Link href="/partners" onClick={closeMenu} aria-current={pathname === "/partners" ? "page" : undefined}>파트너 찾기</Link>
+          <details className="wb-shell-dropdown" key={`guide:${pathname}`}>
+            <summary>이용 안내 <ChevronDown size={14} aria-hidden="true" /></summary>
+            <div className="wb-shell-dropdownPanel">
+              {GUIDE.map(link => <Link key={link.href} href={link.href} onClick={closeMenu}>{link.label}</Link>)}
+              <Link href="/projects/similar" onClick={closeMenu}>비슷한 사례 찾기</Link>
+            </div>
+          </details>
+        </nav>
+        <div className="wb-shell-accountNav">
+          {session.status === "in" ? <>
+            <details className="wb-shell-dropdown" key={`workspace:${pathname}`}>
+              <summary><UserRound size={16} aria-hidden="true" /> 내 작업공간 <ChevronDown size={14} aria-hidden="true" /></summary>
+              <div className="wb-shell-dropdownPanel wb-shell-workspacePanel">
+                {workspace.map(link => <Link key={link.href} href={link.href} onClick={closeMenu}>{link.label}</Link>)}
+                <form action={signOut}><button type="submit">로그아웃</button></form>
+              </div>
+            </details>
+            {session.role && <div data-slot="header-notifications" aria-label="알림" className="wb-shell-bell"><NotificationBellWidget /></div>}
+            <Link href={session.role === "freelancer" ? "/me/applications" : "/projects/new"} className="wb-shell-headerCta" onClick={closeMenu}>
+              {session.role === "freelancer" ? "내 지원 현황" : "프로젝트 등록"}<ArrowUpRight size={16} aria-hidden="true" />
+            </Link>
+          </> : <>
+            <Link href="/login" className="wb-shell-login" onClick={closeMenu}>로그인</Link>
+            <Link href="/signup" className="wb-shell-headerCta" onClick={closeMenu}>시작하기 <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          </>}
         </div>
       </div>
-    </header>
-  );
-}
-
-function LoggedOutLinks({ onNavigate }: { onNavigate: () => void }) {
-  return (
-    <nav aria-label="로그인 전 메뉴" className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-end">
-      <TextLink href="/projects" onNavigate={onNavigate}>프로젝트 찾기</TextLink>
-      <TextLink href="/projects/similar" onNavigate={onNavigate}>비슷한 사례</TextLink>
-      <TextLink href="/partners" onNavigate={onNavigate}>파트너</TextLink>
-      {GUIDE.map((link) => (
-        <TextLink key={link.href} href={link.href} onNavigate={onNavigate}>
-          {link.label}
-        </TextLink>
-      ))}
-      <TextLink href="/forgot-password" onNavigate={onNavigate}>비밀번호 찾기</TextLink>
-      <TextLink href="/signup" onNavigate={onNavigate}>회원가입</TextLink>
-      <Link href="/login" onClick={onNavigate} className="rounded-lg bg-slate-900 px-3 py-2 text-center text-sm text-white hover:bg-slate-700">
-        로그인
-      </Link>
-    </nav>
-  );
-}
-
-function LoggedInLinks({ role, onNavigate }: { role: UserRole | null; onNavigate: () => void }) {
-  return (
-    <nav aria-label="로그인 후 메뉴" className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-end">
-      <TextLink href="/projects" onNavigate={onNavigate}>프로젝트 찾기</TextLink>
-      {role && <TextLink href="/projects/similar" onNavigate={onNavigate}>비슷한 사례</TextLink>}
-      <TextLink href="/partners" onNavigate={onNavigate}>파트너</TextLink>
-      <TextLink href="/admin" onNavigate={onNavigate}>관리</TextLink>
-      {role === null && <TextLink href="/onboarding/role" onNavigate={onNavigate}>역할 선택</TextLink>}
-      {role === "client" && (
-        <>
-          <TextLink href="/projects/new" onNavigate={onNavigate}>프로젝트 등록</TextLink>
-          <TextLink href="/me/projects" onNavigate={onNavigate}>내 프로젝트</TextLink>
-        </>
-      )}
-      {role === "freelancer" && (
-        <>
-          <TextLink href="/me/applications" onNavigate={onNavigate}>내 지원 현황</TextLink>
-          <TextLink href="/me/requests" onNavigate={onNavigate}>지원 요청</TextLink>
-          <TextLink href="/me/bookmarks" onNavigate={onNavigate}>북마크</TextLink>
-        </>
-      )}
-      {role && (
-        <>
-          <TextLink href="/meetings" onNavigate={onNavigate}>미팅</TextLink>
-          <TextLink href="/contracts" onNavigate={onNavigate}>내 계약</TextLink>
-          {role === "client" && <TextLink href="/payments/history" onNavigate={onNavigate}>결제 내역</TextLink>}
-          <div data-slot="header-notifications" aria-label="알림">
-            <NotificationBellWidget />
-          </div>
-        </>
-      )}
-      {role && (
-        <>
-          <TextLink href="/me/profile" onNavigate={onNavigate}>내 프로필</TextLink>
-          <TextLink href="/me/account" onNavigate={onNavigate}>계정</TextLink>
-          {GUIDE.map((link) => (
-            <TextLink key={link.href} href={link.href} onNavigate={onNavigate}>
-              {link.label}
-            </TextLink>
-          ))}
-        </>
-      )}
-      <form action={signOut}>
-        <button type="submit" className="text-left text-sm text-wb-ink hover:underline">
-          로그아웃
-        </button>
-      </form>
-    </nav>
-  );
-}
-
-function TextLink({ href, children, onNavigate }: { href: string; children: string; onNavigate: () => void }) {
-  return (
-    <Link href={href} onClick={onNavigate} className="text-sm text-wb-ink hover:underline">
-      {children}
-    </Link>
-  );
+    </div>
+  </header>;
 }
