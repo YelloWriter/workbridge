@@ -3,6 +3,8 @@ import Image from "next/image";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { ArrowRight, ArrowUpRight, BadgeCheck, FileCheck2, Handshake, ShieldCheck, Sparkles, UsersRound, Code2, Palette, ChartNoAxesCombined, Check, Search } from "lucide-react";
+import { HeroHeader } from "@/components/layout/header";
+import { HeroVideo } from "@/components/home/hero-video";
 import { HeroSearch } from "@/components/home/hero-search";
 import { CATEGORIES } from "@/lib/constants";
 import { isSupabaseConfigured, searchProjects } from "@/components/projects/server";
@@ -23,23 +25,23 @@ const STEPS = [
 
 export default function Home() {
   return <main className="wb-home-home">
-    <section className="wb-home-hero" aria-labelledby="home-title">
-      <Image src="/images/home/collaboration.jpg" alt="같은 테이블에서 아이디어를 나누며 프로젝트에 집중하는 동료들" fill sizes="100vw" preload className="wb-home-heroImage" />
-      <div className="wb-home-heroShade" />
-      <div className="wb-home-heroContent">
-        <p className="wb-home-heroEyebrow"><span /> PEOPLE. PROJECTS. POSSIBILITIES.</p>
-        <h1 id="home-title">좋은 연결이,<br />더 나은 일을<br /><span>만듭니다.</span></h1>
-        <p className="wb-home-heroDescription">당신의 아이디어에 꼭 맞는 전문성.<br />프로젝트의 시작부터 완성까지, WorkBridge와 함께하세요.</p>
-        <Link href="/projects/new" className="wb-home-heroCta">내 프로젝트 시작하기 <ArrowUpRight size={18} aria-hidden="true" /></Link>
-      </div>
-      <div className="wb-home-heroNote"><span className="wb-home-noteIcon"><UsersRound size={18} aria-hidden="true" /></span><div>각자의 전문성이 만나<br /><strong>새로운 가능성이 되는 곳</strong></div></div>
-      <div className="wb-home-heroCaption"><span className="wb-home-captionLine" /> BETTER WORK, TOGETHER.</div>
-    </section>
-
-    <div className="wb-home-searchWrap">
-      <HeroSearch />
-      <div className="wb-home-quickSearch"><span>관심 있는 분야</span>{CATEGORIES.map(category => <Link key={category} href={`/projects?category=${encodeURIComponent(category)}`}>{category}<ArrowUpRight size={11} aria-hidden="true" /></Link>)}</div>
+    <div className="wb-home-audienceBar" aria-label="이용 목적">
+      <Link href="/projects/new">프로젝트를 맡기고 싶어요</Link><Link href="/projects">함께 일하고 싶어요</Link>
+      <span>좋은 일은, 좋은 연결에서.</span>
     </div>
+    <section className="wb-home-hero" aria-labelledby="home-title">
+      <HeroVideo />
+      <div className="wb-home-heroShade" />
+      <Suspense fallback={<div className="wb-home-headerPlaceholder" />}><HeroHeader /></Suspense>
+      <div className="wb-home-heroContent">
+        <h1 id="home-title" tabIndex={-1}>좋은 연결에서,<br />더 나은 일이 시작됩니다.</h1>
+        <p className="wb-home-heroDescription">당신의 아이디어에 꼭 맞는 전문성을 만나세요.<br />프로젝트의 시작부터 완성까지, WorkBridge와 함께하세요.</p>
+        <div className="wb-home-searchWrap">
+          <HeroSearch />
+          <div className="wb-home-quickSearch"><span>관심 있는 분야</span>{CATEGORIES.map(category => <Link key={category} href={`/projects?category=${encodeURIComponent(category)}`}>{category}<ArrowUpRight size={11} aria-hidden="true" /></Link>)}</div>
+        </div>
+      </div>
+    </section>
 
     <section className="wb-home-trustStrip" aria-label="WorkBridge에서 이어지는 경험">
       <div><BadgeCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>전문성을 발견하는 연결</strong><span>프로필과 포트폴리오로 알아가세요</span></p></div>

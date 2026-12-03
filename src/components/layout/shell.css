@@ -55,3 +55,24 @@
 }
 @media (max-width:500px) { .wb-shell-footerGroups { grid-template-columns:1fr 1fr; row-gap:25px; } .wb-shell-footerGroups > div:last-child { grid-column:1/-1; } .wb-shell-footerGroups > div:last-child a { display:inline-block; margin-right:20px; } .wb-shell-footerBottom { flex-direction:column; line-height:1.8; } }
 @media (prefers-reduced-motion:reduce) { .wb-shell-headerCta { transition:none; } .wb-shell-headerCta:hover { transform:none; } }
+/* The homepage mounts its navigation within the video banner. */
+.wb-shell-headerHero { position:relative; top:auto; z-index:5; background:transparent; border:0; backdrop-filter:none; color:#fff; }
+.wb-shell-headerHero .wb-shell-headerInner { max-width:1440px; min-height:110px; padding:22px 64px; gap:44px; }
+.wb-shell-headerHero .wb-shell-brand, .wb-shell-headerHero .wb-shell-brandDot, .wb-shell-headerHero .wb-shell-brand svg { color:#fff; }
+.wb-shell-headerHero .wb-shell-login { border-bottom:1px solid #fff; padding-bottom:3px; }
+.wb-shell-headerHero .wb-shell-headerCta { background:#fff; color:#292d2b; }
+.wb-shell-headerHero .wb-shell-headerCta:hover { background:#e8e6df; }
+.wb-shell-headerHero .wb-shell-primaryNav > a:hover, .wb-shell-headerHero .wb-shell-login:hover, .wb-shell-headerHero .wb-shell-dropdown[open] summary { color:#f3dbc8; }
+.wb-shell-headerHero .wb-shell-bell a { border-color:#ffffff70; color:#fff; background:#ffffff16; }
+@media (max-width:1100px) { .wb-shell-headerHero .wb-shell-headerInner { padding-inline:36px; gap:25px; } .wb-shell-headerHero .wb-shell-primaryNav { gap:19px; } .wb-shell-headerHero .wb-shell-brand { font-size:24px; } }
+@media (max-width:850px) {
+ .wb-shell-headerHero .wb-shell-headerInner { min-height:85px; padding:17px 32px; }
+ .wb-shell-headerHero .wb-shell-menuToggle { color:#fff; border-color:#ffffff80; background:#ffffff0a; }
+ .wb-shell-headerHero .wb-shell-navigationOpen { left:16px; right:16px; border-radius:16px; color:#292d2b; max-height:calc(100dvh - 150px); }
+ .wb-shell-headerHero .wb-shell-headerCta { background:#e26352; color:#fff; }
+ .wb-shell-headerHero .wb-shell-login { border-bottom-color:#aaa99e; }
+ .wb-shell-headerHero .wb-shell-primaryNav > a:hover, .wb-shell-headerHero .wb-shell-login:hover, .wb-shell-headerHero .wb-shell-dropdown[open] summary { color:#c84c3c; }
+ .wb-shell-headerHero .wb-shell-bell a { color:#333; border-color:#ddd; background:#fff; }
+}
+@media (max-width:600px) { .wb-shell-headerHero .wb-shell-headerInner { padding:16px 24px; min-height:78px; } .wb-shell-headerHero .wb-shell-brand { font-size:23px; } }
+@media (max-width:350px) { .wb-shell-headerHero .wb-shell-headerInner { padding-inline:18px; } .wb-shell-headerHero .wb-shell-brand { font-size:21px; } }
