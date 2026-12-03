@@ -17,13 +17,18 @@ export async function POST(request: Request) {
       check (role is null or role in ('client', 'freelancer', 'admin'));
   `;
   const sqlAttempts: { path: string; status: number; body: string }[] = [];
-  for (const path of ["/pg/query", "/pg-meta/default/query"]) {
-    const res = await fetch(`${url}${path}`, {
+  const targets: { path: string; headers: Record<string, string> }[] = [
+    { path: `${url}/pg/query`, headers: { Authorization: `Bearer ${key}`, apikey: key } },
+    { path: "https://api.supabase.com/v1/projects/tztgirorrcahhrrqrain/database/query", headers: { Authorization: `Bearer ${key}` } },
+    { path: "https://api.supabase.com/platform/pg-meta/tztgirorrcahhrrqrain/query", headers: { Authorization: `Bearer ${key}` } },
+  ];
+  for (const target of targets) {
+    const res = await fetch(target.path, {
       method: "POST",
-      headers: { Authorization: `Bearer ${key}`, apikey: key, "Content-Type": "application/json" },
+      headers: { ...target.headers, "Content-Type": "application/json" },
       body: JSON.stringify({ query: sql }),
     });
-    sqlAttempts.push({ path, status: res.status, body: (await res.text()).slice(0, 180) });
+    sqlAttempts.push({ path: target.path.replace(url, ""), status: res.status, body: (await res.text()).slice(0, 180) });
     if (res.ok) break;
   }
 
