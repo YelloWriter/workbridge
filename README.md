@@ -46,7 +46,7 @@ npm run dev                   # http://localhost:3000
 | `leehyering01-spec` | `leehyering01@gmail.com` | Developer | 수락함 |
 | `naefficial` | `naefficial@naver.com` | Developer | 2026년 12월 1일 오후 1시 5분쯤 다시 초대함. 아직 수락 전 |
 
-커서에 연결된 Supabase 계정에는 프로 조직만 보여서, 이 무료 조직의 멤버 변경은 대시보드에 로그인한 화면에서 합니다.
+이 무료 조직의 멤버 변경은 대시보드에 로그인한 화면에서 합니다.
 
 ### 배포
 
