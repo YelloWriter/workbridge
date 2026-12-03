@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin, serviceClient } from "@/lib/admin";
 import { adminTable, parseRowId, type AdminField } from "@/lib/admin-tables";
+import { calmSaveError } from "./view";
 
 export type AdminState = { message?: string; ok?: boolean };
 
@@ -60,7 +61,7 @@ export async function saveAdminRow(_state: AdminState, formData: FormData): Prom
     if (error.message.includes("profiles_role_check")) {
       return { message: "역할 admin은 0104 SQL을 실행한 뒤에 저장할 수 있습니다. 지금은 비어 있음, 의뢰인, 프리랜서만 됩니다." };
     }
-    return { message: error.message };
+    return { message: calmSaveError(error.message) };
   }
   revalidatePath(`/admin/tables/${table.key}`);
   return { ok: true, message: "저장했습니다." };
