@@ -3,7 +3,7 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search, Sparkles, ChevronDown } from "lucide-react";
-import { CATEGORIES } from "@/lib/constants";
+import { LOCATIONS } from "@/components/projects/model";
 import "./home.css";
 
 type SearchMode = "keyword" | "ai";
@@ -51,8 +51,12 @@ export function HeroSearch() {
             maxLength={mode === "keyword" ? 100 : 500} placeholder={mode === "keyword" ? "프로젝트명, 기술 또는 관심 분야" : "예: React로 쇼핑몰을 만드는 프로젝트를 찾고 있어요"}
             autoComplete="off" disabled={pending} />
         </label>
-        {mode === "keyword" && <label className="wb-home-categorySelect"><span>분야 선택</span>
-          <select name="category" defaultValue="" aria-label="검색 분야"><option value="">모든 분야</option>{CATEGORIES.map(category => <option key={category}>{category}</option>)}</select>
+        {mode === "keyword" && <label className="wb-home-regionSelect"><span>지역 선택</span>
+          <select name="location" defaultValue="" aria-label="검색 지역">
+            <option value="">전국</option>
+            {LOCATIONS.filter(location => location !== "원격").map(location => <option key={location} value={location}>{location}</option>)}
+            <option value="원격">원격 근무</option>
+          </select>
           <ChevronDown size={14} aria-hidden="true" />
         </label>}
         <button type="submit" className="wb-home-searchSubmit" disabled={pending}>{pending ? "찾는 중…" : "검색"}<ArrowRight size={19} aria-hidden="true" /></button>
