@@ -29,8 +29,6 @@ npm run dev                   # http://localhost:3000
 | 조직 | 요금 | 들어 있는 프로젝트 |
 | --- | --- | --- |
 | `workbridge` | 무료 | `workbridge` (`tztgirorrcahhrrqrain`) 만 |
-| YelloWriter's Free Org | 무료 | `carebrief-org-preview-test` 만. `workbridge`는 여기로 옮긴 뒤 빠짐 |
-| YelloWriter's Org | 프로 | `carebrief-mobile-otp-test` 만. 워크브릿지 팀원을 여기 초대하지 않음 |
 
 공용 창고 대시보드: https://supabase.com/dashboard/project/tztgirorrcahhrrqrain
 
@@ -48,7 +46,7 @@ npm run dev                   # http://localhost:3000
 | `leehyering01-spec` | `leehyering01@gmail.com` | Developer | 수락함 |
 | `naefficial` | `naefficial@naver.com` | Developer | 2026년 12월 1일 오후 1시 5분쯤 다시 초대함. 아직 수락 전 |
 
-커서에 연결된 Supabase 계정에는 프로 조직만 보여서, 이 무료 조직의 멤버 변경은 대시보드에 로그인한 화면에서 합니다.
+이 무료 조직의 멤버 변경은 대시보드에 로그인한 화면에서 합니다.
 
 ### 배포
 
