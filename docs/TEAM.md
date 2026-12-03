@@ -26,7 +26,7 @@
 
 | 테이블 | 담당 | 핵심 컬럼(최소) |
 | --- | --- | --- |
-| `profiles` | 1 | `id`(= auth.users.id), `role`('client' \| 'freelancer'), `name`, `email`, `avatar_url`, `bio`, 의뢰인: `company_name`, `business_field`, `website` / 프리랜서: `category`, `skills`(text[]), `career_years`, `hourly_rate`, `portfolio_url` |
+| `profiles` | 1 | `id`(= auth.users.id), `role`('client' \| 'freelancer' \| 'admin'), `name`, `email`, `avatar_url`, `bio`, 의뢰인: `company_name`, `business_field`, `website` / 프리랜서: `category`, `skills`(text[]), `career_years`, `hourly_rate`, `portfolio_url` |
 | `projects` | 2 | `id`, `client_id`→profiles, `title`, `description`, `category`, `skills`(text[]), `budget`, `recruit_start_at`, `recruit_end_at`, `status`, `deleted_at`, `created_at` |
 | `bookmarks` | 2 | `user_id`, `project_id` (둘 합쳐서 중복 불가) |
 | `applications` | 3 | `id`, `project_id`, `freelancer_id`, `cover_letter`, `proposed_amount`, `proposed_days`, `status`, `reject_reason`, `created_at` (project_id+freelancer_id 중복 불가) |
