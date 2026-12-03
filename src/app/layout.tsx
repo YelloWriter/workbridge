@@ -30,7 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Suspense fallback={<div className="min-h-[var(--wb-header)] border-b border-wb-line bg-white" />}>
           <Header />
         </Suspense>
-        <div className="flex-1">{children}</div>
+        <div id="main-content" className="flex-1" tabIndex={-1}>{children}</div>
         <Footer />
       </body>
     </html>
