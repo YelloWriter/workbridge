@@ -84,8 +84,8 @@ async function TableList({
                   </span>
                   {(bits.pill || bits.deleted) && (
                     <span className="wb-admin-row-pills">
-                      {bits.pill && <span className={bits.pill.hot ? "wb-admin-pill is-hot" : "wb-admin-pill"}>{bits.pill.label}</span>}
-                      {bits.deleted && <span className="wb-admin-pill is-hot">삭제됨</span>}
+                      {bits.pill && <span className={`wb-admin-pill is-${bits.pill.tone}`}>{bits.pill.label}</span>}
+                      {bits.deleted && <span className="wb-admin-pill is-bad">삭제됨</span>}
                     </span>
                   )}
                 </Link>

@@ -63,8 +63,8 @@ async function RowContent({ params }: { params: Promise<{ table: string; id: str
       <h1>{bits.lead}</h1>
       {(bits.pill || bits.deleted) && (
         <div className="wb-admin-row-pills wb-admin-detail-pills">
-          {bits.pill && <span className={bits.pill.hot ? "wb-admin-pill is-hot" : "wb-admin-pill"}>{bits.pill.label}</span>}
-          {bits.deleted && <span className="wb-admin-pill is-hot">삭제됨</span>}
+          {bits.pill && <span className={`wb-admin-pill is-${bits.pill.tone}`}>{bits.pill.label}</span>}
+          {bits.deleted && <span className="wb-admin-pill is-bad">삭제됨</span>}
         </div>
       )}
       {bits.meta.length > 0 && <p className="wb-admin-lede">{bits.meta.join(" · ")}</p>}
