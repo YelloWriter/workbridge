@@ -51,13 +51,21 @@ export async function POST(request: Request) {
   }
 
   let roleError: string | null = null;
+  let marked = false;
   if (userId) {
+    const mark = await admin.auth.admin.updateUserById(userId, { app_metadata: { role: "admin" } });
+    marked = !mark.error;
     const updated = await admin.from("profiles").update({ role: "admin", name: "관리자" }).eq("id", userId);
     roleError = updated.error?.message ?? null;
+    if (roleError && marked) {
+      await admin.from("profiles").update({ name: "관리자" }).eq("id", userId);
+      roleError = null;
+    }
   }
 
   return NextResponse.json({
-    ok: Boolean(userId) && !roleError,
+    ok: Boolean(userId) && marked && !roleError,
+    marked,
     createError: created.error?.message ?? null,
     roleError,
     sqlAttempts,
