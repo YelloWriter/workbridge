@@ -5,6 +5,7 @@ import { CATEGORIES } from "@/lib/constants";
 import { isSupabaseConfigured, searchProjects } from "@/components/projects/server";
 import { buttonClass, Notice, PreviewNotice, ProjectCard, subButtonClass } from "@/components/projects/ui";
 import { BASE_LIST_PARAMS, type ListParams } from "@/components/projects/model";
+import { HomeSearchChat } from "@/components/ai/home-search-chat";
 
 const LATEST: ListParams = { ...BASE_LIST_PARAMS, status: "recruiting" };
 
@@ -17,6 +18,7 @@ export default function Home() {
           맞는 프로젝트와 맞는 사람을 안전하게 이어 드려요
         </h1>
         <p className="mt-4 max-w-xl text-lg text-slate-600">의뢰인은 프로젝트를 올리고, 프리랜서는 지원해요. 계약과 결제까지 한곳에서 해결합니다.</p>
+        <HomeSearchChat className="mt-8" />
 
         <form action="/projects" method="get" role="search" className="mt-8 flex max-w-2xl flex-wrap gap-3">
           <label className="min-w-0 flex-1">
