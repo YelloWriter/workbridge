@@ -7,6 +7,7 @@ import { getViewer, isSupabaseConfigured, listMyProjects } from "@/components/pr
 import { currentTime, dealStatusLabel } from "@/components/projects/model";
 import { buttonClass, dangerButtonClass, Notice, PageShell, PreviewNotice, ProjectCard, subButtonClass } from "@/components/projects/ui";
 import { closeProject, deleteProject } from "@/app/projects/actions";
+import { cancelDeal } from "@/app/contracts/deal-actions";
 
 export default function MyProjectsPage() {
   return (
@@ -66,6 +67,11 @@ async function MyProjects() {
                     {deletable && (
                       <ActionButton action={deleteProject.bind(null, project.id)} label="삭제" pendingLabel="삭제하고 있어요…"
                         confirmText="이 프로젝트를 삭제할까요?" className={dangerButtonClass} />
+                    )}
+                    {!["completed", "cancelled"].includes(project.status) && (
+                      <ActionButton action={cancelDeal.bind(null, project.id)} label="거래 취소" pendingLabel="취소하고 있어요…"
+                        confirmText="이 거래를 취소할까요? 모집과 합의, 작업이 함께 끝나고, 보관 중인 대금은 정산하지 않습니다."
+                        className={dangerButtonClass} />
                     )}
                   </>
                 }

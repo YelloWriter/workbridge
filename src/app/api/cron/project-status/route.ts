@@ -17,5 +17,10 @@ export async function GET(request: Request) {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
   });
   const closed = await admin.rpc("close_due_projects");
-  return NextResponse.json({ ok: true, closed: closed.error ? null : closed.data ?? 0 });
+  const approved = await admin.rpc("approve_due_deliveries");
+  return NextResponse.json({
+    ok: true,
+    closed: closed.error ? null : closed.data ?? 0,
+    approved: approved.error ? null : approved.data ?? 0,
+  });
 }

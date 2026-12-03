@@ -1,0 +1,64 @@
+"use server";
+
+import { revalidatePath } from "next/cache";
+import { createClient } from "@/lib/supabase/server";
+
+function known(message: string, fallback: string) {
+  const map: Record<string, string> = {
+    INVALID_INPUT: "기간은 1~365일, 이유는 1~500자로 적어 주세요.",
+    EXTENSION_PENDING: "이미 답변을 기다리는 연장 요청이 있습니다.",
+    EXTENSION_NOT_PENDING: "이미 처리된 연장 요청입니다.",
+    EXTENSION_CLOSED: "작업이 끝난 뒤에는 기간 연장을 승인할 수 없습니다.",
+    PROJECT_NOT_IN_PROGRESS: "작업 중인 계약만 기간을 늘릴 수 있습니다.",
+    FREELANCER_REQUIRED: "작업을 맡은 프리랜서만 연장을 요청할 수 있습니다.",
+    CLIENT_REQUIRED: "의뢰인만 할 수 있습니다.",
+    DEAL_ALREADY_DONE: "완료된 거래는 취소할 수 없습니다.",
+    ALREADY_PAID_OUT: "정산이 끝난 거래는 취소할 수 없습니다.",
+    PROJECT_NOT_FOUND: "프로젝트를 찾을 수 없습니다.",
+    CONTRACT_NOT_FOUND: "계약을 찾을 수 없습니다.",
+  };
+  const code = Object.keys(map).find((item) => message.includes(item));
+  if (message.includes("0600") || message.includes("contract_extensions") || message.includes("Could not find the function")) {
+    return "거래 기능을 쓰려면 0600 SQL을 한 번 실행해야 합니다.";
+  }
+  return code ? map[code] : fallback;
+}
+
+export type ExtensionState = { error?: string; ok?: boolean };
+
+export async function requestExtension(contractId: string, _prev: ExtensionState, form: FormData): Promise<ExtensionState> {
+  const days = Number(form.get("extra_days"));
+  const reason = String(form.get("reason") ?? "").trim();
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("request_contract_extension", {
+    p_contract_id: contractId,
+    p_extra_days: days,
+    p_reason: reason,
+  });
+  if (error) return { error: known(error.message, "연장 요청을 저장하지 못했습니다.") };
+  revalidatePath(`/contracts/${contractId}`);
+  revalidatePath("/notifications");
+  return { ok: true };
+}
+
+export async function decideExtension(extensionId: string, approve: boolean) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("decide_contract_extension", {
+    p_extension_id: extensionId,
+    p_approve: approve,
+  });
+  revalidatePath("/contracts");
+  revalidatePath("/notifications");
+  return { error: error ? known(error.message, "연장 요청을 처리하지 못했습니다.") : null };
+}
+
+export async function cancelDeal(projectId: string, _prev: { error?: string; message?: string }, _form: FormData) {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("cancel_deal", { p_project_id: projectId });
+  if (error) return { error: known(error.message, "거래를 취소하지 못했습니다.") };
+  revalidatePath("/me/projects");
+  revalidatePath("/contracts");
+  revalidatePath("/payments/history");
+  revalidatePath("/notifications");
+  return { message: "거래를 취소했습니다. 보관 중이던 대금은 정산하지 않습니다." };
+}

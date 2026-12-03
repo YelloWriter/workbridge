@@ -30,6 +30,7 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
   await connection();
   const { contractId } = await params;
   const supabase = await createClient();
+  await supabase.rpc("approve_due_deliveries");
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) {
     return <p className="mx-auto max-w-xl p-8">로그인한 뒤 다시 열어 주세요.</p>;
@@ -47,7 +48,7 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
   }
 
   const [{ data: project }, { data: payments }] = await Promise.all([
-    supabase.from("projects").select("title, status").eq("id", contract.project_id).maybeSingle(),
+    supabase.from("projects").select("title, status, delivery_requested_at").eq("id", contract.project_id).maybeSingle(),
     supabase.from("payments").select("id, order_id, amount, fee_amount, payout_amount, status").eq("contract_id", contractId).is("deleted_at", null).order("created_at", { ascending: false }),
   ]);
   const payment = (payments ?? []).find((item) => ["ready", "paid", "paid_out"].includes(item.status)) ?? payments?.[0] ?? null;
@@ -81,7 +82,7 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
           <PayButton clientKey={clientKey} customerKey={user.id} orderId={payment.order_id} amount={Number(payment.amount)} orderName={project?.title ?? "WorkBridge 계약"} />
         </div>
       )}
-      <DeliveryActions contractId={contractId} role={role} projectStatus={project?.status ?? ""} paymentStatus={payment?.status ?? null} />
+      <DeliveryActions contractId={contractId} role={role} projectStatus={project?.status ?? ""} paymentStatus={payment?.status ?? null} deliveryRequestedAt={project?.delivery_requested_at ?? null} />
       <p className="mt-8 text-sm"><Link href="/payments/history" className="underline">결제 내역</Link></p>
     </main>
   );
