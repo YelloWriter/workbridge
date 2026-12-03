@@ -36,7 +36,9 @@ export function Header() {
         return;
       }
       const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-      if (!ignore) setSession({ status: "in", role: (profile?.role as string | null) ?? null });
+      const profileRole = (profile?.role as string | null) ?? null;
+      const role = profileRole === "admin" || data.user.app_metadata?.role === "admin" ? "admin" : profileRole;
+      if (!ignore) setSession({ status: "in", role });
     });
     return () => {
       ignore = true;

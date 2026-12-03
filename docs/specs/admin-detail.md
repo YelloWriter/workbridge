@@ -4,7 +4,7 @@
 
 ## 1. 입장
 
-`src/lib/admin.ts`의 `requireAdmin`이 로그인 사용자 `profiles.role`을 봅니다. `admin`이 아니면 목록 쿼리를 하지 않습니다. 탈퇴한 계정(`profile_is_withdrawn`이 참)도 막습니다.
+`src/lib/admin.ts`의 `requireAdmin`이 로그인 사용자 `profiles.role`을 봅니다. 프로필 역할이 아직 `admin`으로 저장되지 않아도, 로그인 표시의 역할이 `admin`이면 같은 문으로 들어갑니다. 그 표시는 사용자가 스스로 바꿀 수 없습니다. `admin`이 아니면 목록 쿼리를 하지 않습니다. 탈퇴한 계정(`profile_is_withdrawn`이 참)도 막습니다.
 
 역할 제약은 `supabase/migrations/0104_admin_role.sql`에서 `client`, `freelancer`, `admin`을 허용합니다. 이 파일 전에 역할을 `admin`으로 저장하면 데이터베이스가 거절합니다.
 
