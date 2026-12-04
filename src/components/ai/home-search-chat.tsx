@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { ChatAnswer, ChatTurn } from "./home-search-agent";
 
 // 홈 히어로에 끼우는 AI 챗봇. <HomeSearchChat /> 하나만 넣으면 된다.
@@ -61,22 +61,18 @@ export function HomeSearchChat({ className = "" }: { className?: string }) {
     void ask(text);
   }
 
+  // 모양은 홈 "프로젝트 검색" 탭(src/components/home/home.css 의 wb-home-searchForm 등)과 같은 색·크기·여백을 쓴다.
   return (
-    <section aria-label="AI 도우미" className={`w-full max-w-2xl rounded-2xl bg-white/95 text-slate-900 shadow-xl ring-1 ring-black/5 backdrop-blur ${className}`}>
-      <header className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 text-sm font-semibold">
-        <Sparkles size={16} aria-hidden="true" className="text-indigo-600" />
-        필요한 걸 말로 적어 주세요
-      </header>
-
-      <div ref={listRef} role="log" aria-live="polite" className="max-h-80 space-y-3 overflow-y-auto px-4 py-3 text-sm">
+    <section aria-label="AI 도우미" className={`w-full text-[#2c322c] ${className}`}>
+      <div ref={listRef} role="log" aria-live="polite" className="max-h-80 space-y-4 overflow-y-auto pb-5 text-[14px] leading-[1.7]">
         {messages.length === 0 && (
           <div>
-            <p className="text-slate-600">카테고리를 하나씩 열어 볼 필요 없이, 찾는 일이나 함께할 사람을 적으면 골라 드려요.</p>
-            <ul className="mt-3 flex flex-wrap gap-2">
+            <p className="text-[13px] text-[#70766c]">카테고리를 하나씩 열어 볼 필요 없이, 찾는 일이나 함께할 사람을 적으면 골라 드려요.</p>
+            <ul className="mt-3 flex flex-wrap gap-[7px]">
               {EXAMPLES.map((example) => (
                 <li key={example}>
                   <button type="button" onClick={() => void ask(example)} disabled={pending}
-                    className="rounded-full border border-slate-200 px-3 py-1 text-xs text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                    className="rounded-[40px] border border-[#deded7] bg-white px-[14px] py-[7px] text-[12px] text-[#62685b] hover:bg-[#f5f5ed] disabled:cursor-wait disabled:opacity-65">
                     {example}
                   </button>
                 </li>
@@ -88,25 +84,28 @@ export function HomeSearchChat({ className = "" }: { className?: string }) {
         {messages.map((m, i) => (
           <div key={i} className={m.role === "user" ? "flex justify-end" : ""}>
             <p className={m.role === "user"
-              ? "max-w-[85%] rounded-2xl rounded-br-sm bg-indigo-600 px-3 py-2 text-white"
-              : "max-w-[95%] whitespace-pre-line text-slate-800"}>
+              ? "max-w-[85%] rounded-[18px] rounded-br-[6px] bg-[#e5e3dd] px-4 py-[9px] text-[#343731]"
+              : "max-w-[95%] whitespace-pre-line text-[#333b31]"}>
               {m.text}
             </p>
             {m.role === "assistant" && m.answer && <Results answer={m.answer} />}
           </div>
         ))}
 
-        {pending && <p className="text-slate-500">찾는 중…</p>}
+        {pending && <p className="text-[13px] text-[#878b80]">찾는 중…</p>}
       </div>
 
-      <form onSubmit={onSubmit} className="flex items-center gap-2 border-t border-slate-100 p-3">
-        <label className="sr-only" htmlFor="home-search-chat-input">AI 도우미에게 물어보기</label>
-        <input id="home-search-chat-input" value={text} onChange={(e) => setText(e.target.value)} maxLength={500}
-          placeholder="예: 다음 달까지 예약 앱 만들어 줄 개발자를 찾아요" autoComplete="off" disabled={pending}
-          className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm outline-none focus:border-indigo-500" />
+      <form onSubmit={onSubmit}
+        className="flex min-h-[70px] items-center gap-[18px] rounded-[48px] border-2 border-[#deded7] bg-white py-2 pl-5 pr-[9px] max-[600px]:min-h-0 max-[600px]:gap-[14px] max-[600px]:rounded-[17px] max-[600px]:p-[14px]">
+        <label htmlFor="home-search-chat-input" className="min-w-0 flex-1">
+          <span className="mb-[5px] block text-[10px] font-[550] text-[#65685e] max-[600px]:text-[9px]">필요한 걸 말로 적어 주세요</span>
+          <input id="home-search-chat-input" aria-label="AI 도우미에게 물어보기" value={text} onChange={(e) => setText(e.target.value)} maxLength={500}
+            placeholder="예: 다음 달까지 예약 앱 만들어 줄 개발자를 찾아요" autoComplete="off" disabled={pending}
+            className="h-[22px] w-full border-0 bg-transparent p-0 text-[14px] text-[#333b31] outline-0 placeholder:text-[#878b80] max-[600px]:text-[12px]" />
+        </label>
         <button type="submit" disabled={pending || text.trim().length < 2}
-          className="inline-flex items-center gap-1 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50">
-          보내기 <ArrowRight size={16} aria-hidden="true" />
+          className="flex min-w-[98px] items-center justify-center gap-[13px] self-stretch rounded-[40px] bg-[#e5e3dd] px-[19px] py-[13px] text-[14px] text-[#343731] hover:bg-[#d4d2c9] disabled:cursor-not-allowed disabled:opacity-65 max-[600px]:min-w-[80px] max-[600px]:gap-[7px] max-[600px]:px-[13px] max-[600px]:py-[10px] max-[600px]:text-[12px]">
+          보내기 <ArrowRight size={19} aria-hidden="true" />
         </button>
       </form>
     </section>
@@ -117,14 +116,14 @@ function Results({ answer }: { answer: ChatAnswer }) {
   const more = safeHref(answer.href);
   if (!answer.projects.length && !answer.freelancers.length && !more) return null;
   return (
-    <div className="mt-2 space-y-2">
+    <div className="mt-3 space-y-2">
       {answer.projects.length > 0 && (
-        <ul className="space-y-1.5">
+        <ul className="space-y-2">
           {answer.projects.map((p) => (
             <li key={p.id}>
-              <Link href={`/projects/${p.id}`} className="block rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50">
-                <span className="font-medium">{p.title}</span>
-                <span className="mt-0.5 block text-xs text-slate-500">
+              <Link href={`/projects/${p.id}`} className="block rounded-[12px] border border-[#e1e4d8] bg-[#fffefa] px-4 py-3 transition-[border-color,box-shadow] hover:border-[#aaaf9d] hover:shadow-[0_8px_28px_#2a352710]">
+                <span className="text-[14px] font-semibold tracking-[-0.3px] text-[#2c322c]">{p.title}</span>
+                <span className="mt-1 block text-[12px] text-[#70766c]">
                   {p.category} · 예산 {won(p.budget)}{p.skills.length ? ` · ${p.skills.join(", ")}` : ""}
                 </span>
               </Link>
@@ -133,12 +132,12 @@ function Results({ answer }: { answer: ChatAnswer }) {
         </ul>
       )}
       {answer.freelancers.length > 0 && (
-        <ul className="space-y-1.5">
+        <ul className="space-y-2">
           {answer.freelancers.map((f) => (
             <li key={f.id}>
-              <Link href={`/users/${f.id}`} className="block rounded-lg border border-slate-200 px-3 py-2 hover:bg-slate-50">
-                <span className="font-medium">{f.name}</span>
-                <span className="mt-0.5 block text-xs text-slate-500">
+              <Link href={`/users/${f.id}`} className="block rounded-[12px] border border-[#e1e4d8] bg-[#fffefa] px-4 py-3 transition-[border-color,box-shadow] hover:border-[#aaaf9d] hover:shadow-[0_8px_28px_#2a352710]">
+                <span className="text-[14px] font-semibold tracking-[-0.3px] text-[#2c322c]">{f.name}</span>
+                <span className="mt-1 block text-[12px] text-[#70766c]">
                   {[f.category, f.careerYears != null ? `경력 ${f.careerYears}년` : "", f.reviewCount ? `별점 ${f.rating?.toFixed(1)} (${f.reviewCount})` : "", f.skills.join(", ")]
                     .filter(Boolean).join(" · ")}
                 </span>
@@ -148,7 +147,7 @@ function Results({ answer }: { answer: ChatAnswer }) {
         </ul>
       )}
       {more && (
-        <Link href={more} className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 underline">
+        <Link href={more} className="inline-flex items-center gap-[10px] pt-1 text-[12px] font-[550] text-[#4f5d43] hover:text-[#cb5845]">
           {more.startsWith("/partners") ? "프리랜서 전체 보기" : "조건에 맞는 프로젝트 모두 보기"} <ArrowRight size={12} aria-hidden="true" />
         </Link>
       )}
