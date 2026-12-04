@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState, useRef, useState } from "react";
 import { CATEGORIES, SKILLS } from "@/lib/constants";
 import { AiEstimateButton } from "@/components/ai/estimate-button";
+import { DraftEstimate } from "@/components/ai/draft-estimate";
 import { LEVELS, LOCATIONS, projectTypeLabels, type FormState, type ProjectType } from "./model";
 import { buttonClass, inputClass, PreviewNotice, subButtonClass } from "./ui";
 
@@ -142,10 +143,19 @@ export function ProjectForm({
             <input id="budget" type="number" name="budget" required min={0} max={999999999999} step={1} inputMode="numeric"
               value={budget} onChange={(e) => setBudget(e.target.value)} readOnly={lockBudgetAndEnd}
               className={`w-full max-w-xs rounded-lg border border-slate-300 bg-background p-3 focus:outline-2 focus:outline-teal-600 ${lockBudgetAndEnd ? "bg-slate-50" : ""}`} />
-            {/* 4번이 만든 AI 단가 분석 버튼. 수정 화면에서는 견적 화면으로 이동하고, 등록 화면에서는 안내만 보여 준다. */}
-            <div data-slot="ai-estimate-button">
-              <AiEstimateButton />
-            </div>
+            {/* AI 단가 분석. 수정 화면은 견적 화면으로 이동하고, 등록 화면은 1단계 설명으로 바로 분석해 예산에 반영한다(#99). */}
+            {mode === "create" ? (
+              <div data-slot="ai-estimate-button" className="contents">
+                <DraftEstimate
+                  getDescription={() => formRef.current?.querySelector<HTMLTextAreaElement>('textarea[name="description"]')?.value ?? ""}
+                  onApply={(total) => setBudget(String(total))}
+                />
+              </div>
+            ) : (
+              <div data-slot="ai-estimate-button">
+                <AiEstimateButton />
+              </div>
+            )}
           </div>
           <p className="mt-2 text-xs text-slate-500">
             {Number.isFinite(budgetNumber) && budget !== "" ? (budgetNumber > 0 ? `${budgetNumber.toLocaleString("ko-KR")}원` : "0원이면 '예산 협의'로 보여요") : "금액을 숫자로 입력해 주세요"}
