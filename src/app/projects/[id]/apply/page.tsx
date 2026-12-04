@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound, redirect } from "next/navigation";
+import { freelancerProfileMissing } from "@/lib/supabase/profile";
 import { requireMember, isSupabaseConfigured } from "@/components/applications/server";
-import { isProfileComplete, uuidPattern } from "@/components/applications/model";
+import { uuidPattern } from "@/components/applications/model";
 import { Section, Notice, SetupNotice } from "@/components/applications/section";
 import { ApplyForm } from "@/components/applications/apply-form";
 
@@ -16,7 +17,7 @@ async function ApplyContent({ params }: { params: Promise<{ id: string }> }) {
   const path = `/projects/${id}/apply`;
   const { supabase, user, profile, now } = await requireMember(path);
   if (profile.role !== "freelancer") return <Section title="프로젝트 지원" description="프리랜서 전용 메뉴입니다."><Notice>프리랜서 계정으로 이용해 주세요.</Notice></Section>;
-  if (!isProfileComplete(profile)) redirect(`/me/profile?next=${encodeURIComponent(path)}`);
+  if (freelancerProfileMissing(profile).length > 0) redirect(`/me/profile?next=${encodeURIComponent(path)}`);
   const [{ data: project, error }, { data: existing, error: applicationError }] = await Promise.all([
     supabase.from("projects").select("id,title,status,client_id,recruit_start_at,recruit_end_at").eq("id", id).is("deleted_at", null).maybeSingle(),
     supabase.from("applications").select("id").eq("project_id", id).eq("freelancer_id", user.id).maybeSingle(),

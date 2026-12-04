@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { ROLES, type UserRole } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
-import { safeNext } from "@/lib/supabase/profile";
+import { safeNext, pathForRole } from "@/lib/supabase/profile";
 
 export async function completeRole(formData: FormData) {
   const role = String(formData.get("role") ?? "");
@@ -22,5 +22,5 @@ export async function completeRole(formData: FormData) {
     .update({ role: role as UserRole })
     .eq("id", user.id);
   if (error) redirect(`/onboarding/role?next=${encodeURIComponent(next)}&error=save`);
-  redirect(next);
+  redirect(pathForRole(role, next));
 }
