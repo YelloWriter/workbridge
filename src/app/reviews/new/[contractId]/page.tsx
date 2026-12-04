@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { redirect, notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { ReviewForm } from "@/components/reviews/review-form";
@@ -14,20 +16,25 @@ export default function ReviewPage({ params }: { params: Promise<{ contractId: s
 async function ReviewContent({ params }: { params: Promise<{ contractId: string }> }) {
   await connection();
   const { contractId } = await params;
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(contractId)) notFound();
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return <p className="mx-auto max-w-xl p-8">로그인한 뒤 다시 열어 주세요.</p>;
+  if (!user) redirect(`/login?next=${encodeURIComponent(`/reviews/new/${contractId}`)}`);
 
-  const { data: contract } = await supabase.from("contracts").select("id, project_id, client_id, freelancer_id").eq("id", contractId).maybeSingle();
+  const { data: contract } = await supabase.from("contracts").select("id, project_id, client_id, freelancer_id").eq("id", contractId).is("deleted_at", null).maybeSingle();
   if (!contract || (contract.client_id !== user.id && contract.freelancer_id !== user.id)) {
     return <p className="mx-auto max-w-xl p-8">이 계약을 볼 수 없습니다.</p>;
   }
   const { data: project } = await supabase.from("projects").select("status").eq("id", contract.project_id).maybeSingle();
-  const { data: mine } = await supabase.from("reviews").select("rating, content, tags").eq("contract_id", contractId).eq("reviewer_id", user.id).maybeSingle();
+  const { data: mine } = await supabase.from("reviews").select("rating, content, tags").eq("contract_id", contractId).eq("reviewer_id", user.id).is("deleted_at", null).maybeSingle();
 
+  const freelancer = contract.freelancer_id === user.id;
+  const { data: other } = await supabase.from("profiles").select("name,company_name").eq("id", freelancer ? contract.client_id : contract.freelancer_id).maybeSingle();
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-12">
-      <h1 className="text-2xl font-semibold">리뷰</h1>
+      <h1 className="text-2xl font-semibold">{freelancer ? "의뢰인 평가" : "리뷰"}</h1>
+      <p className="mt-2 text-sm text-slate-600">평가 대상: {other?.company_name || other?.name || (freelancer ? "의뢰인" : "프리랜서")}</p>
+      <nav className="mt-4 flex gap-4 text-sm text-teal-800 underline" aria-label="리뷰 이후 이동"><Link href={`/contracts/${contractId}`}>계약으로 돌아가기</Link>{freelancer && <Link href="/payments/history">정산 내역</Link>}</nav>
       {mine ? (
         <article className="mt-6 text-sm">
           <p>{mine.rating}점</p>

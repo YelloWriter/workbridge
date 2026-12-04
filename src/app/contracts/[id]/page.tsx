@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
+import { FreelancerProgress } from "@/components/contracts/freelancer-progress";
 import { SignForm } from "@/components/contracts/sign-form";
 import { StampForm } from "@/components/contracts/stamp-form";
 import { DeliveryActions } from "@/components/payments/delivery-actions";
@@ -54,19 +55,19 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
     );
   }
 
-  const [{ data: project }, { data: people }, { data: payments }, { data: extensions }, { data: myReview }] = await Promise.all([
+  const [{ data: project }, { data: people }, { data: payments, error: paymentError }, { data: extensions }, { data: myReview }] = await Promise.all([
     supabase.from("projects").select("id, title, status, delivery_requested_at").eq("id", contract.project_id).maybeSingle(),
     supabase.from("profiles").select("id, name, company_name").in("id", [contract.client_id, contract.freelancer_id]),
-    supabase.from("payments").select("status").eq("contract_id", contract.id).is("deleted_at", null).order("created_at", { ascending: false }),
+    supabase.from("payments").select("status, amount, fee_amount, payout_amount").eq("contract_id", contract.id).is("deleted_at", null).order("created_at", { ascending: false }),
     supabase.from("contract_extensions").select("id, extra_days, reason, status").eq("contract_id", contract.id).is("deleted_at", null).order("created_at", { ascending: false }),
     supabase.from("reviews").select("id").eq("contract_id", contract.id).eq("reviewer_id", user.id).is("deleted_at", null).maybeSingle(),
   ]);
+  if (paymentError) throw new Error("결제 및 정산 상태를 불러오지 못했습니다.");
   const byId = new Map((people ?? []).map((person) => [person.id, person]));
   const client = byId.get(contract.client_id);
   const freelancer = byId.get(contract.freelancer_id);
-  const paymentStatus = (payments ?? []).find((row) => ["ready", "paid", "paid_out"].includes(row.status))?.status
-    ?? payments?.[0]?.status
-    ?? null;
+  const payment = (payments ?? []).find((row) => ["ready", "paid", "paid_out"].includes(row.status)) ?? payments?.[0] ?? null;
+  const paymentStatus = payment?.status ?? null;
   const mineIsClient = user.id === contract.client_id;
   const mySignedAt = mineIsClient ? contract.client_signed_at : contract.freelancer_signed_at;
   const signed = contract.status === "signed";
@@ -91,7 +92,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
         {contract.status === "signing" && mySignedAt && (
           <p className="mt-6 text-sm text-slate-700">내 서명은 기록되었습니다. 상대방의 서명을 기다리고 있습니다.</p>
         )}
-        {signed && (
+        {signed && mineIsClient && (
           <div className="mt-6 space-y-3">
             <p className="text-sm font-semibold text-teal-900">양쪽 서명이 끝나 계약이 체결되었습니다.</p>
             <Link href={`/payments/${contract.id}`} className="inline-flex items-center justify-center rounded-lg bg-teal-800 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-900">
@@ -106,6 +107,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
           <Link href="/meetings" className="text-teal-800 underline">미팅</Link>
         </p>
         <StampForm contractId={contract.id} />
+        {signed && !mineIsClient && <FreelancerProgress contractId={contract.id} projectStatus={project?.status ?? ""} payment={payment} />}
         <DeliveryActions
           contractId={contract.id}
           role={mineIsClient ? "client" : "freelancer"}

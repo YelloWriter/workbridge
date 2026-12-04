@@ -65,7 +65,7 @@ function SiteHeader({ hero = false }: { hero?: boolean }) {
       { href: "/me/bookmarks", label: "북마크" },
     ] : []),
     ...(session.role ? [{ href: "/meetings", label: "미팅" }, { href: "/contracts", label: "내 계약" },
-      ...(session.role === "client" ? [{ href: "/payments/history", label: "결제 내역" }] : []),
+      ...(session.role === "client" || session.role === "freelancer" ? [{ href: "/payments/history", label: session.role === "freelancer" ? "정산 내역" : "결제 내역" }] : []),
       { href: "/me/profile", label: "내 프로필" }, { href: "/me/account", label: "계정 설정" }] : []),
     ...(session.role === "admin" ? [{ href: "/admin", label: "관리자 콘솔" }] : []),
   ] : [];

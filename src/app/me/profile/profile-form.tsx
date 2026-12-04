@@ -4,7 +4,7 @@ import { useActionState, useState, useTransition, type FormEvent } from "react";
 import { CATEGORIES, ROLES, SKILLS, type UserRole } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import { updateProfile, type ProfileState } from "@/app/me/profile/actions";
-import type { Profile } from "@/lib/supabase/profile";
+import { isApplicationReturnPath, type Profile } from "@/lib/supabase/profile";
 
 export function ProfileForm({
   profile,
@@ -18,6 +18,7 @@ export function ProfileForm({
   const [state, formAction] = useActionState(updateProfile, null as ProfileState);
   const [pending, startTransition] = useTransition();
   const [role, setRole] = useState<UserRole>(profile.role ?? "client");
+  const applying = role === "freelancer" && isApplicationReturnPath(next);
   const [uploadError, setUploadError] = useState("");
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -104,6 +105,7 @@ export function ProfileForm({
             분야
             <select
               name="category"
+              required={applying}
               defaultValue={profile.category ?? ""}
               className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
             >
@@ -124,20 +126,21 @@ export function ProfileForm({
               ))}
             </div>
           </fieldset>
-          <Field label="경력 연수" name="career_years" defaultValue={profile.career_years?.toString() ?? ""} inputMode="numeric" />
-          <Field label="시간당 금액 (원)" name="hourly_rate" defaultValue={profile.hourly_rate?.toString() ?? ""} inputMode="numeric" />
-          <Field label="포트폴리오 주소" name="portfolio_url" defaultValue={profile.portfolio_url ?? ""} placeholder="https://" />
+          <Field label="경력 연수" name="career_years" required={applying} defaultValue={profile.career_years?.toString() ?? ""} inputMode="numeric" />
+          <Field label="시간당 금액 (원)" name="hourly_rate" required={applying} defaultValue={profile.hourly_rate?.toString() ?? ""} inputMode="numeric" />
+          <Field label="포트폴리오 주소 (선택)" name="portfolio_url" defaultValue={profile.portfolio_url ?? ""} placeholder="https://" />
         </>
       )}
       {(state?.message || uploadError) && (
         <p className="rounded-lg bg-slate-100 px-3 py-2 text-sm text-slate-700">{uploadError || state?.message}</p>
       )}
+      {applying && <p className="text-sm text-slate-600">기술은 한 개 이상 골라 주세요. 신입 경력과 협의할 시간당 금액은 0으로 입력할 수 있습니다. 포트폴리오는 나중에 추가할 수 있습니다.</p>}
       <button
         type="submit"
         disabled={pending}
         className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
       >
-        {pending ? "저장 중…" : "저장"}
+        {pending ? "저장 중…" : applying ? "저장하고 지원서 작성" : "저장"}
       </button>
     </form>
   );

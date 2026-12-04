@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import { freelancerProfileMissing, pathForRole } from '../supabase/profile.ts';
+import { freelancerNextStep } from '../../components/applications/freelancer-flow.ts';
+
+assert.equal(pathForRole('freelancer','/'),'/projects');
+assert.equal(pathForRole('client','/'),'/');
+assert.equal(pathForRole('freelancer','/projects/123/apply'),'/projects/123/apply');
+assert.equal(pathForRole('freelancer','//evil.example'),'/projects');
+assert.deepEqual(freelancerProfileMissing({name:'이름'}),['활동 카테고리','기술 스택','경력 연수','시간당 금액']);
+const starter={name:'신입',category:'웹 개발',skills:['React'],career_years:0,hourly_rate:0,portfolio_url:null};
+assert.deepEqual(freelancerProfileMissing(starter),[],'zero career/rate and optional portfolio must allow a new freelancer');
+assert.ok(freelancerProfileMissing({...starter,career_years:-1}).includes('경력 연수'));
+assert.ok(freelancerProfileMissing({...starter,skills:[]}).includes('기술 스택'));
+const accepted={applicationId:'application-1',projectStatus:'contract_pending'};
+assert.equal(freelancerNextStep(accepted).href,'/contracts#application-application-1');
+const contract={...accepted,contractId:'contract-1',contractStatus:'signing'};
+assert.equal(freelancerNextStep(contract).label,'계약서 확인·서명');
+assert.equal(freelancerNextStep({...contract,contractStatus:'signed'}).label,'의뢰인 결제 현황');
+assert.equal(freelancerNextStep({...contract,contractStatus:'signed',projectStatus:'in_progress',paymentStatus:'paid'}).label,'작업·납품 요청');
+assert.equal(freelancerNextStep({...contract,contractStatus:'signed',projectStatus:'in_progress',paymentStatus:'ready'}).label,'의뢰인 결제 현황');
+assert.equal(freelancerNextStep({...contract,contractStatus:'signed',projectStatus:'delivered'}).label,'납품 승인 현황');
+assert.equal(freelancerNextStep({...contract,contractStatus:'signed',projectStatus:'completed'}).label,'정산·리뷰 확인');
+assert.equal(freelancerNextStep({...contract,contractStatus:'cancelled'}).label,'취소 내역 확인');
+console.log('PASS: freelancer entry, profile and next-step regression cases');
