@@ -2,6 +2,7 @@
 
 의뢰인과 프리랜서를 안전하게 연결하는 외주 매칭 플랫폼 MVP (Next.js + Supabase + Vercel).
 
+- 디자인 화면·로고·색상·다운로드: [디자인 에셋 보기](docs/design/assets/README.md)
 - 팀 운영 규칙·담당 영역·DB 약속: [docs/TEAM.md](docs/TEAM.md)
 - 환경 변수 목록: [.env.example](.env.example)
 - 배포 주소와 시연 계정: [docs/setup.md](docs/setup.md)

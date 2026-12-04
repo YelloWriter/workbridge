@@ -1,0 +1,160 @@
+{
+  "sourceCommit": "f7b4b21e56f0e41e275c4d40557644d381395df1",
+  "capturedAt": "2026-12-04",
+  "captureRoute": "/",
+  "viewer": "logged out",
+  "requestedViewports": {
+    "desktop": {
+      "width": 1440,
+      "height": 900
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844
+    }
+  },
+  "notes": [
+    "JPEG dimensions reflect browser capture area; full pages include the footer.",
+    "Video paused through visible playback control before capture.",
+    "No app or database changes; location search remains UI-only."
+  ],
+  "files": [
+    {
+      "file": "README.md",
+      "bytes": 7404,
+      "sha256": "87b7c9c555bd3700d6b434b65ace053834502b4df0599e662b629d897e83bb07"
+    },
+    {
+      "file": "brand/GEIST-LICENSE.txt",
+      "bytes": 4368,
+      "sha256": "930853ee1daa68554d9e35c8a9175affb74f699fad9a5da6ee5ebe76379d9137"
+    },
+    {
+      "file": "brand/bridge-coral.svg",
+      "bytes": 436,
+      "sha256": "6d313bc4e4efd8bf89b73614d4e56935cea78e294096b1a8dab7d030fa868187"
+    },
+    {
+      "file": "brand/bridge-ink.svg",
+      "bytes": 434,
+      "sha256": "99a46bd1e3d841115a392259cf00bff98b1b2bfaeb20063f226bc58303afd455"
+    },
+    {
+      "file": "brand/bridge-white.svg",
+      "bytes": 436,
+      "sha256": "19d2f0ccd444dc96b8bd0262ef46f5795585ab7d516d75017174756b37ef63a8"
+    },
+    {
+      "file": "brand/workbridge-footer.svg",
+      "bytes": 5071,
+      "sha256": "52ddf6bc15c18d06ff43201f8f2cfede9ba3bba6474bf3dfbc42145a7e0c5c73"
+    },
+    {
+      "file": "brand/workbridge-inverse.svg",
+      "bytes": 5072,
+      "sha256": "894faaffdf44e978f284522c830cc0d94e52797991bbbe9288985ea57ad96833"
+    },
+    {
+      "file": "brand/workbridge-primary.svg",
+      "bytes": 5072,
+      "sha256": "904639b905063f1a8d32af6953b664fab0c633e65114f55c58d1c2041bf10b4a"
+    },
+    {
+      "file": "foundations/color-palette.svg",
+      "bytes": 2159,
+      "sha256": "929fd4c301498a9e78f3e8a2cb0dbb82193ef49e62949b038cdbec4dea328df2"
+    },
+    {
+      "file": "foundations/design-tokens.json",
+      "bytes": 2112,
+      "sha256": "19c55c46862fe7b74b6f2488c6072038bfb11efa5c88f16f6f42e25a1e7d36ed"
+    },
+    {
+      "file": "screens/footer-desktop.jpg",
+      "bytes": 48360,
+      "sha256": "2cf482e6f4f9bff575d1f9cba7334a179dc7e9cad0bde4911408e9c38212b0e1",
+      "width": 1425,
+      "height": 891
+    },
+    {
+      "file": "screens/home-ai-desktop.jpg",
+      "bytes": 105404,
+      "sha256": "cdde22ae87e12b99153b0ac373703333084ff0b83f00658f15db6f2abb847c11",
+      "width": 1425,
+      "height": 891
+    },
+    {
+      "file": "screens/home-desktop-full.jpg",
+      "bytes": 361059,
+      "sha256": "d45bd246d6d13346f85280d74db022cd9231971f1f98cfce1e5cb76c47a840e5",
+      "width": 1425,
+      "height": 4142
+    },
+    {
+      "file": "screens/home-desktop.jpg",
+      "bytes": 104524,
+      "sha256": "373de4b01caeb2870ca24f556b0dc55ef197f73c47f8f1670b9ccce92ddec68d",
+      "width": 1425,
+      "height": 891
+    },
+    {
+      "file": "screens/home-mobile-full.jpg",
+      "bytes": 241919,
+      "sha256": "115849f9acb06adf9d1819a469140f8434940935671075c0e520fda296bd3943",
+      "width": 375,
+      "height": 6499
+    },
+    {
+      "file": "screens/home-mobile.jpg",
+      "bytes": 36504,
+      "sha256": "64cbbb1410c894e8672582c76492a28b7ca7592e2c11830c63dcfc99eca977f4",
+      "width": 375,
+      "height": 812
+    },
+    {
+      "file": "screens/menu-mobile.jpg",
+      "bytes": 30349,
+      "sha256": "4f4915cad2682d372e774c07cb0763735d403b3aa38e944df40177508f4a3b44",
+      "width": 375,
+      "height": 812
+    }
+  ],
+  "bundledMedia": [
+    {
+      "source": "public/images/home/collaboration.jpg",
+      "zipPath": "media/collaboration.jpg",
+      "bytes": 642119,
+      "sha256": "96663fdda2a0eadda1cb11b38fb1525e125ed1a50bcd3869d7d61eeba7e5b563"
+    },
+    {
+      "source": "public/images/home/data.jpg",
+      "zipPath": "media/data.jpg",
+      "bytes": 67186,
+      "sha256": "41f9356f7e6e68a5a4d900c86b0b846882813e5faba710da00f4114bc3c5791d"
+    },
+    {
+      "source": "public/images/home/design.jpg",
+      "zipPath": "media/design.jpg",
+      "bytes": 114635,
+      "sha256": "7a39b8775924d88b2620e3446673c01a90dbbb9fa32864a212da74be9a392b8e"
+    },
+    {
+      "source": "public/images/home/development.jpg",
+      "zipPath": "media/development.jpg",
+      "bytes": 69329,
+      "sha256": "1bdc93306570b74ac6ca127c0fd098c928312550de377e15865469612ade7063"
+    },
+    {
+      "source": "public/images/home/hero-poster.jpg",
+      "zipPath": "media/hero-poster.jpg",
+      "bytes": 126411,
+      "sha256": "d83b25f4342b3ed63c63c1ae478d1ee3b510497d338d216276f4918ac1de6d3d"
+    },
+    {
+      "source": "public/videos/home/team-collaboration.mp4",
+      "zipPath": "media/team-collaboration.mp4",
+      "bytes": 1487183,
+      "sha256": "9f28992300e37e3086eabaece65b818565e12026e7b0a2bf1dfa2e4f261b33f7"
+    }
+  ]
+}
