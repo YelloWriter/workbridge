@@ -23,6 +23,9 @@ export type Viewer = {
   id: string | null;
   role: UserRole | null;
   name: string | null;
+  /** 의뢰인 프로필의 회사 이름·업종 (#98 첫 등록 안내에 씀) */
+  companyName?: string | null;
+  businessField?: string | null;
 };
 
 /** 지금 보는 사람. 로그인 전이면 id 가 null. */
@@ -31,8 +34,14 @@ export async function getViewer(): Promise<Viewer> {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { id: null, role: null, name: null };
-  const { data } = await supabase.from("profiles").select("role, name").eq("id", user.id).maybeSingle();
-  return { id: user.id, role: (data?.role as UserRole | null) ?? null, name: data?.name ?? null };
+  const { data } = await supabase.from("profiles").select("role, name, company_name, business_field").eq("id", user.id).maybeSingle();
+  return {
+    id: user.id,
+    role: (data?.role as UserRole | null) ?? null,
+    name: data?.name ?? null,
+    companyName: data?.company_name ?? null,
+    businessField: data?.business_field ?? null,
+  };
 }
 
 type Row = Omit<Project, "display_status" | "applicant_count">;
