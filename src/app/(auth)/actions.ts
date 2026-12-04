@@ -4,16 +4,21 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, pathAfterLogin, safeNext } from "@/lib/supabase/profile";
+import { authSiteOrigin } from "@/lib/supabase/site-url";
 
 export type AuthState = { message: string } | null;
 
 async function siteUrl() {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "");
-  if (configured) return configured;
   const headerList = await headers();
   const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
   const proto = headerList.get("x-forwarded-proto") ?? "http";
-  return `${proto}://${host}`;
+  return authSiteOrigin({
+    configuredUrl: process.env.NEXT_PUBLIC_SITE_URL,
+    deploymentUrl: process.env.VERCEL_URL,
+    productionUrl: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+    vercelEnv: process.env.VERCEL_ENV,
+    requestOrigin: `${proto}://${host}`,
+  });
 }
 
 function signupMessage(raw: string) {
@@ -22,7 +27,7 @@ function signupMessage(raw: string) {
     return "이미 가입된 이메일입니다. 로그인해 주세요. 구글로 먼저 가입했다면 구글로 로그인해 주세요.";
   }
   if (text.includes("rate limit")) {
-    return "가입 메일을 너무 자주 보내 잠시 막혀 있습니다. Supabase에서 이메일 인증을 끄면 메일 없이 바로 가입됩니다.";
+    return "가입 메일을 너무 자주 요청했습니다. 잠시 뒤 다시 시도해 주세요.";
   }
   if (text.includes("invalid")) return "사용할 수 없는 이메일입니다. 받을 수 있는 메일 주소를 적어 주세요.";
   if (text.includes("password")) return "비밀번호는 8자 이상이어야 합니다.";
@@ -51,7 +56,7 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
 
   if (error) return { message: signupMessage(error.message) };
   if (!data.session) {
-    return { message: "가입 메일을 확인해 주세요. 이번 주 시연에서는 메일 인증을 꺼 두는 것이 좋습니다." };
+    return { message: "가입 메일을 보냈습니다. 메일의 인증 링크를 눌러 가입을 마쳐 주세요." };
   }
 
   redirect(await pathAfterLogin(supabase, next));
