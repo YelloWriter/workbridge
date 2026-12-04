@@ -16,6 +16,17 @@ npm run dev                   # http://localhost:3000
 
 화면을 돌리려면 창고 주소와 공개 키를 `.env.local`에 넣습니다. 키를 이 문서, GitHub, 단톡방에 붙여 넣지 마세요. 넣는 칸 이름은 [docs/setup.md](docs/setup.md)에 있습니다.
 
+## 2026년 12월 4일 진행상황 요약 (한국시간)
+
+- **팀 구성**: `nblcodes`와 `naefficial`을 GitHub 저장소와 Supabase 조직에서 제외해 현재 3명(`YelloWriter`, `byeolthree`, `leehyering01-spec`)이 이어갑니다.
+- **화면·기능 구현**: `main` 기준으로 로그인·프로필·계정 지원·관리 콘솔, 홈(영상 히어로·AI 챗봇)·프로젝트 등록/탐색, 지원·지원 요청·알림·자동 마감, AI 견적·미팅·계약·서명·도장, 테스트 결제·정산·환불·세금계산서·리뷰, 거래 흐름 보완 7가지까지 모두 반영됐습니다. 열린 이슈와 PR은 없습니다.
+- **공용 창고(DB) 반영**: 미실행 상태였던 `0102`, `0103`, `0104`, `0404`, `0503`, `0600`을 순서대로 실행해, 저장소(`0100`~`0600`) 기준 DB 반영을 마쳤습니다.
+- **QA 시연 계정**: 팀원 3명마다 의뢰인·프리랜서·관리자 1개씩 총 9개(`client.qa1~3@mailinator.com`, `freelancer.qa1~3@mailinator.com`, `admin.qa1~3@mailinator.com`)를 공용 창고에 생성했습니다. 비밀번호는 저장소에 적지 않고 팀 내에서 별도 공유합니다.
+- **다음 단계 (유저 플로우·QA 3묶음 분담)**: [docs/sprints/2026-12-04-userflow-qa-split.md](docs/sprints/2026-12-04-userflow-qa-split.md)
+  - **묶음 A**: 가입·프로필·계정·홈·프로젝트 등록/찾기 (예전 1·2번)
+  - **묶음 B**: 지원·선정·알림·미팅·AI 견적·계약 서명 (예전 3·4번)
+  - **묶음 C**: 결제·납품·기간 연장/취소·환불/세금계산서·리뷰·관리 화면 (예전 5번+관리자)
+
 ## 2026년 12월 1일 확인 (한국시간)
 
 배포 사이트 https://workbridge-tom-f7d5.vercel.app 는 다시 열렸습니다. 홈에 모집 중인 "쇼핑몰 상품 목록"과 "매장 예약 앱"이 보입니다. 시연 문서의 세 번째 글인 "판매 수치 대시보드"는 그 홈 화면에는 보이지 않았습니다.
@@ -36,15 +47,13 @@ npm run dev                   # http://localhost:3000
 
 무료 조직에서는 프로젝트 하나만 골라 권한을 줄 수 없습니다. 그래서 `workbridge`만 있는 조직을 만들고, 그 조직의 Developer로 초대했습니다. Developer는 표, SQL, 로그인 사용자를 다룰 수 있고, 조직 설정, 프로젝트 삭제, 다른 사람 초대는 못 합니다. 초대 메일은 24시간 안에 수락해야 합니다.
 
-2026년 12월 1일 오전에 확인한 멤버입니다.
+2026년 12월 4일에 확인한 멤버입니다. 수락하지 않고 초대가 만료된 `nblcodes`(`kiybigs@gmail.com`)와 `naefficial`(`naefficial@naver.com`)은 같은 날 초대를 취소해 프로젝트에서 뺐습니다.
 
 | GitHub | 이메일 | 역할 | 상태 |
 | --- | --- | --- | --- |
 | `YelloWriter` | `tidlstidl@gmail.com` | Owner | 본인 계정 |
-| `nblcodes` | `kiybigs@gmail.com` | Developer | 초대 메일을 보낸 상태. 2026년 12월 1일 오후 1시에도 아직 수락 전 |
 | `byeolthree` | `chongaaa19@gmail.com` | Developer | 수락함 |
 | `leehyering01-spec` | `leehyering01@gmail.com` | Developer | 수락함 |
-| `naefficial` | `naefficial@naver.com` | Developer | 2026년 12월 1일 오후 1시 5분쯤 다시 초대함. 아직 수락 전 |
 
 이 무료 조직의 멤버 변경은 대시보드에 로그인한 화면에서 합니다.
 
@@ -64,14 +73,12 @@ Vercel 팀 멤버는 소유자 한 명입니다. `tidlstidl-5646` (GitHub `Yello
 
 ### GitHub 권한
 
-저장소 `YelloWriter/workbridge` 에 직접 초대된 사람입니다. 열린 풀 리퀘스트는 없었습니다.
+저장소 `YelloWriter/workbridge` 에 직접 초대된 사람입니다. 2026년 12월 4일에 `nblcodes`의 쓰기 권한을 뺐고, `naefficial`은 그때 이미 권한이 없었습니다.
 
 | GitHub 계정 | 권한 |
 | --- | --- |
 | `YelloWriter` (JiEun) | 관리자. 읽고 쓰고 설정을 바꿉니다 |
-| `nblcodes` | 쓰기. 브랜치에 올리고 풀 리퀘스트를 만듭니다 |
 | `byeolthree` | 쓰기 |
-| `naefficial` | 쓰기 |
 | `leehyering01-spec` | 쓰기 |
 
 ### 브랜치
@@ -89,20 +96,23 @@ Vercel 팀 멤버는 소유자 한 명입니다. `tidlstidl-5646` (GitHub `Yello
 | 순서 | 파일 | 생기는 것 | 실행 기록 |
 | --- | --- | --- | --- |
 | 1 | `supabase/migrations/0100_profiles.sql` | 회원 프로필, 가입 시 프로필 생성, 사진 보관함 `avatars` | 2026-11-24에 실행됨. 다시 실행하지 않음 |
-| 2 | `supabase/migrations/0101_profile_entries.sql` | 학력·자격·수상·작품 | 2026-11-30에 권한 거절로 실행하지 못함 |
-| 3 | `supabase/migrations/0200_projects.sql` | 프로젝트 | 2026-11-24에 실행됨 |
-| 4 | `supabase/migrations/0201_bookmarks.sql` | 북마크 | 2026-11-24에 실행됨 |
-| 5 | `supabase/migrations/0202_project_search.sql` | 목록 검색 함수 | 2026-12-01 홈 목록이 이 검색으로 응답함 |
-| 6 | `supabase/migrations/0203_project_status_guard.sql` | 상태 변경 제한 | 저장소에만 확인 |
-| 7 | `supabase/migrations/0204_project_types.sql` | 외주·기간제와 근무 조건 | 2026-12-01 오전, 2번이 공용 창고에서 실행 성공 |
-| 8 | `supabase/migrations/0205_project_search_v2.sql` | 검색 대상·지원 적은 순 | 2026-12-01 오전, 2번이 실행 성공 |
-| 9 | `supabase/migrations/0206_saved_filters.sql` | 저장한 필터 | 2026-12-01 오전, 2번이 실행 성공 |
-| 10 | `supabase/migrations/0207_similar_projects.sql` | 비슷한 프로젝트 함수 | 2026-12-01 오전, 2번이 실행 성공 |
-| 11 | `supabase/migrations/0300_applications.sql` 부터 `0303_profile_completion.sql` | 지원·알림·권한 | 저장소에만 확인 |
-| 12 | `supabase/migrations/0304_application_requests.sql` | 의뢰인의 지원 요청 | 2026-11-30에 권한 거절로 실행하지 못함 |
-| 13 | `supabase/migrations/0305_close_due_projects.sql` | 마감 시각이 지나면 모집 닫기 | 2026-11-30에 권한 거절로 실행하지 못함 |
+| 2 | `supabase/migrations/0101_profile_entries.sql` | 학력·자격·수상·작품 | 2026-12-01 실행 완료 (12-04 조회로 존재 확인) |
+| 3 | `supabase/migrations/0102_account_support.sql` ~ `0104_admin_role.sql` | 탈퇴 확인·고객센터·탈퇴 잠금·관리자 역할 | 2026-12-04 실행 완료 |
+| 4 | `supabase/migrations/0200_projects.sql` | 프로젝트 | 2026-11-24에 실행됨 |
+| 5 | `supabase/migrations/0201_bookmarks.sql` | 북마크 | 2026-11-24에 실행됨 |
+| 6 | `supabase/migrations/0202_project_search.sql` | 목록 검색 함수 | 2026-12-01 홈 목록이 이 검색으로 응답함 |
+| 7 | `supabase/migrations/0203_project_status_guard.sql` | 상태 변경 제한 | 저장소에만 확인 |
+| 8 | `supabase/migrations/0204_project_types.sql` | 외주·기간제와 근무 조건 | 2026-12-01 오전, 2번이 공용 창고에서 실행 성공 |
+| 9 | `supabase/migrations/0205_project_search_v2.sql` | 검색 대상·지원 적은 순 | 2026-12-01 오전, 2번이 실행 성공 |
+| 10 | `supabase/migrations/0206_saved_filters.sql` | 저장한 필터 | 2026-12-01 오전, 2번이 실행 성공 |
+| 11 | `supabase/migrations/0207_similar_projects.sql` | 비슷한 프로젝트 함수 | 2026-12-01 오전, 2번이 실행 성공 |
+| 12 | `supabase/migrations/0300_applications.sql` 부터 `0303_profile_completion.sql` | 지원·알림·권한 | 저장소에만 확인 |
+| 13 | `supabase/migrations/0304_application_requests.sql` ~ `0307_recruitment_cron.sql` | 지원 요청·마감·접근·DB 예약 | 2026-12-01 실행 완료 (12-04 조회로 존재 확인) |
 | 14 | `supabase/migrations/0400_ai_estimates.sql` 부터 `0403_contract_agreement.sql` | 견적·계약·금액 합의 | 저장소에만 확인 |
-| 15 | `supabase/migrations/0500_payments.sql` 부터 `0502_payment_sync.sql` | 결제·리뷰·결제 동기화 | 대시보드 마지막 마이그레이션이 `0502_payment_sync` |
+| 15 | `supabase/migrations/0404_meetings_stamps.sql` | 미팅·계약서 도장 | 2026-12-04 실행 완료 |
+| 16 | `supabase/migrations/0500_payments.sql` 부터 `0502_payment_sync.sql` | 결제·리뷰·결제 동기화 | 12-04 조회로 `sync_payment_from_toss` 확인 |
+| 17 | `supabase/migrations/0503_refund_tax_parts.sql` | 환불·세금계산서·부분 정산 | 2026-12-04 실행 완료 |
+| 18 | `supabase/migrations/0600_deal_flow.sql` | 거래 흐름 보완 7가지 | 2026-12-04 실행 완료 |
 
 번호 구간은 담당과 같습니다. `0100`~`0199`는 1번, `0200`~`0299`는 2번, `0300`~`0399`는 3번, `0400`~`0499`는 4번, `0500`~`0599`는 5번입니다. `0201`을 `0200`보다 먼저 실행하면 실패합니다.
 
