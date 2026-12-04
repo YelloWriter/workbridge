@@ -1,31 +1,34 @@
 "use client";
 
-type TossPayment = {
-  requestPayment: (request: {
-    method: "CARD";
-    amount: { currency: "KRW"; value: number };
-    orderId: string;
-    orderName: string;
-    successUrl: string;
-    failUrl: string;
-  }) => Promise<void>;
-};
+import { useRef, useState } from "react";
+import { requestTestCheckout, type TossFactory } from "./test-checkout";
 
 declare global {
   interface Window {
-    TossPayments?: (clientKey: string) => { payment: (options: { customerKey: string }) => TossPayment };
+    TossPayments?: TossFactory;
   }
 }
 
-function loadToss() {
-  if (window.TossPayments) return Promise.resolve();
-  return new Promise<void>((resolve, reject) => {
+let sdkLoading: Promise<TossFactory> | null = null;
+
+function loadToss(): Promise<TossFactory> {
+  if (window.TossPayments) return Promise.resolve(window.TossPayments);
+  if (sdkLoading) return sdkLoading;
+  sdkLoading = new Promise<TossFactory>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = "https://js.tosspayments.com/v2/standard";
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("결제창을 불러오지 못했습니다."));
+    const fail = () => {
+      script.remove();
+      reject(new Error("결제창을 불러오지 못했습니다."));
+    };
+    script.onload = () => window.TossPayments ? resolve(window.TossPayments) : fail();
+    script.onerror = fail;
     document.head.appendChild(script);
+  }).catch((error) => {
+    sdkLoading = null;
+    throw error;
   });
+  return sdkLoading;
 }
 
 export function PayButton({
@@ -41,30 +44,41 @@ export function PayButton({
   amount: number;
   orderName: string;
 }) {
+  const [message, setMessage] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const opening = useRef(false);
+
   async function openCheckout() {
-    if (!clientKey.startsWith("test_")) {
-      window.alert("테스트 클라이언트 키가 없습니다. 라이브 키는 열지 않습니다.");
-      return;
+    if (opening.current) return;
+    opening.current = true;
+    setPending(true);
+    setMessage(null);
+    try {
+      setMessage(await requestTestCheckout({
+        clientKey,
+        customerKey,
+        loadSdk: loadToss,
+        request: {
+          method: "CARD",
+          amount: { currency: "KRW", value: amount },
+          orderId,
+          orderName,
+          successUrl: `${window.location.origin}/payments/success`,
+          failUrl: `${window.location.origin}/payments/fail`,
+        },
+      }));
+    } finally {
+      opening.current = false;
+      setPending(false);
     }
-    await loadToss();
-    const toss = window.TossPayments?.(clientKey);
-    if (!toss) {
-      window.alert("결제창을 불러오지 못했습니다.");
-      return;
-    }
-    await toss.payment({ customerKey }).requestPayment({
-      method: "CARD",
-      amount: { currency: "KRW", value: amount },
-      orderId,
-      orderName,
-      successUrl: `${window.location.origin}/payments/success`,
-      failUrl: `${window.location.origin}/payments/fail`,
-    });
   }
 
   return (
-    <button type="button" onClick={() => void openCheckout()} className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white">
-      테스트 결제하기
-    </button>
+    <div>
+      <button type="button" disabled={pending} onClick={() => void openCheckout()} className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-60">
+        {pending ? "결제창 여는 중…" : "테스트 결제하기"}
+      </button>
+      {message && <p role="alert" className="mt-3 text-sm text-red-700">{message}</p>}
+    </div>
   );
 }
