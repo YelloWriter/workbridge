@@ -1,6 +1,6 @@
 # 의뢰인 시나리오 유저 플로우 (2.1)
 
-작성: 2026년 12월 4일 (한국시간), 2번(YelloWriter)
+작성: 2026년 12월 4일 (한국시간), 2번(byeolthree)
 
 기준: `main` `f7b4b21`, 배포 주소 `https://workbridge-tom-f7d5.vercel.app`, 의뢰인 계정 `client.qa1@mailinator.com`(비밀번호는 `docs/setup.md`와 팀 공유 경로에만 둡니다).
 
