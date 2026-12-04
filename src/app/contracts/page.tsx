@@ -68,7 +68,7 @@ async function ContractsContent() {
             const mine = row.freelancer_id === user.id;
             const amount = Number(row.accepted_agreed_amount);
             return (
-              <article key={row.id} className="rounded-xl border border-slate-200 p-5">
+              <article key={row.id} id={`application-${row.id}`} className="scroll-mt-28 rounded-xl border border-slate-200 p-5">
                 <h3 className="font-semibold">{titles.get(row.project_id) ?? "프로젝트"}</h3>
                 <p className="mt-2 text-sm text-slate-700">합의 금액 {Number.isFinite(amount) ? won(amount) : "확인 필요"} · {row.proposed_days}일</p>
                 {mine ? (

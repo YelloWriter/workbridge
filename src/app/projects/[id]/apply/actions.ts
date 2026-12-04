@@ -2,8 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
+import { freelancerProfileMissing } from "@/lib/supabase/profile";
 import { requireMember, isSupabaseConfigured } from "@/components/applications/server";
-import { isProfileComplete, rpcError, uuidPattern, type ApplyState } from "@/components/applications/model";
+import { rpcError, uuidPattern, type ApplyState } from "@/components/applications/model";
 
 export async function submitApplication(projectId: string, _previous: ApplyState, form: FormData): Promise<ApplyState> {
   const values = { coverLetter: String(form.get("cover_letter") ?? "").slice(0, 5000), amount: String(form.get("proposed_amount") ?? ""), days: String(form.get("proposed_days") ?? "") };
@@ -12,7 +13,7 @@ export async function submitApplication(projectId: string, _previous: ApplyState
   const path = `/projects/${projectId}/apply`;
   const { supabase, profile } = await requireMember(path);
   if (profile.role !== "freelancer") return { error: "프리랜서 계정으로 지원해 주세요." };
-  if (!isProfileComplete(profile)) redirect(`/me/profile?next=${encodeURIComponent(path)}`);
+  if (freelancerProfileMissing(profile).length > 0) redirect(`/me/profile?next=${encodeURIComponent(path)}`);
   const coverLetter = String(form.get("cover_letter") ?? "").trim();
   const amount = Number(form.get("proposed_amount"));
   const days = Number(form.get("proposed_days"));

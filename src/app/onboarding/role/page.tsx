@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { ROLES } from "@/lib/constants";
 import { completeRole } from "@/app/onboarding/actions";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured, safeNext } from "@/lib/supabase/profile";
+import { isSupabaseConfigured, safeNext, pathForRole } from "@/lib/supabase/profile";
 
 export default function RolePage({
   searchParams,
@@ -35,7 +35,7 @@ async function RoleContent({
   if (!user) redirect(`/login?next=${encodeURIComponent(`/onboarding/role?next=${encodeURIComponent(next)}`)}`);
 
   const { data } = await supabase.from("profiles").select("role").eq("id", user.id).maybeSingle();
-  if (data?.role) redirect(next);
+  if (data?.role) redirect(pathForRole(data.role, next));
 
   return (
     <section className="mx-auto w-full max-w-2xl px-4 py-16">
