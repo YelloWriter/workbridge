@@ -33,6 +33,9 @@ export async function requestDelivery(contractId: string) {
   const { error } = await supabase.rpc("request_delivery", { p_contract_id: contractId });
   if (error) return { error: message(error, "납품 요청을 저장하지 못했습니다.") };
   revalidatePath(`/payments/${contractId}`);
+  revalidatePath(`/contracts/${contractId}`);
+  revalidatePath("/contracts");
+  revalidatePath("/me/applications");
   return { error: null };
 }
 

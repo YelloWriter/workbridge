@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { CATEGORIES, ROLES, SKILLS, type UserRole } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
-import { blankToNull, isHttpUrl, safeNext } from "@/lib/supabase/profile";
+import { blankToNull, isHttpUrl, safeNext, isApplicationReturnPath, freelancerProfileMissing } from "@/lib/supabase/profile";
 
 export type ProfileState = { message: string } | null;
 
@@ -67,6 +67,10 @@ export async function updateProfile(
     const portfolio = blankToNull(formData.get("portfolio_url"));
     if (portfolio && (portfolio.length > 300 || !isHttpUrl(portfolio))) {
       return { message: "포트폴리오 주소는 http:// 또는 https:// 로 시작해야 합니다." };
+    }
+    if (isApplicationReturnPath(next)) {
+      const missing = freelancerProfileMissing({ name, category, skills, career_years: career, hourly_rate: rate });
+      if (missing.length) return { message: `지원 전에 ${missing.join(", ")}을 입력해 주세요.` };
     }
     update.category = category;
     update.skills = skills;

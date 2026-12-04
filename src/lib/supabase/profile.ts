@@ -44,7 +44,7 @@ export async function pathAfterLogin(supabase: SupabaseClient, nextValue: string
   if (!data?.role && user.app_metadata?.role !== "admin") {
     return `/onboarding/role?next=${encodeURIComponent(next)}`;
   }
-  return next;
+  return pathForRole(data?.role, next);
 }
 
 export function isHttpUrl(value: string) {
@@ -60,4 +60,26 @@ export function blankToNull(value: FormDataEntryValue | null) {
   if (typeof value !== "string") return null;
   const trimmed = value.trim();
   return trimmed ? trimmed : null;
+}
+
+
+/** Explicit return paths win; freelancers otherwise start with project discovery. */
+export function pathForRole(role: string | null | undefined, next: string) {
+  const path = safeNext(next);
+  return role === "freelancer" && path === "/" ? "/projects" : path;
+}
+
+export function isApplicationReturnPath(path: string) {
+  return /^\/projects\/[0-9a-f-]{36}\/apply$/.test(path);
+}
+
+/** A new freelancer may have zero years and a negotiable (zero) hourly rate. */
+export function freelancerProfileMissing(profile: Partial<Profile>) {
+  const missing: string[] = [];
+  if (!profile.name?.trim()) missing.push("이름");
+  if (!profile.category?.trim()) missing.push("활동 카테고리");
+  if (!profile.skills?.length) missing.push("기술 스택");
+  if (profile.career_years == null || !Number.isSafeInteger(profile.career_years) || profile.career_years < 0) missing.push("경력 연수");
+  if (profile.hourly_rate == null || !Number.isSafeInteger(profile.hourly_rate) || profile.hourly_rate < 0) missing.push("시간당 금액");
+  return missing;
 }

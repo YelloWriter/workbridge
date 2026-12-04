@@ -18,7 +18,7 @@ export async function requireMember(next: string) {
   if (activeError) throw new Error("회원 상태를 확인하지 못했습니다. DB 설정을 확인해 주세요.");
   if (!active) redirect(`/login?next=${encodeURIComponent(next)}`);
   const { data: profile, error: profileError } = await supabase.from("profiles")
-    .select("id, role, name, bio, category, skills").eq("id", user.id).maybeSingle();
+    .select("id, role, name, bio, category, skills, career_years, hourly_rate, portfolio_url").eq("id", user.id).maybeSingle();
   if (profileError) throw new Error("프로필을 불러오지 못했습니다. DB 설정을 확인해 주세요.");
   if (!profile) redirect(`/me/profile?next=${encodeURIComponent(next)}`);
   if (!profile.role) redirect(`/onboarding/role?next=${encodeURIComponent(next)}`);
