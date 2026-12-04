@@ -1,0 +1,82 @@
+{
+  "name": "WorkBridge home design snapshot",
+  "sourceCommit": "f7b4b21",
+  "capturedAt": "2026-12-04",
+  "notes": [
+    "현재 구현에서 추출한 참고용 값이며 런타임에 import하는 토큰 파일은 아닙니다.",
+    "home/shell 사이의 유사 색상은 실제 구현값을 보존했습니다."
+  ],
+  "colors": {
+    "homeInk": "#2c322c",
+    "shellInk": "#292d2b",
+    "brandInk": "#2c302c",
+    "brandCoral": "#e26352",
+    "homeCoral": "#df6250",
+    "pageBackground": "#fffefa",
+    "cream": "#f5f5ed",
+    "muted": "#70766c",
+    "line": "#e6e8de",
+    "footerBackground": "#272d28",
+    "ctaBackground": "#e7715b",
+    "heroText": "#ffffff",
+    "searchButton": "#e5e3dd",
+    "focus": "#cf5845"
+  },
+  "typography": {
+    "latin": "Geist",
+    "koreanFallback": [
+      "Apple SD Gothic Neo",
+      "Malgun Gothic",
+      "sans-serif"
+    ],
+    "hero": {
+      "desktop": "clamp(42px,4.2vw,66px)",
+      "upTo1100": "49px",
+      "upTo850": "45px",
+      "upTo600": "38px",
+      "upTo350": "32px",
+      "weight": 650,
+      "lineHeight": 1.2
+    },
+    "sectionTitle": {
+      "desktop": "33px",
+      "weight": 600,
+      "lineHeight": 1.38
+    },
+    "brand": {
+      "font": "Geist",
+      "size": "26px",
+      "weight": 750,
+      "letterSpacing": "-1.3px"
+    }
+  },
+  "layout": {
+    "heroMarginDesktop": "0 12px",
+    "heroMarginMobile": "0 8px",
+    "heroRadiusDesktop": "25px",
+    "heroRadiusMobile": "19px",
+    "heroMinHeightDesktop": "740px",
+    "heroMinHeightMobile": "800px",
+    "heroGutterDesktop": "64px",
+    "heroGutterMobile": "24px",
+    "heroMaxContentWidth": "1440px",
+    "keywordPanelMaxWidth": "740px",
+    "sectionMaxWidth": "1216px"
+  },
+  "breakpoints": {
+    "compactDesktop": 1100,
+    "homeMenu": 850,
+    "homeContent": 800,
+    "mobile": 600,
+    "smallMobile": 350
+  },
+  "motion": {
+    "backgroundVideo": {
+      "durationSeconds": 12,
+      "muted": true,
+      "loop": true,
+      "file": "../../../../public/videos/home/team-collaboration.mp4"
+    },
+    "reducedMotion": "정지 포스터 제공, 사용자 재생 버튼 지원"
+  }
+}
