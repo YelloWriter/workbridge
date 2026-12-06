@@ -12,6 +12,7 @@ function known(message: string, fallback: string) {
     PROJECT_NOT_IN_PROGRESS: "작업 중인 계약만 기간을 늘릴 수 있습니다.",
     FREELANCER_REQUIRED: "작업을 맡은 프리랜서만 연장을 요청할 수 있습니다.",
     CLIENT_REQUIRED: "의뢰인만 할 수 있습니다.",
+    CONTRACT_ALREADY_SIGNED: "계약 체결 이후에는 취소할 수 없습니다. 정상 완료 또는 환불 흐름을 이용해 주세요.",
     DEAL_ALREADY_DONE: "완료된 거래는 취소할 수 없습니다.",
     ALREADY_PAID_OUT: "정산이 끝난 거래는 취소할 수 없습니다.",
     PROJECT_NOT_FOUND: "프로젝트를 찾을 수 없습니다.",
@@ -56,9 +57,12 @@ export async function cancelDeal(projectId: string, _prev: { error?: string; mes
   const supabase = await createClient();
   const { error } = await supabase.rpc("cancel_deal", { p_project_id: projectId });
   if (error) return { error: known(error.message, "거래를 취소하지 못했습니다.") };
+  revalidatePath("/projects");
+  revalidatePath(`/projects/${projectId}`);
   revalidatePath("/me/projects");
+  revalidatePath("/me/applications");
   revalidatePath("/contracts");
   revalidatePath("/payments/history");
   revalidatePath("/notifications");
-  return { message: "거래를 취소했습니다. 보관 중이던 대금은 정산하지 않습니다." };
+  return { message: "프로젝트를 취소했습니다." };
 }

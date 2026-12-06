@@ -129,16 +129,27 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
           </ul>
         )}
         {contract.status === "signed" && project?.status === "completed" && !myReview && <ReviewLink contractId={contract.id} />}
-        {mineIsClient && project && !["completed", "cancelled"].includes(project.status) && (
+        {mineIsClient && project && ["scheduled", "recruiting", "closed", "contract_pending"].includes(project.status) && contract.status !== "signed" && (
           <div className="mt-6">
             <ActionButton
               action={cancelDeal.bind(null, project.id)}
               label="거래 취소"
               pendingLabel="취소하고 있어요…"
-              confirmText="이 거래를 취소할까요? 모집과 합의, 작업이 함께 끝나고, 보관 중인 대금은 정산하지 않습니다."
+              confirmText="이 프로젝트 거래를 취소할까요? 모집과 합의가 함께 종료됩니다."
               className={dangerButtonClass}
             />
           </div>
+        )}
+        {mineIsClient && contract.status === "signed" && project && ["in_progress", "delivered"].includes(project.status) && (
+          <p className="mt-6 text-sm text-slate-600">
+            계약 체결 이후에는 임의로 취소할 수 없습니다. 정상 완료 승인 또는{" "}
+            {paymentStatus === "paid" ? (
+              <Link href="/payments/refund" className="underline text-slate-900">환불 요청</Link>
+            ) : (
+              "환불 흐름"
+            )}
+            을 이용해 주세요.
+          </p>
         )}
       </article>
     </Shell>
