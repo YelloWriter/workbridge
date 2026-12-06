@@ -55,7 +55,7 @@ export function GiveUpButton({ applicationId }: { applicationId: string }) {
   const [pending, setPending] = useState(false);
   return <div className="mt-3">
     <button type="button" disabled={pending} className="text-sm text-red-700 underline disabled:opacity-50" onClick={() => {
-      if (!window.confirm("금액 합의를 포기할까요? 다른 지원자는 그대로 남고, 의뢰인이 다시 고를 수 있습니다.")) return;
+      if (!window.confirm("금액 합의를 포기할까요? 이 지원은 거절 처리되고, 프로젝트는 다시 모집 중 상태가 됩니다.")) return;
       setPending(true);
       void giveUpSelection(applicationId).then((result) => {
         setError(result.error);
