@@ -10,7 +10,7 @@ import { StampForm } from "@/components/contracts/stamp-form";
 import { DeliveryActions } from "@/components/payments/delivery-actions";
 import { ExtensionDecision, ExtensionRequestForm, ReviewLink } from "@/components/contracts/deal-panel";
 import { ActionButton } from "@/components/projects/action-button";
-import { cancelDeal } from "@/app/contracts/deal-actions";
+import { cancelDeal, terminateUnpaidContract } from "@/app/contracts/deal-actions";
 import { dangerButtonClass } from "@/components/projects/ui";
 
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -129,13 +129,27 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
           </ul>
         )}
         {contract.status === "signed" && project?.status === "completed" && !myReview && <ReviewLink contractId={contract.id} />}
-        {mineIsClient && project && ["scheduled", "recruiting", "closed", "contract_pending"].includes(project.status) && contract.status !== "signed" && (
+        {mineIsClient && project && ["scheduled", "recruiting", "closed", "contract_pending"].includes(project.status) && !["signed", "cancelled"].includes(contract.status) && (
           <div className="mt-6">
             <ActionButton
               action={cancelDeal.bind(null, project.id)}
               label="거래 취소"
               pendingLabel="취소하고 있어요…"
               confirmText="이 프로젝트 거래를 취소할까요? 모집과 합의가 함께 종료됩니다."
+              className={dangerButtonClass}
+            />
+          </div>
+        )}
+        {contract.status === "signed" && project?.status === "contract_pending" && !["paid", "paid_out"].includes(paymentStatus ?? "") && (
+          <div className="mt-6 space-y-2 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <p className="text-sm text-slate-600">
+              양측 서명이 완료되어 일반 거래 취소는 불가합니다. 아직 에스크로 결제가 진행되지 않았으므로 거래를 중단하려면 아래 미결제 계약 해지를 이용해 주세요.
+            </p>
+            <ActionButton
+              action={terminateUnpaidContract.bind(null, contract.id)}
+              label="미결제 계약 해지"
+              pendingLabel="해지하고 있어요…"
+              confirmText="아직 결제가 진행되지 않은 체결 계약입니다. 미결제 계약을 해지하고 프로젝트를 취소 상태로 종료할까요?"
               className={dangerButtonClass}
             />
           </div>
