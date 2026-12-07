@@ -28,7 +28,7 @@ async function ApplicantsContent({ params, searchParams }: ApplicantsProps) {
   if (applicationsError) throw new Error("지원서를 불러오지 못했습니다.");
   const applications = (data ?? []) as unknown as (Application & { freelancer: { name: string | null; category: string | null; skills: string[] | null; career_years: number | null } | null })[];
   const negotiating = project.status === "contract_pending";
-  return <Section title="지원자 관리" description={project.title}>
+  return <Section title="지원자 관리" description={project.title} role="client">
     <nav aria-label="의뢰인 이동 메뉴" className="mb-6 flex flex-wrap gap-4 text-sm text-teal-800 underline">
       <Link href="/me/projects">← 내 프로젝트</Link>
       <Link href={`/projects/${id}`}>프로젝트 상세</Link>

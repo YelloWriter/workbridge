@@ -1,10 +1,14 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-export function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+export function Section({ title, description, role = "freelancer", children }: { title: string; description: string; role?: "client" | "freelancer"; children: ReactNode }) {
   return <main className="mx-auto w-full max-w-4xl px-5 py-10 sm:py-16">
     <nav aria-label="지원 메뉴" className="mb-10 flex flex-wrap gap-5 text-sm text-slate-600">
-      <Link href="/projects">프로젝트 찾기</Link><Link href="/me/applications">내 지원 현황</Link><Link href="/notifications">알림</Link>
+      {role === "client" ? (
+        <><Link href="/me/projects">내 프로젝트</Link><Link href="/contracts">계약 목록</Link><Link href="/notifications">알림</Link></>
+      ) : (
+        <><Link href="/projects">프로젝트 찾기</Link><Link href="/me/applications">내 지원 현황</Link><Link href="/notifications">알림</Link></>
+      )}
     </nav>
     <p className="mb-2 text-sm font-semibold text-teal-700">WorkBridge</p>
     <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
