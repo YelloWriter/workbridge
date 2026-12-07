@@ -12,7 +12,10 @@ function message(error: { message: string } | null, fallback: string) {
     PAYMENT_ALREADY_EXISTS: "이미 진행 중인 결제가 있습니다.",
     CLIENT_REQUIRED: "의뢰인만 할 수 있습니다.",
     FREELANCER_REQUIRED: "프리랜서만 납품을 요청할 수 있습니다.",
-    ESCROW_REQUIRED: "보관 중인 결제만 정산할 수 있습니다.",
+    ESCROW_REQUIRED: "보관 중인 결제만 처리할 수 있습니다.",
+    PAYMENT_NOT_FOUND: "결제 정보를 찾을 수 없습니다.",
+    CONTRACT_NOT_FOUND: "연결된 계약을 찾을 수 없습니다.",
+    DEAL_ALREADY_DONE: "이미 완료·정산된 거래는 환불할 수 없습니다.",
     PROJECT_NOT_IN_PROGRESS: "작업 중인 프로젝트만 납품 요청할 수 있습니다.",
     PROJECT_NOT_DELIVERED: "납품 요청 상태에서만 완료 승인할 수 있습니다.",
   };
@@ -51,9 +54,14 @@ export async function approveDelivery(contractId: string) {
 export async function requestRefund(paymentId: string) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("request_refund", { p_payment_id: paymentId });
-  if (error) return { error: message(error, "환불을 요청하지 못했습니다. 0503 SQL이 있는지 확인해 주세요.") };
+  if (error) return { error: message(error, "환불을 요청하지 못했습니다. 0503·0602 SQL이 있는지 확인해 주세요.") };
+  revalidatePath("/projects");
+  revalidatePath("/me/projects");
+  revalidatePath("/me/applications");
+  revalidatePath("/contracts");
   revalidatePath("/payments/history");
   revalidatePath("/payments/refund");
+  revalidatePath("/notifications");
   return { error: null };
 }
 

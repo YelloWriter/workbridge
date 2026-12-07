@@ -52,7 +52,7 @@ async function MyApplicationsContent({ searchParams }: { searchParams: Promise<{
         </div>
         <p className="mt-3 text-sm text-slate-600">제안 {money(app.proposed_amount)} · {app.proposed_days}일</p>
         <p className="mt-2 text-xs text-slate-500">지원일 {dateTime(app.created_at)}</p>
-        {app.reject_reason && <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{reasonLabels[app.reject_reason]}</p>}
+        {app.reject_reason && <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{projectStatus.get(app.project_id) === "cancelled" && app.reject_reason === "closed" ? "의뢰인이 프로젝트를 취소했습니다." : reasonLabels[app.reject_reason]}</p>}
         {app.status === "accepted" && (() => {
           const contract = contractByApplication.get(app.id);
           const step = freelancerNextStep({ applicationId: app.id, contractId: contract?.id, contractStatus: contract?.status, projectStatus: projectStatus.get(app.project_id), paymentStatus: contract ? paymentByContract.get(contract.id) : null });

@@ -3,6 +3,9 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { DeliveryActions } from "@/components/payments/delivery-actions";
 import { PayButton } from "@/components/payments/pay-button";
+import { ActionButton } from "@/components/projects/action-button";
+import { dangerButtonClass } from "@/components/projects/ui";
+import { terminateUnpaidContract } from "@/app/contracts/deal-actions";
 import { startPayment } from "@/app/payments/actions";
 import { createClient } from "@/lib/supabase/server";
 
@@ -83,7 +86,21 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
         </div>
       )}
       <DeliveryActions contractId={contractId} role={role} projectStatus={project?.status ?? ""} paymentStatus={payment?.status ?? null} deliveryRequestedAt={project?.delivery_requested_at ?? null} />
-      <p className="mt-8 text-sm"><Link href="/payments/history" className="underline">결제 내역</Link></p>
+      {contract.status === "signed" && project?.status === "contract_pending" && !["paid", "paid_out"].includes(payment?.status ?? "") && (
+        <div className="mt-6">
+          <ActionButton
+            action={terminateUnpaidContract.bind(null, contractId)}
+            label="미결제 계약 해지"
+            pendingLabel="해지하고 있어요…"
+            confirmText="아직 결제가 진행되지 않은 체결 계약입니다. 미결제 계약을 해지하고 프로젝트를 취소 상태로 종료할까요?"
+            className={dangerButtonClass}
+          />
+        </div>
+      )}
+      <p className="mt-8 flex flex-wrap gap-4 text-sm">
+        <Link href={`/contracts/${contractId}`} className="underline">계약서 보기</Link>
+        <Link href="/payments/history" className="underline">결제 내역</Link>
+      </p>
     </main>
   );
 }

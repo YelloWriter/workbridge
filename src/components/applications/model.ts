@@ -34,6 +34,8 @@ export function rpcError(message: string) {
     RECRUITMENT_CLOSED: "현재 지원 또는 지원자 결정을 할 수 없는 프로젝트입니다.",
     ALREADY_APPLIED: "이미 지원한 프로젝트입니다. 내 지원 현황을 확인해 주세요.",
     APPLICATION_ALREADY_DECIDED: "이미 결과가 결정된 지원서입니다. 화면을 새로고침해 주세요.",
+    APPLICATION_NOT_NEGOTIABLE: "금액 합의가 결렬된 지원자에게만 새 합의 금액을 재제안할 수 있습니다.",
+    CONTRACT_ALREADY_CREATED: "이미 진행 중인 계약이 있어 새 금액을 제안할 수 없습니다.",
     INVALID_INPUT: "금액, 기간과 자기소개를 다시 확인해 주세요.",
     APPLICANT_UNAVAILABLE: "현재 활동하지 않는 지원자입니다. 다른 지원자를 확인해 주세요.",
   };
