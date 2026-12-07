@@ -7,7 +7,8 @@ import { getViewer, isSupabaseConfigured, listMyProjects } from "@/components/pr
 import { currentTime, dealStatusLabel } from "@/components/projects/model";
 import { buttonClass, dangerButtonClass, Notice, PageShell, PreviewNotice, ProjectCard, subButtonClass } from "@/components/projects/ui";
 import { closeProject, deleteProject } from "@/app/projects/actions";
-import { cancelDeal } from "@/app/contracts/deal-actions";
+import { cancelDeal, terminateUnpaidContract } from "@/app/contracts/deal-actions";
+import { createClient } from "@/lib/supabase/server";
 
 export default function MyProjectsPage() {
   return (
@@ -37,6 +38,24 @@ async function MyProjects() {
 
   const projects = await listMyProjects(userId);
   const now = currentTime();
+  const signedContractByProject = new Map<string, string>();
+  if (!preview) {
+    const pendingProjectIds = projects.filter((p) => p.status === "contract_pending").map((p) => p.id);
+    if (pendingProjectIds.length > 0) {
+      const supabase = await createClient();
+      const { data: signedContracts } = await supabase
+        .from("contracts")
+        .select("id, project_id")
+        .in("project_id", pendingProjectIds)
+        .eq("status", "signed")
+        .is("deleted_at", null);
+      for (const row of signedContracts ?? []) {
+        if (!signedContractByProject.has(row.project_id)) {
+          signedContractByProject.set(row.project_id, row.id);
+        }
+      }
+    }
+  }
 
   return (
     <>
@@ -49,15 +68,20 @@ async function MyProjects() {
             const open = project.display_status === "recruiting";
             const editable = open && ["scheduled", "recruiting"].includes(project.status);
             const deletable = ["scheduled", "recruiting", "closed", "cancelled"].includes(project.status);
+            const signedUnpaidContractId = signedContractByProject.get(project.id) ?? null;
+            const preContractCancellable = ["scheduled", "recruiting", "contract_pending"].includes(project.status) && !signedUnpaidContractId;
             return (
               <ProjectCard
                 key={project.id}
                 project={project}
-                statusLabel={dealStatusLabel(project, now)}
+                statusLabel={signedUnpaidContractId ? "결제 대기" : dealStatusLabel(project, now)}
                 footer={
                   <>
                     <Link href={`/projects/${project.id}`} className={subButtonClass}>상세</Link>
                     <Link href={`/projects/${project.id}/applicants`} className={subButtonClass}>지원자 보기 ({project.applicant_count})</Link>
+                    {signedUnpaidContractId && (
+                      <Link href={`/payments/${signedUnpaidContractId}`} className={buttonClass}>결제하기</Link>
+                    )}
                     {editable && <Link href={`/projects/${project.id}/edit`} className={subButtonClass}>수정</Link>}
                     {open && (
                       <ActionButton action={closeProject.bind(null, project.id)} label="모집 마감" pendingLabel="마감하고 있어요…"
@@ -68,10 +92,19 @@ async function MyProjects() {
                       <ActionButton action={deleteProject.bind(null, project.id)} label="삭제" pendingLabel="삭제하고 있어요…"
                         confirmText="이 프로젝트를 삭제할까요?" className={dangerButtonClass} />
                     )}
-                    {["scheduled", "recruiting", "closed", "contract_pending"].includes(project.status) && (
+                    {preContractCancellable && (
                       <ActionButton action={cancelDeal.bind(null, project.id)} label="거래 취소" pendingLabel="취소하고 있어요…"
                         confirmText="이 프로젝트를 취소할까요? 계약 체결 이전 단계에서만 취소할 수 있습니다."
                         className={dangerButtonClass} />
+                    )}
+                    {signedUnpaidContractId && (
+                      <ActionButton
+                        action={terminateUnpaidContract.bind(null, signedUnpaidContractId)}
+                        label="미결제 계약 해지"
+                        pendingLabel="해지하고 있어요…"
+                        confirmText="아직 결제가 진행되지 않은 체결 계약입니다. 미결제 계약을 해지하고 프로젝트를 취소 상태로 종료할까요?"
+                        className={dangerButtonClass}
+                      />
                     )}
                   </>
                 }

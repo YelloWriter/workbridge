@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { requireMember, isSupabaseConfigured } from "@/components/applications/server";
 import { Section, Notice, SetupNotice } from "@/components/applications/section";
 import { DecisionForm } from "@/components/applications/decision-form";
+import { ReproposeForm } from "@/components/applications/repropose-form";
 import { type Application, statusLabels, reasonLabels, money, dateTime, uuidPattern } from "@/components/applications/model";
 import { ApplicationPagination, applicationPageSize, pageNumber } from "@/components/applications/pagination";
 
@@ -27,8 +28,13 @@ async function ApplicantsContent({ params, searchParams }: ApplicantsProps) {
   if (applicationsError) throw new Error("지원서를 불러오지 못했습니다.");
   const applications = (data ?? []) as unknown as (Application & { freelancer: { name: string | null; category: string | null; skills: string[] | null; career_years: number | null } | null })[];
   const negotiating = project.status === "contract_pending";
-  return <Section title="지원자 관리" description={project.title}>
-    {negotiating && <div className="mb-6"><Notice>금액 합의가 진행 중입니다. 합의가 깨지면 아래 검토중 지원서에서 다시 고를 수 있습니다. 계약 진행은 <Link className="underline" href="/contracts">계약 목록</Link>에서 확인합니다.</Notice></div>}
+  return <Section title="지원자 관리" description={project.title} role="client">
+    <nav aria-label="의뢰인 이동 메뉴" className="mb-6 flex flex-wrap gap-4 text-sm text-teal-800 underline">
+      <Link href="/me/projects">← 내 프로젝트</Link>
+      <Link href={`/projects/${id}`}>프로젝트 상세</Link>
+      <Link href="/contracts">계약 목록</Link>
+    </nav>
+    {negotiating && <div className="mb-6"><Notice>금액 합의가 진행 중입니다. 다른 미처리 지원서는 자동 거절되었으며, 합의가 결렬되면 프로젝트가 다시 모집 중으로 바뀌고 새 합의 금액을 재제안하거나 새 지원자를 받을 수 있습니다. 계약 진행은 <Link className="underline" href="/contracts">계약 목록</Link>에서 확인합니다.</Notice></div>}
     <p className="mb-4 text-sm text-slate-600">지원서 {count ?? 0}개</p>
     {!applications.length ? <Notice>아직 도착한 지원서가 없습니다.</Notice> : <div className="space-y-4">{applications.map((app, index) =>
       <article key={app.id} className="rounded-xl border border-slate-200 p-5 sm:p-7">
@@ -44,10 +50,18 @@ async function ApplicantsContent({ params, searchParams }: ApplicantsProps) {
         <details className="mt-5"><summary className="cursor-pointer text-sm font-semibold text-teal-800">지원서 보기</summary>
           <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7">{app.cover_letter}</p>
         </details>
-        {app.reject_reason && <p className="mt-4 text-sm text-slate-600">{reasonLabels[app.reject_reason]}</p>}
+        {app.reject_reason && <p className="mt-4 text-sm text-slate-600">{project.status === "cancelled" && app.reject_reason === "closed" ? "의뢰인이 프로젝트를 취소했습니다." : reasonLabels[app.reject_reason]}</p>}
         {app.status === "accepted" && app.accepted_agreed_amount && <p className="mt-4 text-sm">계약 협의 시작 금액: {money(app.accepted_agreed_amount)}</p>}
         {app.status === "pending" && negotiating && <p className="mt-4 text-sm text-slate-600">다른 지원자와 합의하는 동안에는 이 지원서를 고르지 않습니다.</p>}
         {app.status === "pending" && project.status === "recruiting" && <DecisionForm projectId={id} applicationId={app.id} proposedAmount={app.proposed_amount} />}
+        {app.status === "rejected" && app.reject_reason === "negotiation_failed" && project.status === "recruiting" && (
+          <ReproposeForm
+            projectId={id}
+            applicationId={app.id}
+            defaultAmount={app.accepted_agreed_amount ?? app.proposed_amount}
+            previousAgreedAmount={app.accepted_agreed_amount}
+          />
+        )}
       </article>)}</div>}
     <ApplicationPagination path={`/projects/${id}/applicants`} page={page} count={count ?? 0} />
   </Section>;

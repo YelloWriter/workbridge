@@ -43,7 +43,11 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <article>
           <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={project.display_status} />
+            {project.status === "cancelled" ? (
+              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-800">취소</span>
+            ) : (
+              <StatusBadge status={project.display_status} />
+            )}
             <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800">{projectTypeLabels[project.project_type]}</span>
             <span className="text-sm text-slate-500">{project.category}</span>
             <span className="text-sm text-slate-500">· 등록 {formatDate(project.created_at)}</span>
@@ -89,7 +93,7 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
         </article>
 
         <aside aria-label="지원 영역" className="h-fit space-y-3 rounded-2xl border border-slate-200 p-5 lg:sticky lg:top-6">
-          <p className="text-sm text-slate-600">{project.display_status === "closed" ? "모집이 끝났어요" : remainingText(project.recruit_end_at, now)}</p>
+          <p className="text-sm text-slate-600">{project.status === "cancelled" ? "취소된 프로젝트예요" : project.display_status === "closed" ? "모집이 끝났어요" : remainingText(project.recruit_end_at, now)}</p>
           <p className="text-xl font-bold">{money(project.budget)}</p>
           <ViewerButtons project={project} viewer={viewer} bookmarked={bookmarked} />
         </aside>
