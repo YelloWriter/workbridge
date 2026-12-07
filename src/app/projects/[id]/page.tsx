@@ -28,10 +28,9 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   const project = await getProject(id);
   if (!project) notFound();
 
-  const [viewer, client, recommended] = await Promise.all([
+  const [viewer, client] = await Promise.all([
     getViewer(),
     getClientSummary(project.client_id),
-    getRecommended(project),
   ]);
   const bookmarked = viewer.id && viewer.role === "freelancer" ? await isBookmarked(viewer.id, project.id) : false;
   const now = currentTime();
@@ -96,15 +95,19 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
         </aside>
       </div>
 
-      {recommended.length > 0 && (
-        <section className="mt-14" aria-labelledby="recommended">
-          <h2 id="recommended" className="mb-4 text-xl font-bold">추천 프로젝트</h2>
-          <p className="mb-4 text-sm text-slate-600">같은 카테고리이거나 필요한 기술이 비슷한 모집 중 프로젝트예요.</p>
-          <div className="grid gap-4 md:grid-cols-2">{recommended.map((p) => <ProjectCard key={p.id} project={p} />)}</div>
-        </section>
-      )}
+      <Suspense fallback={null}><RecommendedProjects project={project} /></Suspense>
     </main>
   );
+}
+
+async function RecommendedProjects({ project }: { project: Project }) {
+  const recommended = await getRecommended(project);
+  if (!recommended.length) return null;
+  return <section className="mt-14" aria-labelledby="recommended">
+    <h2 id="recommended" className="mb-4 text-xl font-bold">추천 프로젝트</h2>
+    <p className="mb-4 text-sm text-slate-600">같은 카테고리이거나 필요한 기술이 비슷한 모집 중 프로젝트예요.</p>
+    <div className="grid gap-4 md:grid-cols-2">{recommended.map((p) => <ProjectCard key={p.id} project={p} />)}</div>
+  </section>;
 }
 
 function Fact({ label, value }: { label: string; value: string }) {
