@@ -153,8 +153,8 @@ async function readIntentWithAi(text: string, history: ChatTurn[]): Promise<Inte
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model: MODEL,
-        temperature: 0.2,
-        max_tokens: 400,
+        reasoning_effort: "low",
+        max_completion_tokens: 2000,
         response_format: RESPONSE_FORMAT,
         messages: [
           { role: "system", content: SYSTEM },
@@ -163,7 +163,10 @@ async function readIntentWithAi(text: string, history: ChatTurn[]): Promise<Inte
         ],
       }),
     });
-    if (!response.ok) return null;
+    if (!response.ok) {
+      console.error("home-search AI 요청 실패", response.status, (await response.text()).slice(0, 300));
+      return null;
+    }
     const body = (await response.json()) as { choices?: { message?: { content?: string | null } }[] };
     const content = body.choices?.[0]?.message?.content;
     if (typeof content !== "string") return null;
