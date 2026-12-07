@@ -1,11 +1,12 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
 import { CATEGORIES, ROLES, SKILLS, type UserRole } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/server";
 import { blankToNull, isHttpUrl, safeNext, isApplicationReturnPath, freelancerProfileMissing } from "@/lib/supabase/profile";
 
-export type ProfileState = { message: string } | null;
+export type ProfileState = { message: string; redirectTo?: string } | null;
 
 function integerOrNull(value: FormDataEntryValue | null) {
   if (typeof value !== "string" || value.trim() === "") return null;
@@ -81,6 +82,9 @@ export async function updateProfile(
 
   const { error } = await supabase.from("profiles").update(update).eq("id", user.id);
   if (error) return { message: "프로필을 저장하지 못했습니다. 입력값을 다시 확인해 주세요." };
-  if (next) redirect(next);
+  // Discard the apply page's cached incomplete-profile redirect before returning.
+  revalidatePath("/me/profile");
+  if (next) revalidatePath(next);
+  if (next) return { message: "저장했습니다. 원래 화면으로 이동합니다.", redirectTo: next };
   return { message: "저장했습니다." };
 }
