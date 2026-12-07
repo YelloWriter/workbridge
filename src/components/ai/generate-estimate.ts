@@ -79,8 +79,8 @@ async function requestEstimate(key: string, description: string): Promise<unknow
       },
       body: JSON.stringify({
         model: MODEL,
-        temperature: 0.2,
-        max_tokens: 4000,
+        reasoning_effort: "low",
+        max_completion_tokens: 8000,
         response_format: RESPONSE_FORMAT,
         messages: [
           { role: "system", content: SYSTEM },
@@ -89,7 +89,10 @@ async function requestEstimate(key: string, description: string): Promise<unknow
       }),
     });
     if (response.status === 401 || response.status === 403) return "auth";
-    if (!response.ok) return null;
+    if (!response.ok) {
+      console.error("AI 단가 분석 요청 실패", response.status, (await response.text()).slice(0, 300));
+      return null;
+    }
     const body = (await response.json()) as {
       choices?: { message?: { content?: string | null } }[];
     };
