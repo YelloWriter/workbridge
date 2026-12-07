@@ -69,7 +69,7 @@ async function MyProjects() {
             const editable = open && ["scheduled", "recruiting"].includes(project.status);
             const deletable = ["scheduled", "recruiting", "closed", "cancelled"].includes(project.status);
             const signedUnpaidContractId = signedContractByProject.get(project.id) ?? null;
-            const preContractCancellable = ["scheduled", "recruiting", "closed", "contract_pending"].includes(project.status) && !signedUnpaidContractId;
+            const preContractCancellable = ["scheduled", "recruiting", "contract_pending"].includes(project.status) && !signedUnpaidContractId;
             return (
               <ProjectCard
                 key={project.id}
