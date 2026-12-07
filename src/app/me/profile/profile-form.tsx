@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, useTransition, type FormEvent } from "react";
+import { useActionState, useEffect, useState, useTransition, type FormEvent } from "react";
 import { CATEGORIES, ROLES, SKILLS, type UserRole } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import { updateProfile, type ProfileState } from "@/app/me/profile/actions";
@@ -20,6 +20,11 @@ export function ProfileForm({
   const [role, setRole] = useState<UserRole>(profile.role ?? "client");
   const applying = role === "freelancer" && isApplicationReturnPath(next);
   const [uploadError, setUploadError] = useState("");
+
+  useEffect(() => {
+    // A fresh document avoids reusing the previously visited incomplete-profile redirect.
+    if (state?.redirectTo) window.location.assign(state.redirectTo);
+  }, [state]);
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
