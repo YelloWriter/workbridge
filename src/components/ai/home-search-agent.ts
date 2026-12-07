@@ -8,7 +8,7 @@ import { BASE_LIST_PARAMS, listHref, type ListParams } from "@/components/projec
 // 홈 AI 챗봇: 사용자가 쓴 문장을 읽고 프로젝트(공고)나 프리랜서를 찾아 짧게 답한다.
 // OPENAI_API_KEY 가 없거나 응답이 이상하면 단어 맞추기로 같은 일을 한다.
 
-const MODEL = "gpt-4o-mini";
+const MODEL = "gpt-5.6-luna";
 const MAX_TEXT = 500;
 const MAX_TURNS = 6;
 
