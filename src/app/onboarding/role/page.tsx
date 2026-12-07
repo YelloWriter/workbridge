@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { RoleChoices } from "./role-choices";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, safeNext, pathForRole } from "@/lib/supabase/profile";
@@ -21,6 +22,7 @@ async function RoleContent({
 }: {
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
+  await connection();
   const params = await searchParams;
   const next = safeNext(params.next);
   if (!isSupabaseConfigured()) {
