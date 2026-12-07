@@ -1,7 +1,7 @@
 import "server-only";
 import { parseEstimate, type UnitEstimate } from "./estimate-schema";
 
-const MODEL = "gpt-4o-mini";
+const MODEL = "gpt-5.6-luna";
 
 const SYSTEM = [
   "너는 외주 프로젝트 설명을 기능 단위 참고 견적으로 나누는 도우미다.",
