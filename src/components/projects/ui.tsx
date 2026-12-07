@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ProjectDetailLink } from "./project-detail-link";
 import {
   currentTime, displayStatusLabels, formatDate, isNew, listHref, money, remainingText, PAGE_SIZE,
   type DisplayStatus, type ListParams, type Project,
@@ -55,7 +56,7 @@ export function SkillTags({ skills }: { skills: string[] }) {
 export function ProjectCard({ project, footer, statusLabel }: { project: Project; footer?: ReactNode; statusLabel?: string }) {
   const now = currentTime();
   return (
-    <article className="rounded-xl border border-slate-200 p-5 transition hover:border-teal-600">
+    <article className="relative rounded-xl border border-slate-200 p-5 transition hover:border-teal-600">
       <div className="flex flex-wrap items-center gap-2">
         <StatusBadge status={project.display_status} label={statusLabel} />
         {isNew(project.created_at, now) && <span className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">NEW</span>}
@@ -63,7 +64,7 @@ export function ProjectCard({ project, footer, statusLabel }: { project: Project
         <span className="text-xs text-slate-500">{project.category}</span>
       </div>
       <h2 className="mt-3 text-lg font-semibold leading-snug">
-        <Link href={`/projects/${project.id}`} className="hover:underline">{project.title}</Link>
+        <ProjectDetailLink id={project.id} title={project.title} />
       </h2>
       <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{project.description}</p>
       <div className="mt-3"><SkillTags skills={project.skills} /></div>
@@ -83,7 +84,7 @@ export function ProjectCard({ project, footer, statusLabel }: { project: Project
         {project.display_status !== "closed" && <div className="text-teal-800">{remainingText(project.recruit_end_at, now)}</div>}
         <div className="flex gap-1.5"><dt className="text-slate-500">지원자</dt><dd>{project.applicant_count}명</dd></div>
       </dl>
-      {footer && <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">{footer}</div>}
+      {footer && <div className="relative z-10 mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">{footer}</div>}
     </article>
   );
 }
