@@ -27,7 +27,6 @@ async function Partners() {
     .from("profiles")
     .select("id, name, category, skills, career_years, bio")
     .eq("role", "freelancer")
-    .is("deleted_at", null)
     .order("name");
   const ids = (people ?? []).map((person) => person.id);
   const { data: summaries } = ids.length
