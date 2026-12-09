@@ -73,7 +73,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
   const paymentStatus = payment?.status ?? null;
   const mineIsClient = user.id === contract.client_id;
   const mySignedAt = mineIsClient ? contract.client_signed_at : contract.freelancer_signed_at;
-  const deliveryResult = await loadDeliveryResult(contract.project_id);
+  const deliveryResult = await loadDeliveryResult(contract.id);
   const signed = contract.status === "signed";
   const phase = workPhase({
     role: mineIsClient ? "client" : "freelancer",

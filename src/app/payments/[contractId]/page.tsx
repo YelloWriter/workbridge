@@ -69,7 +69,7 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
     paymentStatus: payment?.status ?? null,
   });
 
-  const deliveryResult = await loadDeliveryResult(contract.project_id);
+  const deliveryResult = await loadDeliveryResult(contractId);
   const settled = payment?.status === "paid_out";
 
   return (
