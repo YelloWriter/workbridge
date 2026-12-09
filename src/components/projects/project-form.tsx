@@ -157,6 +157,9 @@ export function ProjectForm({
               </div>
             )}
           </div>
+          <p className="mt-3 text-sm leading-6 text-teal-900">
+            예산이 막막하면 AI 단가 분석을 써 보세요. 프로젝트 설명을 10자 이상 적으면 분석합니다.
+          </p>
           <p className="mt-2 text-xs text-slate-500">
             {Number.isFinite(budgetNumber) && budget !== "" ? (budgetNumber > 0 ? `${budgetNumber.toLocaleString("ko-KR")}원` : "0원이면 '예산 협의'로 보여요") : "금액을 숫자로 입력해 주세요"}
           </p>
