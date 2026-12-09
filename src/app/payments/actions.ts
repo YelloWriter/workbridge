@@ -31,15 +31,40 @@ export async function startPayment(contractId: string) {
   return { error: null };
 }
 
-export async function requestDelivery(contractId: string) {
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("request_delivery", { p_contract_id: contractId });
-  if (error) return { error: message(error, "작업 완료 보고를 저장하지 못했습니다.") };
+function revalidateDelivery(contractId: string) {
   revalidatePath(`/payments/${contractId}`);
   revalidatePath(`/contracts/${contractId}`);
   revalidatePath("/contracts");
   revalidatePath("/me/applications");
-  return { error: null };
+}
+
+export async function requestDelivery(contractId: string, detail?: { link: string; memo: string }) {
+  const supabase = await createClient();
+  const link = detail?.link.trim() ?? "";
+  const memo = detail?.memo.trim() ?? "";
+  if (detail) {
+    if (!/^https?:\/\/\S+$/i.test(link) || link.length > 500) {
+      return { error: "결과물 링크는 http 또는 https로 시작하는 주소로 적어 주세요.", detailSaved: false };
+    }
+    if (memo.length < 1 || memo.length > 1000) {
+      return { error: "결과물에 대한 메모를 1자 이상 1,000자 이하로 적어 주세요.", detailSaved: false };
+    }
+    const extended = await supabase.rpc("request_delivery", {
+      p_contract_id: contractId,
+      p_result_link: link,
+      p_result_memo: memo,
+    });
+    if (!extended.error) {
+      revalidateDelivery(contractId);
+      return { error: null, detailSaved: true };
+    }
+    const missing = extended.error.code === "PGRST202" || /Could not find the function|schema cache/i.test(extended.error.message);
+    if (!missing) return { error: message(extended.error, "작업 완료 보고를 저장하지 못했습니다."), detailSaved: false };
+  }
+  const { error } = await supabase.rpc("request_delivery", { p_contract_id: contractId });
+  if (error) return { error: message(error, "작업 완료 보고를 저장하지 못했습니다."), detailSaved: false };
+  revalidateDelivery(contractId);
+  return { error: null, detailSaved: false };
 }
 
 export async function approveDelivery(contractId: string) {

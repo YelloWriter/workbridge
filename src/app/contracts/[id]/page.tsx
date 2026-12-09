@@ -10,6 +10,7 @@ import { PhaseBadge } from "@/components/projects/ui";
 import { SignForm } from "@/components/contracts/sign-form";
 import { StampForm } from "@/components/contracts/stamp-form";
 import { DeliveryActions } from "@/components/payments/delivery-actions";
+import { loadDeliveryResult } from "@/components/payments/delivery-result";
 import { ExtensionDecision, ExtensionRequestForm, ReviewLink } from "@/components/contracts/deal-panel";
 import { ActionButton } from "@/components/projects/action-button";
 import { cancelDeal, terminateUnpaidContract } from "@/app/contracts/deal-actions";
@@ -72,6 +73,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
   const paymentStatus = payment?.status ?? null;
   const mineIsClient = user.id === contract.client_id;
   const mySignedAt = mineIsClient ? contract.client_signed_at : contract.freelancer_signed_at;
+  const deliveryResult = await loadDeliveryResult(contract.project_id);
   const signed = contract.status === "signed";
   const phase = workPhase({
     role: mineIsClient ? "client" : "freelancer",
@@ -131,6 +133,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
           projectStatus={project?.status ?? ""}
           paymentStatus={paymentStatus}
           deliveryRequestedAt={project?.delivery_requested_at ?? null}
+          deliveryResult={deliveryResult}
         />
         {!mineIsClient && project?.status === "in_progress" && contract.status === "signed" && (
           <ExtensionRequestForm contractId={contract.id} />
