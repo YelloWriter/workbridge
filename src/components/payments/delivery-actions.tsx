@@ -45,7 +45,7 @@ export function DeliveryActions({
     <div className="mt-6 space-y-2">
       {canDeliver && (
         <button type="button" disabled={pending} onClick={() => void run(requestDelivery)} className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50">
-          납품 요청
+          작업 완료 보고
         </button>
       )}
       {canApprove && (
@@ -56,7 +56,7 @@ export function DeliveryActions({
       {waitingApproval && (
         <p className="text-sm leading-6 text-slate-700">
           의뢰인이 완료 승인을 눌러야 프리랜서 정산 금액이 확정됩니다.
-          {autoLabel ? ` ${autoLabel}까지 승인이 없으면 자동으로 승인됩니다.` : " 납품 요청 후 7일이 지나면 자동으로 승인됩니다."}
+          {autoLabel ? ` ${autoLabel}까지 승인이 없으면 자동으로 승인됩니다.` : " 작업 완료 보고 후 7일이 지나면 자동으로 승인됩니다."}
         </p>
       )}
       <p className="text-xs text-slate-500">실제 계좌 송금은 하지 않습니다. 수수료 10%를 뺀 금액만 확정합니다.</p>

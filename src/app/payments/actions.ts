@@ -11,13 +11,13 @@ function message(error: { message: string } | null, fallback: string) {
     PROJECT_NOT_READY_FOR_PAYMENT: "프로젝트가 계약 대기 상태가 아닙니다.",
     PAYMENT_ALREADY_EXISTS: "이미 진행 중인 결제가 있습니다.",
     CLIENT_REQUIRED: "의뢰인만 할 수 있습니다.",
-    FREELANCER_REQUIRED: "프리랜서만 납품을 요청할 수 있습니다.",
+    FREELANCER_REQUIRED: "프리랜서만 작업 완료를 보고할 수 있습니다.",
     ESCROW_REQUIRED: "보관 중인 결제만 처리할 수 있습니다.",
     PAYMENT_NOT_FOUND: "결제 정보를 찾을 수 없습니다.",
     CONTRACT_NOT_FOUND: "연결된 계약을 찾을 수 없습니다.",
     DEAL_ALREADY_DONE: "이미 완료·정산된 거래는 환불할 수 없습니다.",
-    PROJECT_NOT_IN_PROGRESS: "작업 중인 프로젝트만 납품 요청할 수 있습니다.",
-    PROJECT_NOT_DELIVERED: "납품 요청 상태에서만 완료 승인할 수 있습니다.",
+    PROJECT_NOT_IN_PROGRESS: "작업 중인 프로젝트만 작업 완료를 보고할 수 있습니다.",
+    PROJECT_NOT_DELIVERED: "완료 승인 대기 상태에서만 완료 승인할 수 있습니다.",
   };
   const code = Object.keys(known).find((item) => error.message.includes(item));
   return code ? known[code] : fallback;
@@ -34,7 +34,7 @@ export async function startPayment(contractId: string) {
 export async function requestDelivery(contractId: string) {
   const supabase = await createClient();
   const { error } = await supabase.rpc("request_delivery", { p_contract_id: contractId });
-  if (error) return { error: message(error, "납품 요청을 저장하지 못했습니다.") };
+  if (error) return { error: message(error, "작업 완료 보고를 저장하지 못했습니다.") };
   revalidatePath(`/payments/${contractId}`);
   revalidatePath(`/contracts/${contractId}`);
   revalidatePath("/contracts");
