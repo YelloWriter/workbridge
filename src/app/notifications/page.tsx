@@ -110,8 +110,16 @@ function isFinished(note: Note, context?: NoteContext) {
   return note.type !== "review_requested";
 }
 
+function notificationHeadline(title: string, projectTitle?: string) {
+  const name = projectTitle?.trim();
+  if (!name) return title;
+  // 0308처럼 저장된 제목에 프로젝트 이름이 이미 있으면 앞에 다시 붙이지 않는다.
+  if (title.includes(name)) return title;
+  return `${name} · ${title}`;
+}
+
 function NotificationRow({ note, context, emphasize }: { note: Note; context?: NoteContext; emphasize?: boolean }) {
-  const headline = context?.projectTitle ? `${context.projectTitle} · ${note.title}` : note.title;
+  const headline = notificationHeadline(note.title, context?.projectTitle);
   return (
     <li className={note.read_at ? "bg-background" : "bg-teal-50/70"}>
       <details>
