@@ -36,6 +36,19 @@ Supabase 대시보드 SQL Editor 에서 아래 순서로 실행합니다. 이미
 - 쓴 곳은 `projects` 표의 임시 11줄과 기존 3줄의 상태 변경뿐입니다. 다른 번호의 표와 다른 사람이 만든 줄은 바꾸지 않았습니다.
 - 3번 시연 계정(다른 지원자)의 프로필을 잠시 삭제 상태로 바꾸려던 시도는 자동 검사에서 거부돼 실행하지 않았습니다. 그래서 F-06-A13(의뢰인 정보를 못 불러올 때)은 △로 남습니다.
 
+### 이슈 #118 SQL 실행 기록 (2026-12-09 밤, 한국시간)
+
+| 언제 | 누가 | 어디서 | 무엇을 | 결과 |
+| --- | --- | --- | --- | --- |
+| 2026-12-09 밤, 22:19 (한국시간) 이전 | 2번의 요청으로 Claude 가 2번의 로그인된 Supabase 에서 직접 실행 | 공용 프로젝트 `workbridge` (`tztgirorrcahhrrqrain`) SQL Editor | ① 조회만 해서 현재 상태 확인 → ② `0308` → ③ `0604` → ④ `0603`. 파일은 저장소 커밋 `bac6201` 의 것을 GitHub 에서 그대로 가져와 글자 수·줄 수가 저장소와 같은 것을 확인한 뒤 실행. 단 `0603` 의 마지막 줄 `drop function if exists public.request_delivery(uuid);` 한 줄만 주석으로 바꿔 실행(아래 설명) | 세 파일 모두 "Success. No rows returned" |
+
+- 실행 전 확인: `delivery_results` 표 없음, `request_delivery` 는 `p_contract_id` 하나만 받는 옛 함수 하나, `request_application`·`accept_application` 의 알림 문장은 옛 문장이었습니다.
+- 실행 뒤 확인: `delivery_results` 표가 생겼고 행 단위 보호(RLS)가 켜져 있습니다. 읽기 정책은 `delivery_results_parties_read`(SELECT) 하나뿐이고, 표 권한은 로그인 사용자(`authenticated`)에게 SELECT 만, 표 주인(`postgres`)에게 전부이며 `anon`·`service_role` 에게는 없습니다. `request_delivery` 는 옛 함수와 새 함수(`p_contract_id`, `p_result_link`, `p_result_memo`)가 함께 있고, 새 함수에 "7일 안에 완료 승인이 없으면" 문장이 들어 있습니다. 두 알림 문장은 바뀐 문장이 되었습니다.
+- 옛 `request_delivery(uuid)` 를 지우는 줄을 뺀 이유: 지금 운영 사이트(`main` 배포)는 아직 옛 함수를 부릅니다. 지금 지우면 `main` 이 바뀌기 전까지 운영의 "납품 요청"이 멈춥니다.
+- 남은 일: `feat/2-projects` 를 `main` 에 합쳐 배포한 뒤 `drop function if exists public.request_delivery(uuid);` 를 실행해야 합니다. 그 전에는 옛 함수로 결과물 링크 없이 완료 보고를 할 수 있습니다.
+- 이번 실행에서 넣은 시험 자료는 없습니다. 다른 번호의 표와 다른 사람이 만든 줄은 바꾸지 않았습니다.
+- 확인하지 않은 것: 계정별로 `delivery_results` 가 보이거나 안 보이는지 직접 시험하지는 않았습니다. 정책과 권한을 조회해서 구조만 확인했습니다. 바뀐 화면(결제 화면의 링크·메모 입력과 표시)도 아직 눈으로 보지 않았습니다.
+
 **SQL 을 실행하기 전에도 화면은 깨지지 않습니다.** 새 함수·칸이 없으면 예전 방식으로 되돌아갑니다.
 
 | SQL 실행 전 | 화면 동작 |
