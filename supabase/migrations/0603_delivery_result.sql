@@ -151,7 +151,7 @@ begin
     v_contract.client_id,
     'delivery_requested',
     '작업 완료가 보고되었습니다',
-    '결과물 링크와 메모를 결제 화면에서 확인한 뒤 완료 승인을 해 주세요. ' || left(v_memo, 80),
+    '결과물 링크와 메모를 결제 화면에서 확인한 뒤 완료 승인을 해 주세요. 7일 안에 완료 승인이 없으면 자동으로 승인되고 정산 금액이 확정됩니다. ' || left(v_memo, 80),
     '/payments/' || p_contract_id::text,
     'delivery_requested:' || p_contract_id::text
   );
