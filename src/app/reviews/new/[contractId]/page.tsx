@@ -30,11 +30,26 @@ async function ReviewContent({ params }: { params: Promise<{ contractId: string 
 
   const freelancer = contract.freelancer_id === user.id;
   const { data: other } = await supabase.from("profiles").select("name,company_name").eq("id", freelancer ? contract.client_id : contract.freelancer_id).maybeSingle();
+  const wrote = Boolean(mine);
+  const profileHref = `/users/${freelancer ? contract.client_id : contract.freelancer_id}`;
+  const profileLabel = freelancer ? "의뢰인 프로필에서 내 리뷰 보기" : "프리랜서 프로필에서 내 리뷰 보기";
+  const nextHref = freelancer ? "/me/applications" : "/me/projects";
+  const nextLabel = freelancer ? "내 지원 현황으로 가기" : "내 프로젝트로 가기";
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-12">
-      <h1 className="text-2xl font-semibold">{freelancer ? "의뢰인 평가" : "리뷰"}</h1>
+      <h1 className="text-2xl font-semibold">{wrote ? "리뷰가 등록되었습니다" : (freelancer ? "의뢰인 평가" : "리뷰")}</h1>
       <p className="mt-2 text-sm text-slate-600">평가 대상: {other?.company_name || other?.name || (freelancer ? "의뢰인" : "프리랜서")}</p>
-      <nav className="mt-4 flex gap-4 text-sm text-teal-800 underline" aria-label="리뷰 이후 이동"><Link href={`/contracts/${contractId}`}>계약으로 돌아가기</Link>{freelancer && <Link href="/payments/history">정산 내역</Link>}</nav>
+      {wrote ? (
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Link href={profileHref} className="inline-flex items-center justify-center rounded-lg bg-teal-800 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-900">{profileLabel}</Link>
+          <Link href={nextHref} className="inline-flex items-center justify-center rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50">{nextLabel}</Link>
+        </div>
+      ) : (
+        <nav className="mt-4 text-sm text-slate-500" aria-label="리뷰 작성 전 이동">
+          <Link href={`/contracts/${contractId}`} className="underline">계약으로 돌아가기</Link>
+          {freelancer && <Link href="/payments/history" className="ml-4 underline">정산 내역</Link>}
+        </nav>
+      )}
       {mine ? (
         <article className="mt-6 text-sm">
           <p>{mine.rating}점</p>
