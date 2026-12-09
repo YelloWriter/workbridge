@@ -8,14 +8,8 @@ import { dangerButtonClass } from "@/components/projects/ui";
 import { terminateUnpaidContract } from "@/app/contracts/deal-actions";
 import { startPayment } from "@/app/payments/actions";
 import { createClient } from "@/lib/supabase/server";
-
-const STATUS_LABEL: Record<string, string> = {
-  ready: "결제 대기",
-  paid: "에스크로 보관",
-  paid_out: "정산 완료",
-  failed: "실패",
-  refunded: "환불",
-};
+import { workPhase } from "@/components/contracts/phase";
+import { PhaseBadge } from "@/components/projects/ui";
 
 function won(value: number) {
   return `${Number(value).toLocaleString("ko-KR")}원`;
@@ -66,10 +60,20 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
     await startPayment(contractId);
   }
 
+  const phase = workPhase({
+    role,
+    contractStatus: contract.status,
+    projectStatus: project?.status ?? "",
+    paymentStatus: payment?.status ?? null,
+  });
+
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-12">
       <h1 className="text-2xl font-semibold text-slate-900">{project?.title ?? "결제"}</h1>
-      <p className="mt-2 text-sm text-slate-500">상태 {STATUS_LABEL[payment?.status ?? ""] ?? "결제 전"}</p>
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <PhaseBadge label={phase.badge} size="lg" />
+        <p className="text-sm font-semibold text-slate-900">{phase.action}</p>
+      </div>
       <dl className="mt-6 space-y-2 text-sm">
         <div className="flex justify-between"><dt>계약 금액</dt><dd>{won(amount)}</dd></div>
         <div className="flex justify-between"><dt>수수료 10%</dt><dd>{won(fee)}</dd></div>
