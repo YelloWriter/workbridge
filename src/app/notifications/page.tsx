@@ -33,6 +33,7 @@ type Note = {
   read_at: string | null;
   created_at: string;
   type: string;
+  event_key: string | null;
 };
 
 type NoteContext = { projectTitle?: string; detail?: string };
@@ -48,9 +49,9 @@ async function NotificationsContent({ searchParams }: { searchParams: Promise<{ 
   const page = Math.min(100000, Math.max(1, Number.parseInt(query.page ?? "1", 10) || 1));
   const pageSize = 30;
   const { supabase, user } = await requireMember("/notifications");
-  let list = supabase.from("notifications").select("id,title,body,link,read_at,created_at,type", { count: "exact" })
+  let list = supabase.from("notifications").select("id,title,body,link,read_at,created_at,type,event_key", { count: "exact" })
     .eq("user_id", user.id).is("deleted_at", null);
-  let attention = supabase.from("notifications").select("id,title,body,link,read_at,created_at,type")
+  let attention = supabase.from("notifications").select("id,title,body,link,read_at,created_at,type,event_key")
     .eq("user_id", user.id).is("read_at", null).is("deleted_at", null);
   if (group !== "all") {
     list = list.in("type", GROUP_TYPES[group]);
@@ -131,7 +132,23 @@ function NotificationRow({ note, context, emphasize }: { note: Note; context?: N
 }
 
 async function loadContext(supabase: Awaited<ReturnType<typeof requireMember>>["supabase"], notes: Note[]) {
-  const parsed = notes.map((note) => ({ id: note.id, ...classifyLink(note.link) }));
+  // 이동 주소가 결제 내역 목록(/payments/history)인 알림은 주소에 프로젝트 정보가 없다.
+  // 알림을 만들 때 event_key 끝에 결제 번호를 넣어 두었으므로 결제 → 계약으로 따라가 프로젝트를 찾는다.
+  const paymentIdOf = new Map<string, string>();
+  for (const note of notes) {
+    const match = note.link === "/payments/history" ? note.event_key?.match(new RegExp(`:(${uuid})$`, "i")) : null;
+    if (match) paymentIdOf.set(note.id, match[1]);
+  }
+  const paymentIds = unique([...paymentIdOf.values()]);
+  const { data: paymentRows } = paymentIds.length
+    ? await supabase.from("payments").select("id, contract_id").in("id", paymentIds).is("deleted_at", null)
+    : { data: [] as { id: string; contract_id: string }[] };
+  const contractOfPayment = new Map((paymentRows ?? []).map((row) => [row.id, row.contract_id]));
+  const parsed = notes.map((note) => {
+    const found = classifyLink(note.link);
+    const contractId = contractOfPayment.get(paymentIdOf.get(note.id) ?? "");
+    return { id: note.id, ...found, ...(contractId ? { contractId } : {}) };
+  });
   const applicationIds = unique(parsed.flatMap((item) => item.applicationId ? [item.applicationId] : []));
   const contractIds = unique(parsed.flatMap((item) => item.contractId ? [item.contractId] : []));
   const [{ data: applications }, { data: contracts }] = await Promise.all([
