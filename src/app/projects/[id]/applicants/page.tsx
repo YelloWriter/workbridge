@@ -35,7 +35,13 @@ async function ApplicantsContent({ params, searchParams }: ApplicantsProps) {
       <Link href={`/projects/${id}`}>프로젝트 상세</Link>
       <Link href="/contracts">계약 목록</Link>
     </nav>
-    {negotiating && <div className="mb-6"><Notice>금액 합의가 진행 중입니다. 다른 미처리 지원서는 자동 거절되었으며, 합의가 결렬되면 프로젝트가 다시 모집 중으로 바뀌고 새 합의 금액을 재제안하거나 새 지원자를 받을 수 있습니다. 계약 진행은 <Link className="underline" href="/contracts">계약 목록</Link>에서 확인합니다.</Notice></div>}
+    {negotiating && (
+      <div className="mb-6 rounded-xl border border-teal-300 bg-teal-50 p-5">
+        <p className="text-base font-semibold leading-7 text-teal-950">프리랜서의 금액 동의를 기다리는 중입니다. 동의하면 계약서가 만들어지고 서명 단계로 넘어갑니다.</p>
+        <Link href="/contracts" className="mt-4 inline-flex items-center justify-center rounded-lg bg-teal-800 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-900">계약 목록으로 이동</Link>
+        <p className="mt-3 text-sm leading-6 text-slate-600">합의가 결렬되면 프로젝트가 다시 모집 중으로 바뀌고, 새 합의 금액을 재제안하거나 새 지원자를 받을 수 있습니다. 다른 미처리 지원서는 이미 자동 거절되었습니다.</p>
+      </div>
+    )}
     <p className="mb-4 text-sm text-slate-600">지원서 {count ?? 0}개</p>
     {!applications.length ? <Notice>아직 도착한 지원서가 없습니다.</Notice> : <div className="space-y-4">{applications.map((app, index) =>
       <ApplicantCard
