@@ -44,9 +44,10 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
     return <p className="mx-auto max-w-xl p-8">이 계약을 볼 수 없습니다.</p>;
   }
 
-  const [{ data: project }, { data: payments }] = await Promise.all([
+  const [{ data: project }, { data: payments }, { data: myReview }] = await Promise.all([
     supabase.from("projects").select("title, status, delivery_requested_at").eq("id", contract.project_id).maybeSingle(),
     supabase.from("payments").select("id, order_id, amount, fee_amount, payout_amount, status").eq("contract_id", contractId).is("deleted_at", null).order("created_at", { ascending: false }),
+    supabase.from("reviews").select("id").eq("contract_id", contractId).eq("reviewer_id", user.id).is("deleted_at", null).maybeSingle(),
   ]);
   const payment = (payments ?? []).find((item) => ["ready", "paid", "paid_out"].includes(item.status)) ?? payments?.[0] ?? null;
   const role = user.id === contract.client_id ? "client" : "freelancer";
@@ -67,13 +68,20 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
     paymentStatus: payment?.status ?? null,
   });
 
+  const settled = payment?.status === "paid_out";
+
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-12">
-      <h1 className="text-2xl font-semibold text-slate-900">{project?.title ?? "결제"}</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">{settled ? "정산이 완료되었습니다" : (project?.title ?? "결제")}</h1>
+      {settled && <p className="mt-2 text-slate-600">{project?.title ?? "프로젝트"}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <PhaseBadge label={phase.badge} size="lg" />
         <p className="text-sm font-semibold text-slate-900">{phase.action}</p>
       </div>
+      {settled && !myReview && (
+        <Link href={`/reviews/new/${contractId}`} className="mt-6 inline-flex items-center justify-center rounded-lg bg-teal-800 px-5 py-3 text-base font-semibold text-white hover:bg-teal-900">리뷰 작성</Link>
+      )}
+      {settled && myReview && <p className="mt-6 text-sm text-slate-600">리뷰를 작성했습니다.</p>}
       <dl className="mt-6 space-y-2 text-sm">
         <div className="flex justify-between"><dt>계약 금액</dt><dd>{won(amount)}</dd></div>
         <div className="flex justify-between"><dt>수수료 10%</dt><dd>{won(fee)}</dd></div>
