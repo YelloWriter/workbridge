@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { DeliveryActions } from "@/components/payments/delivery-actions";
+import { loadDeliveryResult } from "@/components/payments/delivery-result";
 import { PayButton } from "@/components/payments/pay-button";
 import { ActionButton } from "@/components/projects/action-button";
 import { dangerButtonClass } from "@/components/projects/ui";
@@ -68,6 +69,7 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
     paymentStatus: payment?.status ?? null,
   });
 
+  const deliveryResult = await loadDeliveryResult(contract.project_id);
   const settled = payment?.status === "paid_out";
 
   return (
@@ -97,7 +99,7 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
           <PayButton clientKey={clientKey} customerKey={user.id} orderId={payment.order_id} amount={Number(payment.amount)} orderName={project?.title ?? "WorkBridge 계약"} />
         </div>
       )}
-      <DeliveryActions contractId={contractId} role={role} projectStatus={project?.status ?? ""} paymentStatus={payment?.status ?? null} deliveryRequestedAt={project?.delivery_requested_at ?? null} />
+      <DeliveryActions contractId={contractId} role={role} projectStatus={project?.status ?? ""} paymentStatus={payment?.status ?? null} deliveryRequestedAt={project?.delivery_requested_at ?? null} deliveryResult={deliveryResult} />
       {contract.status === "signed" && project?.status === "contract_pending" && !["paid", "paid_out"].includes(payment?.status ?? "") && (
         <div className="mt-6">
           <ActionButton
