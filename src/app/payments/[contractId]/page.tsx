@@ -78,7 +78,7 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
       {settled && <p className="mt-2 text-slate-600">{project?.title ?? "프로젝트"}</p>}
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <PhaseBadge label={phase.badge} size="lg" />
-        <p className="text-sm font-semibold text-slate-900">{phase.action}</p>
+        {!(settled && myReview) && <p className="text-sm font-semibold text-slate-900">{phase.action}</p>}
       </div>
       {settled && !myReview && (
         <Link href={`/reviews/new/${contractId}`} className="mt-6 inline-flex items-center justify-center rounded-lg bg-teal-800 px-5 py-3 text-base font-semibold text-white hover:bg-teal-900">리뷰 작성</Link>
