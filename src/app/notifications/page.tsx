@@ -36,7 +36,7 @@ type Note = {
   event_key: string | null;
 };
 
-type NoteContext = { projectTitle?: string; detail?: string };
+type NoteContext = { projectTitle?: string; projectStatus?: string; detail?: string };
 
 export default function NotificationsPage(props: { searchParams: Promise<{ page?: string; error?: string; group?: string }> }) {
   return <Suspense fallback={<Section title="알림" description="새 소식을 확인하고 있습니다."><Notice>불러오는 중…</Notice></Section>}><NotificationsContent {...props} /></Suspense>;
@@ -64,8 +64,11 @@ async function NotificationsContent({ searchParams }: { searchParams: Promise<{ 
   ]);
   if (error || countError || attentionError) throw new Error("알림을 불러오지 못했습니다.");
   const notes = (data ?? []) as Note[];
-  const todo = ((attentionRows ?? []) as Note[]).filter(needsMyAction);
-  const context = await loadContext(supabase, [...notes, ...todo]);
+  const todoCandidates = ((attentionRows ?? []) as Note[]).filter(needsMyAction);
+  const context = await loadContext(supabase, [...notes, ...todoCandidates]);
+  // 프로젝트가 이미 끝났거나 취소됐으면 "지금 할 일"에서 뺀다. 리뷰 요청은 프로젝트가 끝난 뒤에 하는 일이라 남긴다.
+  const stillMine = (note: Note) => needsMyAction(note) && !isFinished(note, context.get(note.id));
+  const todo = todoCandidates.filter(stillMine);
 
   return <Section title="알림" description="제목만 봐도 어느 프로젝트의 일인지 알 수 있습니다. 알림을 누르면 그 자리에서 내용이 펼쳐지고, 이동 버튼으로 관련 화면으로 갑니다.">
     <NotificationLiveUpdates userId={user.id} initialCount={unread ?? 0} />
@@ -91,7 +94,7 @@ async function NotificationsContent({ searchParams }: { searchParams: Promise<{ 
       <section aria-label="알림 목록">
         <h2 className="mb-3 text-lg font-bold">전체 알림</h2>
         <ul className="divide-y divide-slate-200 overflow-hidden rounded-xl border border-slate-200">
-          {notes.map((note) => <NotificationRow key={note.id} note={note} context={context.get(note.id)} emphasize={needsMyAction(note) && !note.read_at} />)}
+          {notes.map((note) => <NotificationRow key={note.id} note={note} context={context.get(note.id)} emphasize={stillMine(note) && !note.read_at} />)}
         </ul>
       </section>
     )}
@@ -100,6 +103,11 @@ async function NotificationsContent({ searchParams }: { searchParams: Promise<{ 
       {page * pageSize < (count ?? 0) && <Link href={`/notifications?group=${group}&page=${page + 1}`}>다음</Link>}
     </nav>
   </Section>;
+}
+
+function isFinished(note: Note, context?: NoteContext) {
+  if (context?.projectStatus !== "completed" && context?.projectStatus !== "cancelled") return false;
+  return note.type !== "review_requested";
 }
 
 function NotificationRow({ note, context, emphasize }: { note: Note; context?: NoteContext; emphasize?: boolean }) {
@@ -171,10 +179,11 @@ async function loadContext(supabase: Awaited<ReturnType<typeof requireMember>>["
     ...contractRows.flatMap((row) => [row.client_id, row.freelancer_id]),
   ]);
   const [{ data: projects }, { data: people }] = await Promise.all([
-    projectIds.length ? supabase.from("projects").select("id, title").in("id", projectIds) : Promise.resolve({ data: [] as { id: string; title: string }[] }),
+    projectIds.length ? supabase.from("projects").select("id, title, status").in("id", projectIds) : Promise.resolve({ data: [] as { id: string; title: string; status: string }[] }),
     personIds.length ? supabase.from("profiles").select("id, name, company_name").in("id", personIds) : Promise.resolve({ data: [] as PersonRow[] }),
   ]);
   const titleOf = new Map((projects ?? []).map((project) => [project.id, project.title]));
+  const statusOf = new Map((projects ?? []).map((project) => [project.id, project.status]));
   const nameOf = new Map((people ?? []).map((person) => [person.id, person.company_name?.trim() || person.name?.trim() || ""]));
   const applicationOf = new Map(applicationRows.map((row) => [row.id, row]));
   const contractOf = new Map(contractRows.map((row) => [row.id, row]));
@@ -186,6 +195,7 @@ async function loadContext(supabase: Awaited<ReturnType<typeof requireMember>>["
       const who = nameOf.get(application.freelancer_id);
       result.set(item.id, {
         projectTitle: titleOf.get(application.project_id),
+        projectStatus: statusOf.get(application.project_id),
         detail: [who ? `지원자 ${who}` : null, `제안 금액 ${won(application.proposed_amount)}`, `예상 기간 ${application.proposed_days}일`].filter(Boolean).join(" · "),
       });
     } else if (item.contractId) {
@@ -195,11 +205,12 @@ async function loadContext(supabase: Awaited<ReturnType<typeof requireMember>>["
       const freelancer = nameOf.get(contract.freelancer_id);
       result.set(item.id, {
         projectTitle: titleOf.get(contract.project_id),
+        projectStatus: statusOf.get(contract.project_id),
         detail: [client ? `의뢰인 ${client}` : null, freelancer ? `프리랜서 ${freelancer}` : null, `합의 금액 ${won(contract.agreed_amount)}`].filter(Boolean).join(" · "),
       });
     } else if (item.projectId) {
       const title = titleOf.get(item.projectId);
-      if (title) result.set(item.id, { projectTitle: title });
+      if (title) result.set(item.id, { projectTitle: title, projectStatus: statusOf.get(item.projectId) });
     }
   }
   return result;
