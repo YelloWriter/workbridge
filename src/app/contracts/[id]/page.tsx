@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { FreelancerProgress } from "@/components/contracts/freelancer-progress";
+import { workPhase } from "@/components/contracts/phase";
+import { PhaseBadge } from "@/components/projects/ui";
 import { SignForm } from "@/components/contracts/sign-form";
 import { StampForm } from "@/components/contracts/stamp-form";
 import { DeliveryActions } from "@/components/payments/delivery-actions";
@@ -71,9 +73,24 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
   const mineIsClient = user.id === contract.client_id;
   const mySignedAt = mineIsClient ? contract.client_signed_at : contract.freelancer_signed_at;
   const signed = contract.status === "signed";
+  const phase = workPhase({
+    role: mineIsClient ? "client" : "freelancer",
+    contractStatus: contract.status,
+    projectStatus: project?.status ?? "",
+    paymentStatus,
+    mySigned: Boolean(mySignedAt),
+  });
 
   return (
     <Shell title="계약서" description="이 내용은 참고용 계약서입니다. 플랫폼은 서명하지 않습니다.">
+      <div className="mb-6 rounded-xl border border-teal-300 bg-teal-50 p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <PhaseBadge label={phase.badge} size="lg" />
+          {contract.status === "signed" && phase.badge !== "체결" && <PhaseBadge label="체결" size="lg" />}
+        </div>
+        <p className="mt-3 text-lg font-bold text-teal-950">{phase.action}</p>
+        {project?.title && <p className="mt-1 text-sm text-slate-700">{project.title}</p>}
+      </div>
       <p className="mb-6 text-sm"><Link href="/contracts" className="text-teal-800 underline">계약 목록</Link></p>
       <article className="rounded-2xl border border-slate-200 p-5 sm:p-7">
         <dl className="grid gap-4 sm:grid-cols-2">

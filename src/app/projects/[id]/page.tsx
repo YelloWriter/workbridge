@@ -7,9 +7,9 @@ import {
   getClientSummary, getProject, getRecommended, getViewer, isBookmarked, isSupabaseConfigured,
   type Viewer,
 } from "@/components/projects/server";
-import { careerText, currentTime, formatDate, money, projectTypeLabels, remainingText, uuidPattern, type Project } from "@/components/projects/model";
+import { careerText, currentTime, dealStatusLabel, formatDate, money, projectTypeLabels, remainingText, uuidPattern, type Project } from "@/components/projects/model";
 import {
-  buttonClass, dangerButtonClass, Notice, PageShell, PreviewNotice, ProjectCard, SkillTags, StatusBadge, subButtonClass,
+  buttonClass, dangerButtonClass, Notice, PageShell, PhaseBadge, PreviewNotice, ProjectCard, SkillTags, subButtonClass,
 } from "@/components/projects/ui";
 import { closeProject, toggleBookmark } from "@/app/projects/actions";
 
@@ -42,17 +42,15 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
 
       <div className="grid gap-8 lg:grid-cols-[1fr_20rem]">
         <article>
-          <div className="flex flex-wrap items-center gap-2">
-            {project.status === "cancelled" ? (
-              <span className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-800">취소</span>
-            ) : (
-              <StatusBadge status={project.display_status} />
-            )}
+          <div className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
             <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800">{projectTypeLabels[project.project_type]}</span>
-            <span className="text-sm text-slate-500">{project.category}</span>
-            <span className="text-sm text-slate-500">· 등록 {formatDate(project.created_at)}</span>
+            <span>{project.category}</span>
+            <span>· 등록 {formatDate(project.created_at)}</span>
           </div>
           <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight">{project.title}</h1>
+          <div className="mt-3">
+            <PhaseBadge label={project.status === "cancelled" ? "취소" : dealStatusLabel(project, now)} size="lg" />
+          </div>
 
           <dl className="mt-6 grid gap-4 rounded-xl bg-slate-50 p-5 sm:grid-cols-2">
             <Fact label="예산" value={money(project.budget)} />
