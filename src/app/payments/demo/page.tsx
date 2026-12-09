@@ -10,7 +10,7 @@ export default function PaymentDemoPage() {
       <ol className="mt-6 list-decimal space-y-3 pl-5 text-sm leading-6">
         <li><Link className="underline" href="/contracts">내 계약</Link>에서 양쪽 서명이 끝난 계약을 엽니다.</li>
         <li>결제 화면에서 금액을 확인합니다. 브라우저가 보낸 금액은 쓰지 않고, 계약에 적힌 금액만 승인합니다.</li>
-        <li>결제가 보관되면 프리랜서가 납품 요청을 누릅니다.</li>
+        <li>결제가 보관되면 프리랜서가 작업 완료 보고를 누릅니다.</li>
         <li>의뢰인이 완료 승인을 누르면 정산 금액이 확정됩니다. 실제 계좌 송금은 하지 않습니다.</li>
         <li>양쪽이 <Link className="underline" href="/reviews">이용후기</Link>에 보이는 리뷰를 한 번씩 씁니다.</li>
       </ol>

@@ -12,7 +12,7 @@ const GROUPS = [
   { id: "all", label: "전체" },
   { id: "apply", label: "지원" },
   { id: "contract", label: "계약" },
-  { id: "pay", label: "결제·납품" },
+  { id: "pay", label: "결제·완료" },
   { id: "review", label: "평가" },
 ] as const;
 

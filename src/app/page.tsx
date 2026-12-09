@@ -20,7 +20,7 @@ const EXPERTISE = [
 const STEPS = [
   { number: "01", title: "필요한 일을 알려주세요", text: "프로젝트의 내용과 예산을 등록해 주세요. 함께할 파트너를 찾는 첫걸음입니다.", icon: FileCheck2 },
   { number: "02", title: "함께할 파트너를 만나세요", text: "지원서와 프로필을 비교하고, 우리 프로젝트에 맞는 전문가를 선택하세요.", icon: UsersRound },
-  { number: "03", title: "완성까지 함께 나아가세요", text: "금액 합의와 계약부터 납품, 완료 승인까지. 일의 모든 단계를 이어갑니다.", icon: Handshake },
+  { number: "03", title: "완성까지 함께 나아가세요", text: "금액 합의와 계약부터 작업 완료 보고, 완료 승인까지. 일의 모든 단계를 이어갑니다.", icon: Handshake },
 ];
 
 export default function Home() {
@@ -46,7 +46,7 @@ export default function Home() {
     <section className="wb-home-trustStrip" aria-label="WorkBridge에서 이어지는 경험">
       <div><BadgeCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>전문성을 발견하는 연결</strong><span>프로필과 포트폴리오로 알아가세요</span></p></div>
       <div><FileCheck2 size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>같은 이해에서 시작하는 계약</strong><span>금액을 합의하고 전자 서명으로 약속해요</span></p></div>
-      <div><ShieldCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>완료까지 이어지는 과정</strong><span>납품부터 승인, 리뷰까지 한곳에서</span></p></div>
+      <div><ShieldCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>완료까지 이어지는 과정</strong><span>작업 완료 보고부터 승인, 리뷰까지 한곳에서</span></p></div>
     </section>
 
     <section className="wb-home-expertiseSection" aria-labelledby="expertise-title">
@@ -70,7 +70,7 @@ export default function Home() {
 
     <section className="wb-home-connectionSection" aria-labelledby="connection-title">
       <div className="wb-home-connectionVisual"><Image src="/images/home/collaboration.jpg" alt="전문가들이 함께 일하는 공간" fill sizes="(max-width: 800px) 100vw, 50vw" />
-        <div className="wb-home-journeyCard"><p>프로젝트의 모든 순간을 함께</p>{["나에게 맞는 파트너 발견", "조건 합의와 전자 계약", "납품과 완료 승인"].map((text, i) => <div key={text}><span><Check size={12} aria-hidden="true" /></span>{text}<small>0{i + 1}</small></div>)}</div>
+        <div className="wb-home-journeyCard"><p>프로젝트의 모든 순간을 함께</p>{["나에게 맞는 파트너 발견", "조건 합의와 전자 계약", "작업 완료 보고와 완료 승인"].map((text, i) => <div key={text}><span><Check size={12} aria-hidden="true" /></span>{text}<small>0{i + 1}</small></div>)}</div>
       </div>
       <div className="wb-home-connectionCopy"><p className="wb-home-eyebrow">ONE BRIDGE. EVERY STEP.</p><h2 id="connection-title">시작은 아이디어로.<br />완성은 함께.</h2><p>새로운 서비스를 만들고 싶은 팀도,<br />더 큰 도전을 찾는 프리랜서도.<br />서로의 가능성을 발견하고, 다음을 만들어가세요.</p><div className="wb-home-connectionLinks"><Link href="/projects/new">프로젝트를 맡기고 싶어요 <ArrowUpRight size={18} aria-hidden="true" /></Link><Link href="/projects">함께 일하고 싶어요 <ArrowUpRight size={18} aria-hidden="true" /></Link></div></div>
     </section>

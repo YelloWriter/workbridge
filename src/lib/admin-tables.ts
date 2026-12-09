@@ -23,7 +23,7 @@ const PROJECT_STATUS = [
   ["closed", "모집 마감"],
   ["contract_pending", "계약 대기"],
   ["in_progress", "작업 중"],
-  ["delivered", "납품 요청"],
+  ["delivered", "완료 승인 대기"],
   ["completed", "완료"],
   ["cancelled", "취소"],
 ].map(([value, label]) => ({ value, label }));
