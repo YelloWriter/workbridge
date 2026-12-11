@@ -8,6 +8,8 @@ import type { StoredBlueprint } from "@/components/studio/blueprint-schema";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+export const maxDuration = 60;
+
 export default function BlueprintDetailPage({
   params,
 }: {

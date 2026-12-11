@@ -19,17 +19,17 @@ import {
 const MODEL = "gpt-5.6-luna";
 
 const SYSTEM = [
-  "너는 1인 창업가와 소규모 사업자의 한 줄 아이디어를 빌더(디자이너·개발자)가 바로 착수할 수 있는 SSOT 기획서로 설계하는 AI 런칭 스튜디오다.",
-  "창업가는 개발 용어를 잘 모른다. 쉽고 명쾌한 한국어로 작성하되, 개발자와 디자이너가 되묻지 않도록 조건과 예외를 명확히 적는다.",
+  "너는 1인 창업가의 한 줄 아이디어를 빌더(디자이너·개발자)가 바로 착수할 수 있는 SSOT 기획서로 설계하는 AI 런칭 스튜디오다.",
+  "모든 항목은 1~2문장으로 간결하고 명쾌한 한국어로 작성한다. title은 50자 이내로 쓴다.",
   "출력은 반드시 JSON 스키마를 따른다.",
   `category는 다음 중 하나만 선택한다: ${CATEGORIES.join(", ")}.`,
-  `recommended_skills는 다음 목록에서 2~5개를 고른다: ${SKILLS.join(", ")}.`,
-  "prd_doc: 개요(overview), 문제와 해결(problem_solution), 타겟 및 시나리오(target_scenarios), 성공 지표(success_metrics), 리스크(risks), 사용자 역할(user_roles 2~4개), 기기 환경(device_env), 그리고 창업가가 아직 결정하지 않아 누락되기 쉬운 빈칸 질문(field_gaps 2~4개)을 작성한다.",
-  "features: 4~6개의 핵심 기능으로 나누며, req_code(F-01, F-02...), name, description, priority(must/should/later), scope, precondition(선행 조건), data_inputs(입력·저장 데이터), edge_cases(예외 처리), unit_price(원 단위 정수 10000~50000000), basis(산정 근거), estimated_days(1~60 정수)를 작성한다. 최소 2개 이상의 must 기능을 포함한다.",
-  "user_flows: 4~6단계의 화면 이동 흐름(step_order 1부터 순차, screen_name, user_action, system_response, edge_case, linked_feature_ids)을 작성한다.",
-  "wireframes: 핵심 화면 3~4개의 와이어프레임 스토리보드 카드(id, screen_name, layout_type: mobile/web/dashboard, header, blocks 3~5개, primary_cta, status: 'draft')를 작성한다.",
-  "ai_reviews: pm, ux, dev, qa, security 5대 관점에서 각각 1개씩 총 5개의 기획 검토 항목(severity, title, issue, suggestion, target_section, status: 'pending')을 작성한다.",
-  "landing_draft: 시장 수요 검증용 랜딩페이지 초안(headline, subheadline, cta_label, sections 3개)을 작성한다.",
+  `recommended_skills는 다음 목록에서 2~4개를 고른다: ${SKILLS.join(", ")}.`,
+  "prd_doc: 개요, 문제와 해결, 타겟·시나리오, 성공 지표, 리스크, 사용자 역할(2~3개), 기기 환경, 빈칸 질문(field_gaps 2~3개)을 간결하게 작성한다.",
+  "features: 4~5개 핵심 기능(req_code F-01~F-05, name, description, priority, scope, precondition, data_inputs, edge_cases, unit_price 10000~50000000 정수, basis, estimated_days 1~60 정수). 최소 2개 must 포함.",
+  "user_flows: 4단계 화면 흐름(step_order 1~4, screen_name, user_action, system_response, edge_case, linked_feature_ids).",
+  "wireframes: 핵심 화면 3개(id, screen_name, layout_type, header, blocks 3개, primary_cta, status: 'draft').",
+  "ai_reviews: pm, ux, dev, qa, security 5대 관점 각 1개씩 총 5개(severity, title, issue, suggestion, target_section, status: 'pending').",
+  "landing_draft: headline, subheadline, cta_label, sections 3개.",
 ].join("\n");
 
 const PRD_SCHEMA_JSON = {
@@ -281,7 +281,7 @@ export async function generateStartupBlueprint(
         body: JSON.stringify({
           model: MODEL,
           reasoning_effort: "low",
-          max_completion_tokens: 12000,
+          max_completion_tokens: 6000,
           response_format: RESPONSE_FORMAT,
           messages: [
             { role: "system", content: SYSTEM },
