@@ -47,42 +47,82 @@ async function HistoryContent() {
     : { data: [] };
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-4 py-12">
-      <h1 className="text-2xl font-semibold">{freelancer ? "내 정산 내역" : "내 결제 내역"}</h1>
-      {!freelancer && <p className="mt-2 text-sm text-slate-600">
-        <Link href="/payments/refund" className="underline">환불</Link>
-        {" · "}
-        <Link href="/payments/tax-invoice" className="underline">세금계산서</Link>
-      </p>}
-      {freelancer && <p className="mt-2 text-sm text-slate-600">수수료를 제외한 정산 금액을 확인하세요. 시연에서는 실제 계좌 송금은 하지 않습니다. <Link href="/contracts" className="underline">내 계약 보기</Link></p>}
-      <ul className="mt-6 space-y-3">
-        {(payments ?? []).length === 0 && <li className="text-sm text-slate-500">{freelancer ? "아직 정산 내역이 없습니다." : "아직 결제가 없습니다."}</li>}
-        {(payments ?? []).map((payment) => (
-          <li key={payment.id} className="rounded-lg border border-slate-200 p-4 text-sm">
-            <Link href={freelancer ? `/contracts/${payment.contract_id}` : `/payments/${payment.contract_id}`} className="font-medium underline">{payment.order_id}</Link>
-            <p className="mt-1">{STATUS_LABEL[payment.status] ?? payment.status} · {Number(payment.amount).toLocaleString("ko-KR")}원</p>
-            <p className="text-slate-500">수수료 {Number(payment.fee_amount).toLocaleString("ko-KR")}원 · 정산 {Number(payment.payout_amount).toLocaleString("ko-KR")}원</p>
-            <ul className="mt-2 space-y-1 text-xs text-slate-600">
-              {(parts ?? []).filter((part) => part.payment_id === payment.id).map((part) => (
-                <li key={part.id}>부분 정산 {Number(part.amount).toLocaleString("ko-KR")}원 · {part.note}</li>
-              ))}
-            </ul>
-            {!freelancer && (payment.status === "paid" || payment.status === "paid_out") && <PartForm paymentId={payment.id} />}
-            {(payment.status === "paid" || payment.status === "paid_out") && (
-              <p className="mt-2 text-xs">
-                <Link href={`/contracts/${payment.contract_id}/workspace`} className="font-medium text-teal-800 underline">
-                  {payment.status === "paid_out"
-                    ? "체크포인트 보드 · 작업 로그(7일) / 작업물(30일) 백업"
-                    : "체크포인트 보드 열기"}
-                </Link>
-              </p>
-            )}
-            {payment.status === "paid_out" && (reviewed.has(payment.contract_id)
-              ? <p className="mt-2 text-xs text-slate-500">리뷰를 작성했습니다.</p>
-              : <p className="mt-2"><Link href={`/reviews/new/${payment.contract_id}`} className="underline">리뷰 작성</Link></p>)}
-          </li>
-        ))}
-      </ul>
+    <main className="mx-auto w-full max-w-4xl px-5 py-10 sm:py-14">
+      <div className="mb-8 border-b border-wb-line pb-6">
+        <p className="mb-2 inline-flex rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-coral">WorkBridge</p>
+        <h1 className="text-2xl font-bold tracking-tight text-wb-ink sm:text-3xl">{freelancer ? "내 정산 내역" : "내 결제 내역"}</h1>
+        {!freelancer && (
+          <p className="mt-2.5 flex flex-wrap gap-3 text-sm text-wb-muted">
+            <Link href="/payments/refund" className="font-semibold text-wb-coral hover:underline">환불 요청</Link>
+            <span>·</span>
+            <Link href="/payments/tax-invoice" className="font-semibold text-wb-coral hover:underline">세금계산서</Link>
+          </p>
+        )}
+        {freelancer && (
+          <p className="mt-2.5 text-sm text-wb-muted">
+            수수료 10%를 제외한 확정 정산 금액과 체크포인트 보드 백업 기한을 확인하세요.{" "}
+            <Link href="/contracts" className="font-semibold text-wb-coral underline">내 계약 보기</Link>
+          </p>
+        )}
+      </div>
+
+      {(payments ?? []).length === 0 ? (
+        <div className="wb-surface p-8 text-center">
+          <p className="text-base font-bold text-wb-ink">
+            {freelancer ? "아직 정산 내역이 없어요." : "아직 결제 내역이 없어요."}
+          </p>
+          <p className="mt-1.5 text-sm text-wb-muted">
+            {freelancer
+              ? "프로젝트에 지원해 계약을 체결하면 에스크로 보관 및 정산 내역이 여기에 표시돼요."
+              : "AI 런칭 스튜디오에서 프로젝트를 열고 계약을 체결하면 안전하게 에스크로 결제를 진행할 수 있어요."}
+          </p>
+          <div className="mt-5">
+            <Link
+              href={freelancer ? "/projects" : "/studio"}
+              className="inline-flex rounded-full bg-wb-coral px-5 py-2.5 text-xs font-semibold text-white hover:bg-wb-coral-hover"
+            >
+              {freelancer ? "모집 중인 프로젝트 찾기" : "AI 런칭 스튜디오 시작하기"}
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <ul className="grid gap-4 md:grid-cols-2">
+          {(payments ?? []).map((payment) => (
+            <li key={payment.id} className="wb-card flex flex-col justify-between p-5 text-sm">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <Link href={freelancer ? `/contracts/${payment.contract_id}` : `/payments/${payment.contract_id}`} className="font-bold text-wb-ink hover:text-wb-coral underline">
+                    {payment.order_id}
+                  </Link>
+                  <span className="rounded-full bg-wb-cream px-2.5 py-0.5 text-xs font-semibold text-wb-coral">
+                    {STATUS_LABEL[payment.status] ?? payment.status}
+                  </span>
+                </div>
+                <p className="mt-2 text-lg font-bold text-wb-ink">{Number(payment.amount).toLocaleString("ko-KR")}원</p>
+                <p className="mt-1 text-xs text-wb-muted">수수료 {Number(payment.fee_amount).toLocaleString("ko-KR")}원 · 정산 {Number(payment.payout_amount).toLocaleString("ko-KR")}원</p>
+                <ul className="mt-2 space-y-1 text-xs text-wb-muted">
+                  {(parts ?? []).filter((part) => part.payment_id === payment.id).map((part) => (
+                    <li key={part.id}>부분 정산 {Number(part.amount).toLocaleString("ko-KR")}원 · {part.note}</li>
+                  ))}
+                </ul>
+                {!freelancer && (payment.status === "paid" || payment.status === "paid_out") && <PartForm paymentId={payment.id} />}
+              </div>
+              <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-wb-line pt-3 text-xs">
+                {(payment.status === "paid" || payment.status === "paid_out") && (
+                  <Link href={`/contracts/${payment.contract_id}/workspace`} className="font-semibold text-wb-coral underline">
+                    {payment.status === "paid_out"
+                      ? "작업 로그(7일) · 작업물(30일) 백업"
+                      : "체크포인트 보드 열기"}
+                  </Link>
+                )}
+                {payment.status === "paid_out" && (reviewed.has(payment.contract_id)
+                  ? <span className="text-wb-muted">리뷰 작성 완료</span>
+                  : <Link href={`/reviews/new/${payment.contract_id}`} className="font-semibold text-wb-ink underline">리뷰 작성</Link>)}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
     </main>
   );
 }

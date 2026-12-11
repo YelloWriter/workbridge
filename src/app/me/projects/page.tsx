@@ -61,7 +61,20 @@ async function MyProjects() {
     <>
       {preview && <PreviewNotice />}
       {projects.length === 0 ? (
-        <Notice>아직 등록한 프로젝트가 없어요. <Link href="/projects/new" className="underline">첫 프로젝트 등록하기</Link></Notice>
+        <div className="wb-surface p-8 text-center">
+          <p className="text-base font-bold text-wb-ink">아직 등록한 프로젝트가 없어요.</p>
+          <p className="mt-1.5 text-sm text-wb-muted">
+            기획서가 없어도 괜찮아요. AI 런칭 스튜디오에서 한 줄 아이디어로 1분 만에 기획서와 예상 견적을 뽑아 바로 프로젝트를 열 수 있어요.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <Link href="/studio" className="rounded-full bg-wb-coral px-5 py-2.5 text-xs font-semibold text-white hover:bg-wb-coral-hover">
+              AI 런칭 스튜디오로 시작하기
+            </Link>
+            <Link href="/projects/new" className="rounded-full border border-wb-line bg-white px-5 py-2.5 text-xs font-semibold text-wb-ink hover:bg-wb-cream">
+              직접 프로젝트 등록
+            </Link>
+          </div>
+        </div>
       ) : (
         <div className="space-y-4">
           {projects.map((project) => {

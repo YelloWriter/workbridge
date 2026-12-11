@@ -143,13 +143,14 @@ export type ListParams = {
   page: number;
   target: SearchTarget;
   projectType: ProjectType | "";
+  location: string;
 };
 
 /** 아무 조건 없는 목록 조건 */
 export const BASE_LIST_PARAMS: ListParams = {
   q: "", category: "", skills: [], budgetMin: null, budgetMax: null,
   deadlineFrom: "", deadlineTo: "", status: "", sort: "latest", page: 1,
-  target: "all", projectType: "",
+  target: "all", projectType: "", location: "",
 };
 
 type RawParams = Record<string, string | string[] | undefined>;
@@ -179,6 +180,7 @@ export function parseListParams(raw: RawParams): ListParams {
   const page = toInt(first(raw.page)) ?? 1;
   const target = first(raw.target) ?? "all";
   const projectType = first(raw.type) ?? "";
+  const rawLocation = first(raw.location) ?? "";
   return {
     q: (first(raw.q) ?? "").trim().slice(0, 100),
     category: (CATEGORIES as readonly string[]).includes(category) ? category : "",
@@ -192,6 +194,7 @@ export function parseListParams(raw: RawParams): ListParams {
     page: Math.min(Math.max(page, 1), 1000),
     target: target === "title" || target === "skills" || target === "description" ? target : "all",
     projectType: projectType === "outsourcing" || projectType === "term" ? projectType : "",
+    location: (LOCATIONS as readonly string[]).includes(rawLocation) ? rawLocation : "",
   };
 }
 
@@ -203,6 +206,7 @@ export function listHref(params: ListParams, overrides: Partial<ListParams> = {}
   if (p.target !== "all") query.set("target", p.target);
   if (p.projectType) query.set("type", p.projectType);
   if (p.category) query.set("category", p.category);
+  if (p.location) query.set("location", p.location);
   for (const s of p.skills) query.append("skills", s);
   if (p.budgetMin !== null) query.set("budget_min", String(p.budgetMin));
   if (p.budgetMax !== null) query.set("budget_max", String(p.budgetMax));
@@ -217,7 +221,7 @@ export function listHref(params: ListParams, overrides: Partial<ListParams> = {}
 
 /** 활성화된 필터 개수 (검색어·정렬·페이지는 제외) */
 export function activeFilterCount(p: ListParams) {
-  return [p.projectType, p.category, p.skills.length, p.budgetMin !== null, p.budgetMax !== null, p.deadlineFrom, p.deadlineTo, p.status].filter(Boolean).length;
+  return [p.projectType, p.category, p.location, p.skills.length, p.budgetMin !== null, p.budgetMax !== null, p.deadlineFrom, p.deadlineTo, p.status].filter(Boolean).length;
 }
 
 // ---------- 날짜·금액 (한국 시간 기준) ----------
