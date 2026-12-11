@@ -4,6 +4,9 @@ import { CATEGORIES, SKILLS } from "@/lib/constants";
 export type LaunchPack = "custom" | "landing_1w" | "web_mvp_3w" | "app_launch_4w";
 export type PackStage = "single" | "design" | "development";
 export type FeaturePriority = "must" | "should" | "later";
+export type WireframeStatus = "draft" | "confirmed" | "rejected";
+export type ReviewPerspective = "pm" | "ux" | "dev" | "qa" | "security";
+export type ReviewDecision = "pending" | "approved" | "discarded";
 
 export const LAUNCH_PACKS: {
   id: LaunchPack;
@@ -66,15 +69,78 @@ export const PRIORITY_LABELS: Record<FeaturePriority, string> = {
   later: "Later (다음 버전)",
 };
 
+export const PERSPECTIVE_LABELS: Record<ReviewPerspective, string> = {
+  pm: "사업 · PM",
+  ux: "UX · 디자인",
+  dev: "개발 · 아키텍처",
+  qa: "QA · 예외 처리",
+  security: "보안 · 개인정보",
+};
+
 export const featureSchema = z.object({
   id: z.string().min(1).max(40),
+  req_code: z.string().trim().max(24).optional(),
   name: z.string().trim().min(1).max(80),
   description: z.string().trim().min(1).max(400),
   priority: z.enum(["must", "should", "later"]),
-  scope: z.string().trim().min(1).max(200),
+  scope: z.string().trim().min(1).max(240),
+  precondition: z.string().trim().max(240).optional(),
+  data_inputs: z.string().trim().max(240).optional(),
+  edge_cases: z.string().trim().max(300).optional(),
   unit_price: z.number().int().min(10000).max(500000000),
   basis: z.string().trim().min(1).max(300),
   estimated_days: z.number().int().min(1).max(180),
+});
+
+export const prdFieldGapSchema = z.object({
+  id: z.string().min(1).max(40),
+  field: z.string().trim().min(1).max(60),
+  question: z.string().trim().min(2).max(240),
+  suggestion: z.string().trim().min(2).max(240),
+  resolved: z.boolean().optional(),
+});
+
+export const prdDocSchema = z.object({
+  overview: z.string().trim().min(5).max(1200),
+  problem_solution: z.string().trim().min(5).max(1200),
+  target_scenarios: z.string().trim().min(5).max(1200),
+  success_metrics: z.string().trim().min(5).max(800),
+  risks: z.string().trim().min(5).max(800),
+  user_roles: z.array(z.string().trim().min(1).max(60)).min(1).max(6),
+  device_env: z.string().trim().min(2).max(120),
+  field_gaps: z.array(prdFieldGapSchema).max(8).default([]),
+  approved_notes: z.array(z.string().trim().min(1).max(400)).max(20).optional(),
+});
+
+export const userFlowStepSchema = z.object({
+  id: z.string().min(1).max(40),
+  step_order: z.number().int().min(1).max(20),
+  screen_name: z.string().trim().min(1).max(80),
+  user_action: z.string().trim().min(2).max(240),
+  system_response: z.string().trim().min(2).max(240),
+  edge_case: z.string().trim().min(2).max(240),
+  linked_feature_ids: z.array(z.string().min(1).max(40)).max(6).default([]),
+});
+
+export const wireframeCardSchema = z.object({
+  id: z.string().min(1).max(40),
+  screen_name: z.string().trim().min(1).max(80),
+  layout_type: z.enum(["mobile", "web", "dashboard"]),
+  header: z.string().trim().min(1).max(120),
+  blocks: z.array(z.string().trim().min(1).max(160)).min(2).max(6),
+  primary_cta: z.string().trim().min(1).max(60),
+  status: z.enum(["draft", "confirmed", "rejected"]).default("draft"),
+});
+
+export const aiReviewItemSchema = z.object({
+  id: z.string().min(1).max(40),
+  perspective: z.enum(["pm", "ux", "dev", "qa", "security"]),
+  severity: z.enum(["high", "medium", "low"]),
+  title: z.string().trim().min(2).max(100),
+  issue: z.string().trim().min(5).max(360),
+  suggestion: z.string().trim().min(5).max(360),
+  target_section: z.string().trim().min(1).max(60),
+  status: z.enum(["pending", "approved", "discarded"]).default("pending"),
 });
 
 export const landingDraftSchema = z.object({
@@ -99,9 +165,18 @@ export const blueprintPayloadSchema = z.object({
   recommended_skills: z.array(z.string().trim().min(1).max(40)).min(1).max(8),
   landing_draft: landingDraftSchema,
   features: z.array(featureSchema).min(3).max(12),
+  prd_doc: prdDocSchema.optional(),
+  user_flows: z.array(userFlowStepSchema).max(12).optional(),
+  wireframes: z.array(wireframeCardSchema).max(8).optional(),
+  ai_reviews: z.array(aiReviewItemSchema).max(10).optional(),
 });
 
 export type BlueprintFeature = z.infer<typeof featureSchema>;
+export type PrdFieldGap = z.infer<typeof prdFieldGapSchema>;
+export type PrdDoc = z.infer<typeof prdDocSchema>;
+export type UserFlowStep = z.infer<typeof userFlowStepSchema>;
+export type WireframeCard = z.infer<typeof wireframeCardSchema>;
+export type AiReviewItem = z.infer<typeof aiReviewItemSchema>;
 export type LandingDraft = z.infer<typeof landingDraftSchema>;
 export type BlueprintDraft = z.infer<typeof blueprintPayloadSchema>;
 
@@ -116,6 +191,10 @@ export type StoredBlueprint = {
   recommended_skills: string[];
   landing_draft: LandingDraft;
   features: BlueprintFeature[];
+  prd_doc?: PrdDoc | null;
+  user_flows?: UserFlowStep[] | null;
+  wireframes?: WireframeCard[] | null;
+  ai_reviews?: AiReviewItem[] | null;
   total_amount: number;
   estimated_days: number;
   created_at: string;
@@ -150,9 +229,13 @@ export function parseBlueprintDraft(raw: unknown):
   if (!parsed.success) return { ok: false };
   const value = parsed.data;
   const hasMust = value.features.some((f) => f.priority === "must");
-  const features = hasMust
+  const features = (hasMust
     ? value.features
-    : value.features.map((f, idx) => (idx === 0 ? { ...f, priority: "must" as const } : f));
+    : value.features.map((f, idx) => (idx === 0 ? { ...f, priority: "must" as const } : f))
+  ).map((f, idx) => ({
+    ...f,
+    req_code: f.req_code?.trim() || `F-${String(idx + 1).padStart(2, "0")}`,
+  }));
   const { totalAmount, totalDays } = summarizeBlueprint(features);
   return {
     ok: true,
@@ -172,13 +255,98 @@ export function formatBlueprintForProject(blueprint: StoredBlueprint): string {
     blueprint.summary,
     "",
     `[런칭 팩] ${LAUNCH_PACK_LABELS[blueprint.launch_pack]} · 예상 개발 기간 약 ${blueprint.estimated_days}일`,
-    "",
-    "[핵심 기능 및 우선순위]",
   ];
+  if (blueprint.prd_doc && blueprint.prd_doc.problem_solution) {
+    lines.push("", "[문제와 해결]", blueprint.prd_doc.problem_solution);
+    if (blueprint.prd_doc.device_env) {
+      lines.push(`[기기 환경] ${blueprint.prd_doc.device_env}`);
+    }
+  }
+  lines.push("", "[핵심 기능 및 우선순위]");
   for (const f of blueprint.features) {
+    const code = f.req_code ? `${f.req_code} ` : "";
     lines.push(
-      `- [${f.priority.toUpperCase()}] ${f.name} (${f.unit_price.toLocaleString("ko-KR")}원 · 약 ${f.estimated_days}일): ${f.scope}`
+      `- [${f.priority.toUpperCase()}] ${code}${f.name} (${f.unit_price.toLocaleString("ko-KR")}원 · 약 ${f.estimated_days}일): ${f.scope}`
     );
+    if (f.edge_cases) {
+      lines.push(`  · 예외 처리: ${f.edge_cases}`);
+    }
   }
   return lines.join("\n").slice(0, 4900);
+}
+
+export function formatBlueprintMarkdown(blueprint: StoredBlueprint): string {
+  const lines: string[] = [
+    `# ${blueprint.title}`,
+    "",
+    `> WorkBridge AI 런칭 스튜디오 SSOT 기획서 · ${LAUNCH_PACK_LABELS[blueprint.launch_pack]} · 예상 견적 ${blueprint.total_amount.toLocaleString("ko-KR")}원 · 예상 기간 약 ${blueprint.estimated_days}일`,
+    "",
+    "## 1. PRD (제품 요구사항 정의)",
+    blueprint.summary,
+  ];
+
+  const prd = blueprint.prd_doc;
+  if (prd && prd.overview) {
+    lines.push(
+      "",
+      `### 제품 개요\n${prd.overview}`,
+      "",
+      `### 문제와 해결 방안\n${prd.problem_solution}`,
+      "",
+      `### 타겟 및 핵심 시나리오\n${prd.target_scenarios}`,
+      "",
+      `### 성공 지표\n${prd.success_metrics}`,
+      "",
+      `### 리스크 및 대응\n${prd.risks}`,
+      "",
+      `- **사용자 역할**: ${prd.user_roles.join(", ")}`,
+      `- **대상 기기/환경**: ${prd.device_env}`
+    );
+    if (prd.approved_notes && prd.approved_notes.length > 0) {
+      lines.push("", "### 승인된 AI 보완 결정 사항");
+      for (const note of prd.approved_notes) lines.push(`- ${note}`);
+    }
+  }
+
+  lines.push("", "## 2. 기능명세서 (R-/F- 체계 & 견적 근거)");
+  for (const f of blueprint.features) {
+    const code = f.req_code ? `${f.req_code} ` : "";
+    lines.push(
+      "",
+      `### [${f.priority.toUpperCase()}] ${code}${f.name}`,
+      `- 설명: ${f.description}`,
+      `- 개발 범위: ${f.scope}`,
+      ...(f.precondition ? [`- 선행 조건: ${f.precondition}`] : []),
+      ...(f.data_inputs ? [`- 데이터/입력: ${f.data_inputs}`] : []),
+      ...(f.edge_cases ? [`- 예외 처리: ${f.edge_cases}`] : []),
+      `- 예상 견적: ${f.unit_price.toLocaleString("ko-KR")}원 (약 ${f.estimated_days}일) — ${f.basis}`
+    );
+  }
+
+  const flows = blueprint.user_flows ?? [];
+  if (flows.length > 0) {
+    lines.push("", "## 3. 유저플로우 (화면 이동 흐름)");
+    for (const step of flows) {
+      lines.push(
+        `${step.step_order}. **${step.screen_name}** — 사용자 행동: ${step.user_action} → 시스템 응답: ${step.system_response} (예외: ${step.edge_case})`
+      );
+    }
+  }
+
+  const wfs = blueprint.wireframes ?? [];
+  if (wfs.length > 0) {
+    lines.push("", "## 4. 와이어프레임 스토리보드");
+    for (const wf of wfs) {
+      const st = wf.status === "confirmed" ? "확정됨" : wf.status === "rejected" ? "수정 필요" : "초안";
+      lines.push(
+        "",
+        `### ${wf.screen_name} (${wf.layout_type} · ${st})`,
+        `- 상단 헤더: ${wf.header}`,
+        `- 구성 블록: ${wf.blocks.join(" / ")}`,
+        `- 핵심 CTA: ${wf.primary_cta}`
+      );
+    }
+  }
+
+  return lines.join("\n");
 }
