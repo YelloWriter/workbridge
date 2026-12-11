@@ -59,8 +59,11 @@
 alter table public.projects
   add column if not exists launch_pack text not null default 'custom'
     check (launch_pack in ('custom', 'landing_1w', 'web_mvp_3w', 'app_launch_4w')),
+  add column if not exists pack_stage text not null default 'single'
+    check (pack_stage in ('single', 'design', 'development')),
   add column if not exists blueprint_id uuid references public.project_blueprints(id);
 ```
+- 2-빌더 릴레이 런칭 팩(`web_mvp_3w`, `app_launch_4w` 등) 등록 시 Track A는 같은 `blueprint_id`를 공유하는 `pack_stage = 'design'` 프로젝트(예산 비율 기본 30%, 조정 가능)와 `pack_stage = 'development'` 프로젝트(예산 비율 기본 70%) 2건을 한 번에 생성한다.
 
 #### RLS 정책 (`project_blueprints`)
 - `SELECT`: `deleted_at is null and (author_id = (select auth.uid()) or exists (select 1 from public.projects p where p.blueprint_id = project_blueprints.id and p.deleted_at is null))`
@@ -141,7 +144,10 @@ alter table public.projects
 | `decide_contract_report(p_report_id, p_confirm boolean, p_feedback text)` | 해당 계약 의뢰인 | `pending_confirm` 보고를 `confirmed` 또는 `revision_requested`로 확정 + 프리랜서에게 `report_confirmed` 알림 | `REPORT_NOT_FOUND`, `CLIENT_REQUIRED`, `REPORT_ALREADY_DECIDED` |
 | `seed_contract_checklists(p_contract_id)` | 계약 당사자 | 체크리스트가 비어 있을 때 1회만 `projects.blueprint_id`의 `must` 기능 + 기본 런칭 검수 4항목 삽입 (멱등) | `CONTRACT_NOT_FOUND`, `NOT_CONTRACT_PARTY` |
 | `toggle_contract_checklist(p_item_id)` | 계약 당사자 | 프리랜서는 `freelancer_checked_at`, 의뢰인은 `client_checked_at` 토글 | `ITEM_NOT_FOUND`, `NOT_CONTRACT_PARTY`, `DEAL_ALREADY_DONE` |
-| `register_contract_deliverable(p_contract_id, p_file_name, p_storage_path, p_byte_size, p_note)` | 해당 계약 프리랜서 | 업로드된 작업물 메타데이터 기록 + 의뢰인에게 `deliverable_uploaded` 알림 | `CONTRACT_NOT_FOUND`, `FREELANCER_REQUIRED`, `PROJECT_NOT_ACTIVE`, `INVALID_INPUT` |
+| `register_contract_deliverable(p_contract_id, p_file_name, p_storage_path, p_byte_size, p_note)` | 해당 계약 빌더 | 업로드된 작업물 메타데이터 기록 + 창업가에게 `deliverable_uploaded` 알림 | `CONTRACT_NOT_FOUND`, `FREELANCER_REQUIRED`, `PROJECT_NOT_ACTIVE`, `INVALID_INPUT` |
+| `handoff_design_to_development(p_design_contract_id, p_handoff_url, p_handoff_note)` | 해당 디자인 계약 창업가 | `pack_stage = 'design'` 계약의 완료 승인(`approve_delivery`) 처리 후, 같은 `blueprint_id`의 `pack_stage = 'development'` 프로젝트/계약에 확정 디자인 링크·산출물을 연결하고 개발자 빌더에게 `design_handed_off` 알림 발송 | `CONTRACT_NOT_FOUND`, `CLIENT_REQUIRED`, `NOT_DESIGN_STAGE`, `PROJECT_NOT_DELIVERED` |
+
+- **개발자 체크포인트 보드 디자인 연동**: `pack_stage = 'development'` 계약의 `/contracts/[id]/workspace`를 열 때, 같은 `blueprint_id`의 `pack_stage = 'design'` 계약에서 확정된 최종 작업물(`contract_deliverables`)과 핸드오프 링크(`handoff_url`)를 상단 **`확정된 디자인 산출물`** 카드로 자동 노출한다(개발자 빌더에게 읽기 전용 서명 URL 발급 허용).
 
 ### 3.3 작업 로그 다운로드 및 7일/30일 만료 크론 명세 (Track B)
 1. **`GET /api/contracts/[id]/logs?format=md|json`**:
