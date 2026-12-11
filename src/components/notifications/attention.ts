@@ -10,6 +10,9 @@ const ACTION_TYPES = new Set([
   "delivery_requested",
   "review_requested",
   "extension_requested",
+  "report_submitted",
+  "design_handed_off",
+  "retention_expiring",
 ]);
 
 export function needsMyAction(note: { type: string; title: string; body: string }) {

@@ -68,6 +68,15 @@ async function HistoryContent() {
               ))}
             </ul>
             {!freelancer && (payment.status === "paid" || payment.status === "paid_out") && <PartForm paymentId={payment.id} />}
+            {(payment.status === "paid" || payment.status === "paid_out") && (
+              <p className="mt-2 text-xs">
+                <Link href={`/contracts/${payment.contract_id}/workspace`} className="font-medium text-teal-800 underline">
+                  {payment.status === "paid_out"
+                    ? "체크포인트 보드 · 작업 로그(7일) / 작업물(30일) 백업"
+                    : "체크포인트 보드 열기"}
+                </Link>
+              </p>
+            )}
             {payment.status === "paid_out" && (reviewed.has(payment.contract_id)
               ? <p className="mt-2 text-xs text-slate-500">리뷰를 작성했습니다.</p>
               : <p className="mt-2"><Link href={`/reviews/new/${payment.contract_id}`} className="underline">리뷰 작성</Link></p>)}
