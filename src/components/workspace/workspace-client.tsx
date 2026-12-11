@@ -1,7 +1,8 @@
 "use client";
 
 import { useActionState, useState, useTransition } from "react";
-import { CheckCircle2, Clock, Download, ExternalLink, FileUp, Send } from "lucide-react";
+import { CheckCircle2, Clock, Download, ExternalLink, FileUp, Maximize2, Send } from "lucide-react";
+import { DetailModal } from "@/components/ui/detail-modal";
 import { createClient } from "@/lib/supabase/client";
 import {
   decideReportAction,
@@ -266,69 +267,126 @@ export function ReportTimeline({
   reports: ReportItem[];
   isClient: boolean;
 }) {
+  const [selected, setSelected] = useState<ReportItem | null>(null);
+
   if (reports.length === 0) {
     return (
-      <p className="rounded-xl border border-slate-200 bg-slate-50 p-6 text-sm text-slate-600">
+      <p className="wb-surface p-6 text-sm text-wb-muted">
         아직 올라온 진행 보고가 없어요. 빌더가 첫 번째 체크포인트를 올리면 여기서 바로 확인할 수 있어요.
       </p>
     );
   }
   return (
-    <div className="space-y-4">
-      {reports.map((report) => (
-        <article key={report.id} className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="font-semibold text-slate-900">{report.title}</h3>
+    <>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {reports.map((report) => (
+          <article key={report.id} className="wb-card-interactive flex flex-col justify-between p-5">
+            <div>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-medium text-wb-muted">{fmtDate(report.created_at)}</span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                    report.status === "confirmed"
+                      ? "bg-emerald-50 text-emerald-800"
+                      : report.status === "revision_requested"
+                        ? "bg-amber-50 text-amber-800"
+                        : "bg-[#fff4f1] text-wb-coral"
+                  }`}
+                >
+                  {report.status === "confirmed"
+                    ? "방향 확정됨 ✓"
+                    : report.status === "revision_requested"
+                      ? "보완 요청됨"
+                      : "창업가 확인 대기"}
+                </span>
+              </div>
+              <h3 className="mt-2.5 text-base font-bold text-wb-ink">{report.title}</h3>
+              <p className="mt-1.5 line-clamp-3 text-xs leading-5 text-wb-muted">{report.summary}</p>
+              {report.signedImages.length > 0 && !report.media_expired_at && (
+                <p className="mt-2 text-[11px] font-semibold text-wb-coral">
+                  첨부 캡처 {report.signedImages.length}장 포함
+                </p>
+              )}
+            </div>
+
+            <div className="mt-4 flex items-center justify-between gap-2 border-t border-wb-line pt-3">
+              <span className="text-[11px] text-wb-muted">
+                {report.client_feedback ? "피드백 기록됨" : report.decision_prompt ? "확인 질문 있음" : "진행 체크포인트"}
+              </span>
+              <button
+                type="button"
+                onClick={() => setSelected(report)}
+                className="inline-flex items-center gap-1 rounded-full bg-wb-cream px-3 py-1.5 text-xs font-semibold text-wb-ink transition hover:bg-wb-coral hover:text-white"
+              >
+                {isClient && report.status === "pending_confirm" ? "확인 · 확정하기" : "상세 보기"}
+                <Maximize2 size={12} aria-hidden="true" />
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <DetailModal
+        open={Boolean(selected)}
+        onClose={() => setSelected(null)}
+        title={selected?.title ?? ""}
+        subtitle={selected ? fmtDate(selected.created_at) : undefined}
+        badge={
+          selected && (
             <span
-              className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                report.status === "confirmed"
-                  ? "bg-teal-50 text-teal-800"
-                  : report.status === "revision_requested"
+              className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                selected.status === "confirmed"
+                  ? "bg-emerald-50 text-emerald-800"
+                  : selected.status === "revision_requested"
                     ? "bg-amber-50 text-amber-800"
-                    : "bg-slate-100 text-slate-700"
+                    : "bg-[#fff4f1] text-wb-coral"
               }`}
             >
-              {report.status === "confirmed"
-                ? `방향 확정됨 · ${report.confirmed_at ? fmtDate(report.confirmed_at) : ""}`
-                : report.status === "revision_requested"
+              {selected.status === "confirmed"
+                ? `방향 확정됨 · ${selected.confirmed_at ? fmtDate(selected.confirmed_at) : ""}`
+                : selected.status === "revision_requested"
                   ? "보완 요청됨"
                   : "창업가 확인 대기"}
             </span>
+          )
+        }
+      >
+        {selected && (
+          <div className="space-y-4">
+            <div className="wb-card p-4">
+              <p className="whitespace-pre-wrap text-sm leading-6 text-wb-ink">{selected.summary}</p>
+            </div>
+            {selected.decision_prompt && (
+              <p className="wb-surface p-3.5 text-xs text-wb-ink">
+                <strong>확인 요청:</strong> {selected.decision_prompt}
+              </p>
+            )}
+            {selected.media_expired_at ? (
+              <p className="text-xs text-wb-muted">보관 기간(7일)이 지나 첨부 이미지가 서버에서 정리되었어요.</p>
+            ) : (
+              selected.signedImages.length > 0 && (
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {selected.signedImages.map((src, idx) => (
+                    <a key={idx} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-xl border border-wb-line">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={src} alt={`진행 보고 첨부 ${idx + 1}`} className="h-44 w-full object-cover" />
+                    </a>
+                  ))}
+                </div>
+              )
+            )}
+            {selected.client_feedback && (
+              <p className="rounded-2xl border border-[#f8cbc0] bg-[#fff4f1] p-3.5 text-xs text-wb-ink">
+                <strong>창업가 피드백:</strong> {selected.client_feedback}
+              </p>
+            )}
+            {isClient && selected.status === "pending_confirm" && (
+              <ReportDecisionControls contractId={contractId} reportId={selected.id} />
+            )}
           </div>
-          <p className="mt-1 text-xs text-slate-500">{fmtDate(report.created_at)}</p>
-          <p className="mt-3 whitespace-pre-wrap text-sm leading-6 text-slate-800">{report.summary}</p>
-          {report.decision_prompt && (
-            <p className="mt-3 rounded-lg bg-slate-50 p-3 text-xs text-slate-700">
-              <strong>확인 요청:</strong> {report.decision_prompt}
-            </p>
-          )}
-          {report.media_expired_at ? (
-            <p className="mt-3 text-xs text-slate-400">
-              보관 기간(7일)이 지나 첨부 이미지가 서버에서 정리되었어요.
-            </p>
-          ) : (
-            report.signedImages.length > 0 && (
-              <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                {report.signedImages.map((src, idx) => (
-                  <a key={idx} href={src} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-lg border border-slate-200">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={src} alt={`진행 보고 첨부 ${idx + 1}`} className="h-36 w-full object-cover" />
-                  </a>
-                ))}
-              </div>
-            )
-          )}
-          {report.client_feedback && (
-            <p className="mt-3 rounded-lg border border-teal-100 bg-teal-50/50 p-3 text-xs text-teal-950">
-              <strong>창업가 피드백:</strong> {report.client_feedback}
-            </p>
-          )}
-          {isClient && report.status === "pending_confirm" && (
-            <ReportDecisionControls contractId={contractId} reportId={report.id} />
-          )}
-        </article>
-      ))}
-    </div>
+        )}
+      </DetailModal>
+    </>
   );
 }
 

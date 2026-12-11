@@ -13,10 +13,10 @@ import {
 } from "@/components/projects/ui";
 import { closeProject, toggleBookmark } from "@/app/projects/actions";
 import { createClient } from "@/lib/supabase/server";
+import { ProjectDescriptionCard, ProjectFeaturesGrid } from "@/components/projects/project-detail-cards";
 import {
   LAUNCH_PACK_LABELS,
   PACK_STAGE_LABELS,
-  PRIORITY_LABELS,
   type BlueprintFeature,
   type LaunchPack,
   type PackStage,
@@ -93,7 +93,7 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
             <PhaseBadge label={project.status === "cancelled" ? "취소" : dealStatusLabel(project, now)} size="lg" />
           </div>
 
-          <dl className="mt-6 grid gap-4 rounded-xl bg-slate-50 p-5 sm:grid-cols-2">
+          <dl className="wb-surface mt-6 grid gap-4 p-6 sm:grid-cols-2">
             <Fact label="예산" value={money(project.budget)} />
             {project.project_type === "term" ? (
               <>
@@ -103,56 +103,36 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
                 <Fact label="근무 위치" value={project.work_location ?? "-"} />
               </>
             ) : (
-              <Fact label="클라이언트 위치" value={project.client_location ?? "정해 두지 않았어요"} />
+              <Fact label="창업가 위치" value={project.client_location ?? "정해 두지 않았어요"} />
             )}
             <Fact label="지원자" value={`${project.applicant_count}명`} />
             <Fact label="모집 시작" value={formatDate(project.recruit_start_at)} />
             <Fact label="모집 마감" value={`${formatDate(project.recruit_end_at)}${project.display_status === "closed" ? "" : ` · ${remainingText(project.recruit_end_at, now)}`}`} />
             <div className="sm:col-span-2">
-              <dt className="mb-2 text-sm text-slate-500">필요 기술</dt>
-              <dd>{project.skills.length ? <SkillTags skills={project.skills} /> : <span className="text-sm text-slate-600">정해 두지 않았어요</span>}</dd>
+              <dt className="mb-2 text-xs font-semibold text-wb-muted">필요 기술</dt>
+              <dd>{project.skills.length ? <SkillTags skills={project.skills} /> : <span className="text-sm text-wb-muted">정해 두지 않았어요</span>}</dd>
             </div>
           </dl>
 
-          <section className="mt-8">
-            <h2 className="text-lg font-semibold">프로젝트 설명</h2>
-            <p className="mt-3 whitespace-pre-wrap break-words leading-7 text-slate-800">{project.description}</p>
-          </section>
+          <ProjectDescriptionCard title={project.title} description={project.description} />
 
-          {blueprintFeatures.length > 0 && (
-            <section className="mt-8 rounded-xl border border-slate-200 bg-slate-50/70 p-5">
-              <h2 className="text-lg font-semibold text-slate-900">이번 출시에서 만들 핵심 기능</h2>
-              <ul className="mt-3 space-y-2.5">
-                {blueprintFeatures.map((f) => (
-                  <li key={f.id} className="rounded-lg border border-slate-200 bg-white p-3.5 text-sm">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-semibold text-slate-900">{f.name}</span>
-                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
-                        {PRIORITY_LABELS[f.priority]}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-xs leading-5 text-slate-600">{f.scope}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          <ProjectFeaturesGrid features={blueprintFeatures} />
 
-          <section className="mt-8 rounded-xl border border-slate-200 p-5">
-            <h2 className="text-lg font-semibold">창업가</h2>
+          <section className="wb-card mt-6 p-6">
+            <h2 className="text-base font-bold text-wb-ink">창업가</h2>
             {client ? (
-              <p className="mt-2 text-sm leading-7 text-slate-700">
-                <Link href={`/users/${client.id}`} className="font-semibold text-teal-800 underline">{client.name || "이름 없음"}</Link>
+              <p className="mt-2 text-sm leading-7 text-wb-muted">
+                <Link href={`/users/${client.id}`} className="font-semibold text-wb-coral underline">{client.name || "이름 없음"}</Link>
                 {client.company_name && <> · {client.company_name}</>}
                 {client.business_field && <> · {client.business_field}</>}
               </p>
-            ) : <p className="mt-2 text-sm text-slate-600">창업가 정보를 불러올 수 없어요.</p>}
+            ) : <p className="mt-2 text-sm text-wb-muted">창업가 정보를 불러올 수 없어요.</p>}
           </section>
         </article>
 
-        <aside aria-label="지원 영역" className="h-fit space-y-3 rounded-2xl border border-slate-200 p-5 lg:sticky lg:top-6">
-          <p className="text-sm text-slate-600">{project.status === "cancelled" ? "취소된 프로젝트예요" : project.display_status === "closed" ? "모집이 끝났어요" : remainingText(project.recruit_end_at, now)}</p>
-          <p className="text-xl font-bold">{money(project.budget)}</p>
+        <aside aria-label="지원 영역" className="wb-card h-fit space-y-3 p-6 lg:sticky lg:top-6">
+          <p className="text-xs font-semibold text-wb-coral">{project.status === "cancelled" ? "취소된 프로젝트예요" : project.display_status === "closed" ? "모집이 끝났어요" : remainingText(project.recruit_end_at, now)}</p>
+          <p className="text-2xl font-bold text-wb-ink">{money(project.budget)}</p>
           <ViewerButtons project={project} viewer={viewer} bookmarked={bookmarked} />
         </aside>
       </div>

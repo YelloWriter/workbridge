@@ -16,8 +16,8 @@ export default function BlueprintDetailPage({
   params: Promise<{ blueprintId: string }>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-4xl px-5 py-10 sm:py-16">
-      <Suspense fallback={<p className="text-sm text-slate-500">기획안을 불러오고 있어요…</p>}>
+    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-14">
+      <Suspense fallback={<p className="text-sm text-wb-muted">AI 기획서를 불러오고 있어요…</p>}>
         <BlueprintDetailContent params={params} />
       </Suspense>
     </main>

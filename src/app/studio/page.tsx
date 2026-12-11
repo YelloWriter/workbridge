@@ -14,15 +14,19 @@ export default function StudioPage({
   searchParams: Promise<{ idea?: string | string[] }>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-4xl px-5 py-10 sm:py-16">
-      <p className="text-sm font-semibold text-teal-700">WorkBridge · AI 런칭 스튜디오</p>
-      <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-900">
-        아이디어 한 줄이면 기획·견적이 끝나요.
-      </h1>
-      <p className="mt-3 mb-8 text-sm leading-6 text-slate-600">
-        기획서 몰라도 괜찮아요. 만들고 싶은 서비스를 한 줄로 적으면 AI가 핵심 기능·우선순위·예상 견적 근거·랜딩 초안을 1분 만에 정리해 드려요.
-      </p>
-      <Suspense fallback={<p className="text-sm text-slate-500">불러오고 있어요…</p>}>
+    <main className="mx-auto w-full max-w-5xl px-5 py-10 sm:py-16">
+      <header className="mb-8 rounded-3xl border border-wb-line bg-wb-cream px-6 py-8 sm:px-10 sm:py-10">
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-wb-coral border border-wb-line">
+          WorkBridge · AI 런칭 스튜디오
+        </p>
+        <h1 className="mt-4 text-3xl font-bold tracking-tight text-wb-ink sm:text-4xl">
+          아이디어 한 줄이면 기획·견적이 끝나요.
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-wb-muted sm:text-base">
+          기획서 몰라도 괜찮아요. 한 줄 아이디어, 4문항 질문지, 기존 메모 중 편한 방식으로 입력하면 AI가 PRD·기능명세·유저플로우·와이어프레임·5대 관점 검토까지 1분 만에 정리해 드려요.
+        </p>
+      </header>
+      <Suspense fallback={<p className="text-sm text-wb-muted">스튜디오를 불러오고 있어요…</p>}>
         <StudioContent searchParams={searchParams} />
       </Suspense>
     </main>
@@ -65,25 +69,30 @@ async function StudioContent({
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-12">
       <StudioForm initialIdea={initialIdea} />
 
       {recent.length > 0 && (
         <section className="space-y-4">
-          <h2 className="text-lg font-semibold text-slate-900">내가 만든 최근 기획안</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold tracking-tight text-wb-ink">내가 만든 최근 AI 기획서</h2>
+            <span className="text-xs text-wb-muted">총 {recent.length}건</span>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {recent.map((item) => (
               <Link
                 key={item.id}
                 href={`/studio/${item.id}`}
-                className="rounded-xl border border-slate-200 bg-white p-5 hover:border-teal-700"
+                className="wb-card-interactive flex flex-col justify-between p-5"
               >
-                <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-teal-800">
-                  {LAUNCH_PACK_LABELS[item.launch_pack] ?? "맞춤 프로젝트"}
-                </span>
-                <h3 className="mt-2 font-semibold text-slate-900">{item.title}</h3>
-                <p className="mt-1 text-xs text-slate-500">
-                  예상 {Number(item.total_amount).toLocaleString("ko-KR")}원 · 약 {item.estimated_days}일
+                <div>
+                  <span className="inline-flex rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-semibold text-wb-coral">
+                    {LAUNCH_PACK_LABELS[item.launch_pack] ?? "맞춤 프로젝트"}
+                  </span>
+                  <h3 className="mt-3 line-clamp-2 text-base font-bold leading-snug text-wb-ink">{item.title}</h3>
+                </div>
+                <p className="mt-4 border-t border-wb-line pt-3 text-xs font-medium text-wb-muted">
+                  예상 <strong className="text-wb-ink">{Number(item.total_amount).toLocaleString("ko-KR")}원</strong> · 약 {item.estimated_days}일
                 </p>
               </Link>
             ))}
