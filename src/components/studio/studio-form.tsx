@@ -83,7 +83,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
       : idea;
 
   return (
-    <form action={action} className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+    <form action={action} className="wb-card space-y-6 p-6 sm:p-8">
       {/* Start Input 3-Mode Composer (Manyfast startInput pattern) */}
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">

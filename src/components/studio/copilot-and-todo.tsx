@@ -74,21 +74,21 @@ export function GuidedStartTodoBar({
   const pct = Math.round((doneCount / steps.length) * 100);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5">
+    <section className="wb-card p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold text-teal-800">지금 할 일 · 런칭 기획서 준비도</p>
-          <p className="mt-0.5 text-sm font-bold text-slate-900">
+          <p className="text-xs font-semibold text-wb-coral">지금 할 일 · 런칭 기획서 준비도</p>
+          <p className="mt-0.5 text-sm font-bold text-wb-ink">
             {doneCount === steps.length
               ? "기획서 준비 완료! 이제 빌더에게 바로 프로젝트를 열 수 있어요."
               : `발주 전 ${steps.length - doneCount}단계만 더 확인하면 빌더가 되묻지 않고 바로 착수해요.`}
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <div className="w-28 overflow-hidden rounded-full bg-slate-100 h-2">
-            <div className="h-2 rounded-full bg-teal-700 transition-all" style={{ width: `${pct}%` }} />
+          <div className="h-2 w-28 overflow-hidden rounded-full bg-wb-cream">
+            <div className="h-2 rounded-full bg-wb-coral transition-all" style={{ width: `${pct}%` }} />
           </div>
-          <span className="text-xs font-bold text-teal-900">{pct}%</span>
+          <span className="text-xs font-bold text-wb-ink">{pct}%</span>
         </div>
       </div>
 
@@ -98,21 +98,21 @@ export function GuidedStartTodoBar({
             key={step.label}
             type="button"
             onClick={step.action}
-            className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs transition ${
+            className={`flex items-center justify-between rounded-2xl border px-3.5 py-2.5 text-left text-xs transition ${
               step.done
-                ? "border-teal-200 bg-teal-50/70 text-teal-900"
-                : "border-slate-200 bg-slate-50/70 text-slate-800 hover:border-teal-600"
+                ? "border-emerald-200 bg-emerald-50/70 text-emerald-900"
+                : "border-wb-line bg-wb-cream/70 text-wb-ink hover:border-wb-coral"
             }`}
           >
             <span className="font-semibold">{step.label}</span>
-            <span className={step.done ? "font-bold text-teal-800" : "text-slate-500"}>
+            <span className={step.done ? "font-bold text-emerald-800" : "text-wb-muted"}>
               {step.done ? "✓" : step.hint}
             </span>
           </button>
         ))}
         <Link
           href={`/projects/new?blueprint=${blueprintId}`}
-          className="flex items-center justify-between rounded-xl bg-teal-800 px-3.5 py-2.5 text-xs font-semibold text-white hover:bg-teal-900"
+          className="flex items-center justify-between rounded-2xl bg-wb-coral px-3.5 py-2.5 text-xs font-semibold text-white transition hover:bg-wb-coral-hover"
         >
           <span>4. 프로젝트 발주</span>
           <span>→</span>
@@ -163,36 +163,36 @@ export function AiCopilotPanel({
   }
 
   return (
-    <section className="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5 sm:p-6 space-y-4">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-700 text-white">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-wb-forest text-white">
             <Bot size={16} aria-hidden="true" />
           </span>
           <div>
-            <h2 className="text-sm font-bold text-slate-900">AI PM 코파일럿 · 안전한 제안 승인</h2>
-            <p className="text-xs text-slate-600">
-              자연어로 수정·추가를 요청하면 AI가 바로 덮어쓰지 않고 <strong>승인 대기 제안</strong>으로 먼저 보여드려요.
+            <h3 className="text-sm font-bold text-wb-ink">자연어 수정 요청 · 안전한 제안 승인</h3>
+            <p className="text-xs text-wb-muted">
+              AI가 바로 덮어쓰지 않고 <strong>승인 대기 제안</strong>으로 먼저 보여드려요.
             </p>
           </div>
         </div>
         {pendingList.length > 0 && (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-700 px-3 py-1 text-xs font-semibold text-white">
-            <span className="h-2 w-2 rounded-full bg-amber-300 animate-pulse" />
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-wb-coral px-3 py-1 text-xs font-semibold text-white">
+            <span className="h-2 w-2 rounded-full bg-white animate-pulse" />
             대기 제안 {pendingList.length}건
           </span>
         )}
       </div>
 
       {isOwner && (
-        <form action={formAction} className="space-y-2.5">
+        <form action={formAction} className="space-y-3">
           <div className="flex flex-wrap gap-1.5">
             {QUICK_PROMPTS.map((q) => (
               <button
                 key={q}
                 type="button"
                 onClick={() => setInstruction(q)}
-                className="rounded-full border border-indigo-200 bg-white px-3 py-1 text-[11px] font-medium text-indigo-900 hover:bg-indigo-100"
+                className="rounded-full border border-wb-line bg-wb-cream px-3 py-1 text-[11px] font-medium text-wb-ink transition hover:border-wb-coral hover:text-wb-coral"
               >
                 + {q}
               </button>
@@ -208,49 +208,49 @@ export function AiCopilotPanel({
               value={instruction}
               onChange={(e) => setInstruction(e.target.value)}
               placeholder='예: "예약 취소 시 24시간 전 전액 환불 정책을 PRD에 추가해 줘"'
-              className="flex-1 rounded-xl border border-indigo-200 bg-white px-4 py-2.5 text-sm text-slate-900 focus:outline-2 focus:outline-indigo-600"
+              className="flex-1 rounded-full border border-wb-line bg-white px-4 py-2.5 text-sm text-wb-ink focus:border-wb-coral focus:outline-2 focus:outline-wb-coral/25"
             />
             <button
               type="submit"
               disabled={requesting}
-              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-indigo-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-800 disabled:opacity-60"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-wb-coral px-5 py-2.5 text-sm font-semibold text-white hover:bg-wb-coral-hover disabled:opacity-60"
             >
               {requesting ? <Sparkles size={15} className="animate-spin" aria-hidden="true" /> : <Send size={15} aria-hidden="true" />}
               {requesting ? "제안 생성 중…" : "AI 제안 받기"}
             </button>
           </div>
-          {state.error && <p role="alert" className="text-xs text-red-700">{state.error}</p>}
-          {state.success && <p className="text-xs font-medium text-teal-800">{state.success}</p>}
-          {notice && <p className="text-xs font-medium text-indigo-900">{notice}</p>}
+          {state.error && <p role="alert" className="text-xs text-rose-700">{state.error}</p>}
+          {state.success && <p className="text-xs font-semibold text-wb-coral">{state.success}</p>}
+          {notice && <p className="text-xs font-semibold text-wb-ink">{notice}</p>}
         </form>
       )}
 
       {proposals.length > 0 && (
         <ul className="space-y-2.5 pt-1">
           {proposals.slice(0, 6).map((prop) => (
-            <li key={prop.id} className="rounded-xl border border-indigo-200/80 bg-white p-4 text-xs">
+            <li key={prop.id} className="wb-card p-4 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-indigo-100 px-2.5 py-0.5 font-semibold text-indigo-900">
+                  <span className="rounded-full bg-wb-cream px-2.5 py-0.5 font-semibold text-wb-coral">
                     {TARGET_BADGE[prop.target_type]}
                   </span>
-                  <span className="font-bold text-slate-900">{prop.title}</span>
+                  <span className="font-bold text-wb-ink">{prop.title}</span>
                 </div>
                 <span
                   className={`rounded-full px-2.5 py-0.5 font-semibold ${
                     prop.status === "approved"
-                      ? "bg-teal-100 text-teal-800"
+                      ? "bg-emerald-50 text-emerald-800"
                       : prop.status === "rejected"
-                        ? "bg-slate-100 text-slate-500"
-                        : "bg-amber-100 text-amber-900"
+                        ? "bg-wb-cream text-wb-muted"
+                        : "bg-amber-50 text-amber-900"
                   }`}
                 >
                   {prop.status === "approved" ? "승인·반영됨 ✓" : prop.status === "rejected" ? "거절됨" : "승인 대기"}
                 </span>
               </div>
-              <p className="mt-1.5 text-slate-500">요청: &ldquo;{prop.prompt}&rdquo;</p>
-              <p className="mt-1.5 text-slate-700">{prop.rationale}</p>
-              <div className="mt-2 rounded-lg bg-slate-50 border border-slate-200 px-3 py-2 font-medium text-slate-800">
+              <p className="mt-1.5 text-wb-muted">요청: &ldquo;{prop.prompt}&rdquo;</p>
+              <p className="mt-1.5 text-wb-ink">{prop.rationale}</p>
+              <div className="mt-2 rounded-xl border border-wb-line bg-wb-cream px-3 py-2 font-medium text-wb-ink">
                 변경 미리보기: {prop.diff_preview}
               </div>
               {isOwner && prop.status === "pending" && (
@@ -259,7 +259,7 @@ export function AiCopilotPanel({
                     type="button"
                     disabled={isPending}
                     onClick={() => handleResolve(prop, "approved")}
-                    className="inline-flex items-center gap-1 rounded-lg bg-teal-800 px-3.5 py-1.5 font-semibold text-white hover:bg-teal-900 disabled:opacity-60"
+                    className="inline-flex items-center gap-1 rounded-full bg-wb-coral px-4 py-1.5 font-semibold text-white hover:bg-wb-coral-hover disabled:opacity-60"
                   >
                     <CheckCircle2 size={13} aria-hidden="true" /> 제안 승인 (기획서 반영)
                   </button>
@@ -267,7 +267,7 @@ export function AiCopilotPanel({
                     type="button"
                     disabled={isPending}
                     onClick={() => handleResolve(prop, "rejected")}
-                    className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                    className="inline-flex items-center gap-1 rounded-full border border-wb-line bg-white px-4 py-1.5 font-semibold text-wb-ink hover:bg-wb-cream disabled:opacity-60"
                   >
                     <XCircle size={13} aria-hidden="true" /> 거절
                   </button>
