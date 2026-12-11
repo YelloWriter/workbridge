@@ -412,55 +412,23 @@ const COPILOT_PROPOSAL_FORMAT = {
         title: { type: "string" },
         rationale: { type: "string" },
         diff_preview: { type: "string" },
-        prd_note: { type: ["string", "null"] },
-        feature: {
-          type: ["object", "null"],
-          additionalProperties: false,
-          properties: {
-            id: { type: "string" },
-            req_code: { type: "string" },
-            name: { type: "string" },
-            description: { type: "string" },
-            priority: { type: "string", enum: ["must", "should", "later"] },
-            scope: { type: "string" },
-            precondition: { type: "string" },
-            data_inputs: { type: "string" },
-            edge_cases: { type: "string" },
-            unit_price: { type: "integer" },
-            basis: { type: "string" },
-            estimated_days: { type: "integer" },
-          },
-          required: [
-            "id",
-            "req_code",
-            "name",
-            "description",
-            "priority",
-            "scope",
-            "precondition",
-            "data_inputs",
-            "edge_cases",
-            "unit_price",
-            "basis",
-            "estimated_days",
-          ],
-        },
-        target_feature_id: { type: ["string", "null"] },
-        new_priority: { type: ["string", "null"], enum: ["must", "should", "later", null] },
-        wireframe: {
-          type: ["object", "null"],
-          additionalProperties: false,
-          properties: {
-            id: { type: "string" },
-            screen_name: { type: "string" },
-            layout_type: { type: "string", enum: ["mobile", "web", "dashboard"] },
-            header: { type: "string" },
-            blocks: { type: "array", items: { type: "string" } },
-            primary_cta: { type: "string" },
-            status: { type: "string", enum: ["draft"] },
-          },
-          required: ["id", "screen_name", "layout_type", "header", "blocks", "primary_cta", "status"],
-        },
+        prd_note: { type: "string" },
+        target_feature_id: { type: "string" },
+        new_priority: { type: "string", enum: ["must", "should", "later"] },
+        feature_name: { type: "string" },
+        feature_description: { type: "string" },
+        feature_scope: { type: "string" },
+        feature_precondition: { type: "string" },
+        feature_data_inputs: { type: "string" },
+        feature_edge_cases: { type: "string" },
+        feature_unit_price: { type: "integer" },
+        feature_basis: { type: "string" },
+        feature_estimated_days: { type: "integer" },
+        wireframe_screen_name: { type: "string" },
+        wireframe_layout_type: { type: "string", enum: ["mobile", "web", "dashboard"] },
+        wireframe_header: { type: "string" },
+        wireframe_blocks: { type: "array", items: { type: "string" } },
+        wireframe_primary_cta: { type: "string" },
       },
       required: [
         "target_type",
@@ -468,10 +436,22 @@ const COPILOT_PROPOSAL_FORMAT = {
         "rationale",
         "diff_preview",
         "prd_note",
-        "feature",
         "target_feature_id",
         "new_priority",
-        "wireframe",
+        "feature_name",
+        "feature_description",
+        "feature_scope",
+        "feature_precondition",
+        "feature_data_inputs",
+        "feature_edge_cases",
+        "feature_unit_price",
+        "feature_basis",
+        "feature_estimated_days",
+        "wireframe_screen_name",
+        "wireframe_layout_type",
+        "wireframe_header",
+        "wireframe_blocks",
+        "wireframe_primary_cta",
       ],
     },
   },
@@ -504,7 +484,7 @@ export async function generateCopilotProposal(
       body: JSON.stringify({
         model: MODEL,
         reasoning_effort: "low",
-        max_completion_tokens: 2500,
+        max_completion_tokens: 2000,
         response_format: COPILOT_PROPOSAL_FORMAT,
         messages: [
           {
@@ -512,10 +492,10 @@ export async function generateCopilotProposal(
             content: [
               "너는 WorkBridge AI PM 코파일럿이다. 창업가의 수정·추가 요청을 바로 덮어쓰지 않고, 승인 가능한 1개의 구조화 변경 제안(JSON)으로 만든다.",
               "요청이 정책·조건·제약 추가면 target_type='prd_note'와 prd_note를 채운다.",
-              `새 기능 추가면 target_type='feature_add'와 feature(id='f${nextFeatureNum}', req_code='F-${String(nextFeatureNum).padStart(2, "0")}')를 채운다.`,
-              "기존 기능의 우선순위 변경이면 target_type='feature_priority', target_feature_id(기존 id 중 하나), new_priority를 채운다.",
-              `새 화면 추가면 target_type='wireframe_add'와 wireframe(id='wf${nextWfNum}', status='draft')를 채운다.`,
-              "사용하지 않는 페이로드 필드는 null로 둔다. diff_preview에는 승인 시 무엇이 바뀌는지 1~2줄로 명확히 적는다.",
+              "새 기능 추가면 target_type='feature_add'와 feature_* 필드를 채운다 (unit_price는 10000~50000000 정수, estimated_days는 1~60 정수).",
+              "기존 기능의 우선순위 변경이면 target_type='feature_priority', target_feature_id(기존 id), new_priority를 채운다.",
+              "새 화면 추가면 target_type='wireframe_add'와 wireframe_* 필드(wireframe_blocks 3개)를 채운다.",
+              "해당되지 않는 문자열 필드는 빈 문자열 \"\"로, 정수는 0으로, 배열은 []로 둔다.",
             ].join("\n"),
           },
           {
@@ -539,13 +519,54 @@ export async function generateCopilotProposal(
     const content = body.choices?.[0]?.message?.content;
     if (typeof content !== "string" || !content.trim()) return { ok: false, reason: "invalid" };
     const raw = JSON.parse(content) as Record<string, unknown>;
+    const targetType = String(raw.target_type ?? "prd_note") as PendingProposal["target_type"];
+
     const candidate = {
-      ...raw,
       id: `prop_${Date.now().toString(36)}`,
       prompt,
+      target_type: targetType,
+      title: String(raw.title ?? "AI 기획서 보완 제안"),
+      rationale: String(raw.rationale ?? ""),
+      diff_preview: String(raw.diff_preview ?? ""),
+      prd_note: targetType === "prd_note" ? String(raw.prd_note ?? "") : null,
+      target_feature_id: targetType === "feature_priority" ? String(raw.target_feature_id ?? "") : null,
+      new_priority: targetType === "feature_priority" ? String(raw.new_priority ?? "must") : null,
+      feature:
+        targetType === "feature_add"
+          ? {
+              id: `f${nextFeatureNum}`,
+              req_code: `F-${String(nextFeatureNum).padStart(2, "0")}`,
+              name: String(raw.feature_name || raw.title || "신규 기능"),
+              description: String(raw.feature_description || raw.rationale || ""),
+              priority: String(raw.new_priority || "must"),
+              scope: String(raw.feature_scope || raw.diff_preview || ""),
+              precondition: String(raw.feature_precondition || ""),
+              data_inputs: String(raw.feature_data_inputs || ""),
+              edge_cases: String(raw.feature_edge_cases || ""),
+              unit_price: Math.max(10000, Math.round(Number(raw.feature_unit_price) || 300000)),
+              basis: String(raw.feature_basis || "AI 코파일럿 산정"),
+              estimated_days: Math.max(1, Math.min(60, Math.round(Number(raw.feature_estimated_days) || 3))),
+            }
+          : null,
+      wireframe:
+        targetType === "wireframe_add"
+          ? {
+              id: `wf${nextWfNum}`,
+              screen_name: String(raw.wireframe_screen_name || raw.title || "신규 화면"),
+              layout_type: String(raw.wireframe_layout_type || "web"),
+              header: String(raw.wireframe_header || raw.title || "화면 상단"),
+              blocks:
+                Array.isArray(raw.wireframe_blocks) && raw.wireframe_blocks.length > 0
+                  ? raw.wireframe_blocks.map((b) => String(b)).slice(0, 6)
+                  : ["핵심 정보 영역", "상세 액션 영역"],
+              primary_cta: String(raw.wireframe_primary_cta || "확인"),
+              status: "draft",
+            }
+          : null,
       status: "pending",
       created_at: new Date().toISOString(),
     };
+
     const parsed = pendingProposalSchema.safeParse(candidate);
     if (!parsed.success) return { ok: false, reason: "invalid" };
     return { ok: true, value: parsed.data };
