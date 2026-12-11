@@ -2,35 +2,52 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { connection } from "next/server";
-import { ProjectForm } from "@/components/projects/project-form";
+import { ProjectForm, type ProjectFormValues } from "@/components/projects/project-form";
 import { getViewer, isSupabaseConfigured } from "@/components/projects/server";
-import { currentTime, kstDate } from "@/components/projects/model";
+import { currentTime, kstDate, uuidPattern } from "@/components/projects/model";
 import { buttonClass, Notice, PageShell } from "@/components/projects/ui";
 import { createProject } from "@/app/projects/actions";
+import { createClient } from "@/lib/supabase/server";
+import {
+  formatBlueprintForProject,
+  LAUNCH_PACKS,
+  type StoredBlueprint,
+} from "@/components/studio/blueprint-schema";
 
 const TITLE = "프로젝트 등록";
-const DESCRIPTION = "세 단계로 간단하게 등록해요. 등록하면 바로(또는 시작일부터) 빌더가 지원할 수 있어요.";
+const DESCRIPTION = "세 단계로 간단하게 등록해요. AI 런칭 스튜디오 기획안이 있으면 바로 채워지고 2-빌더 릴레이 발주도 가능해요.";
 
-export default function NewProjectPage() {
+export default function NewProjectPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ blueprint?: string | string[] }>;
+}) {
   return (
     <PageShell title={TITLE} description={DESCRIPTION}>
       <Suspense fallback={<Notice>불러오고 있어요…</Notice>}>
-        <NewProjectContent />
+        <NewProjectContent searchParams={searchParams} />
       </Suspense>
     </PageShell>
   );
 }
 
-async function NewProjectContent() {
+async function NewProjectContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ blueprint?: string | string[] }>;
+}) {
   await connection();
   const today = kstDate(currentTime());
+  const params = await searchParams;
+  const rawBlueprint = Array.isArray(params.blueprint) ? params.blueprint[0] : params.blueprint;
+  const blueprintId = rawBlueprint && uuidPattern.test(rawBlueprint) ? rawBlueprint : null;
 
   // 키(.env.local)가 없으면 화면만 미리 보여 줍니다. 저장은 되지 않습니다.
   if (!isSupabaseConfigured()) {
     return <ProjectForm mode="create" action={createProject} today={today} preview cancelHref="/projects" />;
   }
 
-  const next = "/projects/new";
+  const next = blueprintId ? `/projects/new?blueprint=${blueprintId}` : "/projects/new";
   const viewer = await getViewer();
   if (!viewer.id) redirect(`/login?next=${encodeURIComponent(next)}`);
   if (!viewer.role) redirect(`/onboarding/role?next=${encodeURIComponent(next)}`);
@@ -42,7 +59,53 @@ async function NewProjectContent() {
     return <ClientProfileGuide href={`/me/profile?next=${encodeURIComponent(next)}`} />;
   }
 
-  return <ProjectForm mode="create" action={createProject} today={today} cancelHref="/projects" />;
+  let initial: ProjectFormValues | undefined;
+  if (blueprintId) {
+    const supabase = await createClient();
+    const { data: bp } = await supabase
+      .from("project_blueprints")
+      .select("*")
+      .eq("id", blueprintId)
+      .eq("author_id", viewer.id)
+      .is("deleted_at", null)
+      .maybeSingle();
+    if (bp) {
+      const blueprint = { ...(bp as StoredBlueprint), total_amount: Number(bp.total_amount) };
+      const packInfo = LAUNCH_PACKS.find((p) => p.id === blueprint.launch_pack);
+      const endDate = kstDate(currentTime() + Math.max(7, Math.min(30, blueprint.estimated_days)) * 86400000);
+      initial = {
+        title: blueprint.title,
+        description: formatBlueprintForProject(blueprint),
+        category: blueprint.category,
+        skills: blueprint.recommended_skills,
+        budget: String(blueprint.total_amount),
+        startDate: today,
+        endDate,
+        projectType: "outsourcing",
+        clientLocation: "원격",
+        termRole: "",
+        termLevel: "",
+        careerMin: "",
+        careerMax: "",
+        monthlyAmount: "",
+        workLocation: "",
+        launchPack: blueprint.launch_pack,
+        blueprintId: blueprint.id,
+        relayMode: packInfo?.defaultRelay ? "relay" : "single",
+      };
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      {initial?.blueprintId && (
+        <Notice>
+          AI 런칭 스튜디오 기획안을 불러왔어요. 필요한 부분만 다듬고 바로 빌더를 모집해 보세요.
+        </Notice>
+      )}
+      <ProjectForm mode="create" action={createProject} initial={initial} today={today} cancelHref="/projects" />
+    </div>
+  );
 }
 
 function ClientProfileGuide({ href }: { href: string }) {

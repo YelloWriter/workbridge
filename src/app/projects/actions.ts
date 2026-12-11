@@ -58,15 +58,62 @@ export async function createProject(_prev: FormState, form: FormData): Promise<F
 
   // 등록할 때의 상태: 시작일이 앞으로이면 모집 예정, 아니면 모집 중 (TEAM.md)
   const status = new Date(kstDayStart(v.startDate)).getTime() > Date.now() ? "scheduled" : "recruiting";
-  const row = {
+  const rawPack = String(form.get("launch_pack") ?? "custom");
+  const launchPack = ["custom", "landing_1w", "web_mvp_3w", "app_launch_4w"].includes(rawPack) ? rawPack : "custom";
+  const rawBlueprintId = String(form.get("blueprint_id") ?? "").trim();
+  const blueprintId = uuidPattern.test(rawBlueprintId) ? rawBlueprintId : null;
+  const relayMode = String(form.get("relay_mode") ?? "single") === "relay";
+
+  const baseRow = {
     client_id: member.user.id,
     title: v.title, description: v.description, category: v.category, skills: v.skills, budget: v.budget,
     recruit_start_at: kstDayStart(v.startDate), recruit_end_at: kstDayEnd(v.endDate), status,
   };
-  let { data, error } = await member.supabase.from("projects").insert({ ...row, ...v.terms }).select("id").single();
+
+  if (relayMode) {
+    const designBudget = Math.max(10000, Math.round((v.budget * 0.3) / 10000) * 10000);
+    const devBudget = Math.max(10000, v.budget - designBudget);
+    const designTitle = `[디자인] ${v.title}`.slice(0, 100);
+    const devTitle = `[개발] ${v.title}`.slice(0, 100);
+    const designSkills = Array.from(new Set(["Figma", ...v.skills])).slice(0, 10);
+
+    const { error: relayError } = await member.supabase.from("projects").insert([
+      {
+        ...baseRow,
+        ...v.terms,
+        title: designTitle,
+        category: "디자인",
+        skills: designSkills,
+        budget: designBudget,
+        launch_pack: launchPack,
+        pack_stage: "design",
+        blueprint_id: blueprintId,
+      },
+      {
+        ...baseRow,
+        ...v.terms,
+        title: devTitle,
+        budget: devBudget,
+        launch_pack: launchPack,
+        pack_stage: "development",
+        blueprint_id: blueprintId,
+      },
+    ]);
+    if (relayError) {
+      return { error: "2-빌더 릴레이 프로젝트를 등록하지 못했습니다. 0700 SQL이 적용되었는지 확인해 주세요." };
+    }
+    refresh();
+    redirect("/me/projects");
+  }
+
+  let { data, error } = await member.supabase
+    .from("projects")
+    .insert({ ...baseRow, ...v.terms, launch_pack: launchPack, pack_stage: "single", blueprint_id: blueprintId })
+    .select("id")
+    .single();
   if (isMissingColumn(error)) {
     if (!isPlainTerms(v.terms)) return TERMS_NOT_READY;
-    ({ data, error } = await member.supabase.from("projects").insert(row).select("id").single());
+    ({ data, error } = await member.supabase.from("projects").insert(baseRow).select("id").single());
   }
   if (error || !data) return { error: "프로젝트를 등록하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요." };
   refresh();
