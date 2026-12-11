@@ -5,13 +5,8 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { AgreementActions } from "@/components/contracts/agreement-actions";
-
-const statusLabel = {
-  negotiating: "금액 합의 중",
-  signing: "서명 중",
-  signed: "체결",
-  cancelled: "취소",
-} as const;
+import { workPhase } from "@/components/contracts/phase";
+import { PhaseBadge } from "@/components/projects/ui";
 
 export default function ContractsPage() {
   return (
@@ -40,7 +35,7 @@ async function ContractsContent() {
 
   const [{ data: contracts, error: contractError }, { data: accepted, error: applicationError }] = await Promise.all([
     supabase.from("contracts")
-      .select("id, project_id, application_id, client_id, freelancer_id, agreed_amount, status, start_date, end_date, created_at")
+      .select("id, project_id, application_id, client_id, freelancer_id, agreed_amount, status, client_signed_at, freelancer_signed_at, start_date, end_date, created_at")
       .is("deleted_at", null)
       .order("created_at", { ascending: false }),
     supabase.from("applications")
@@ -54,10 +49,22 @@ async function ContractsContent() {
   const contracted = new Set(rows.map((row) => row.application_id));
   const pending = (accepted ?? []).filter((row) => !contracted.has(row.id));
   const projectIds = [...new Set([...rows.map((row) => row.project_id), ...pending.map((row) => row.project_id)])];
-  const { data: projects } = projectIds.length
-    ? await supabase.from("projects").select("id, title").in("id", projectIds)
-    : { data: [] };
+  const contractIds = rows.map((row) => row.id);
+  const [{ data: projects }, { data: payments }] = await Promise.all([
+    projectIds.length
+      ? supabase.from("projects").select("id, title, status").in("id", projectIds)
+      : Promise.resolve({ data: [] as { id: string; title: string; status: string }[] }),
+    contractIds.length
+      ? supabase.from("payments").select("contract_id, status").in("contract_id", contractIds).is("deleted_at", null)
+      : Promise.resolve({ data: [] as { contract_id: string; status: string }[] }),
+  ]);
   const titles = new Map((projects ?? []).map((project) => [project.id, project.title as string]));
+  const projectStatus = new Map((projects ?? []).map((project) => [project.id, project.status as string]));
+  const paymentStatus = new Map<string, string>();
+  for (const payment of payments ?? []) {
+    const current = paymentStatus.get(payment.contract_id);
+    paymentStatus.set(payment.contract_id, preferPayment(current, payment.status));
+  }
 
   return (
     <Shell title="계약 목록" description="체결된 계약서는 여기서 언제든 다시 볼 수 있습니다. 합의 금액은 의뢰인이 수락할 때 입력한 금액입니다.">
@@ -69,7 +76,11 @@ async function ContractsContent() {
             const amount = Number(row.accepted_agreed_amount);
             return (
               <article key={row.id} id={`application-${row.id}`} className="scroll-mt-28 rounded-xl border border-slate-200 p-5">
-                <h3 className="font-semibold">{titles.get(row.project_id) ?? "프로젝트"}</h3>
+                <h3 className="text-lg font-semibold">{titles.get(row.project_id) ?? "프로젝트"}</h3>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <PhaseBadge label="금액 합의 중" size="lg" />
+                  <p className="text-sm font-semibold text-slate-900">{mine ? "금액에 동의해 주세요." : "프리랜서의 금액 동의를 기다리는 중입니다."}</p>
+                </div>
                 <p className="mt-2 text-sm text-slate-700">합의 금액 {Number.isFinite(amount) ? won(amount) : "확인 필요"} · {row.proposed_days}일</p>
                 {mine ? (
                   <>
@@ -77,7 +88,7 @@ async function ContractsContent() {
                     <AgreementActions applicationId={row.id} />
                   </>
                 ) : (
-                  <p className="mt-3 text-sm text-slate-600">프리랜서가 이 금액에 동의하거나 거부할 차례입니다. <Link className="underline" href={`/projects/${row.project_id}/applicants`}>지원자 관리</Link></p>
+                  <Link href={`/projects/${row.project_id}/applicants`} className="mt-4 inline-flex rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-50">지원자 관리로 이동</Link>
                 )}
               </article>
             );
@@ -90,20 +101,38 @@ async function ContractsContent() {
       ) : (
         <section className="space-y-3">
           <h2 className="text-lg font-semibold">내 계약서</h2>
-          {rows.map((row) => (
-            <article key={row.id} className="rounded-xl border border-slate-200 p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <h3 className="font-semibold">{titles.get(row.project_id) ?? "프로젝트"}</h3>
-                <span className="rounded-full bg-slate-100 px-3 py-1 text-sm text-slate-800">{statusLabel[row.status as keyof typeof statusLabel] ?? row.status}</span>
-              </div>
-              <p className="mt-2 text-sm text-slate-700">{won(Number(row.agreed_amount))} · {formatDay(row.start_date)} ~ {formatDay(row.end_date)}</p>
-              <Link href={`/contracts/${row.id}`} className="mt-4 inline-flex text-sm font-semibold text-teal-800 underline">계약서 보기</Link>
-            </article>
-          ))}
+          {rows.map((row) => {
+            const role = row.client_id === user.id ? "client" : "freelancer";
+            const phase = workPhase({
+              role,
+              contractStatus: row.status,
+              projectStatus: projectStatus.get(row.project_id) ?? "",
+              paymentStatus: paymentStatus.get(row.id) ?? null,
+              mySigned: Boolean(role === "client" ? row.client_signed_at : row.freelancer_signed_at),
+            });
+            return (
+              <article key={row.id} className="rounded-xl border border-slate-200 p-5">
+                <h3 className="text-lg font-semibold">{titles.get(row.project_id) ?? "프로젝트"}</h3>
+                <div className="mt-3 flex flex-wrap items-center gap-3">
+                  <PhaseBadge label={phase.badge} size="lg" />
+                  {row.status === "signed" && phase.badge !== "체결" && <PhaseBadge label="체결" size="lg" />}
+                  <p className="text-sm font-semibold text-slate-900">{phase.action}</p>
+                </div>
+                <p className="mt-2 text-sm text-slate-700">{won(Number(row.agreed_amount))} · {formatDay(row.start_date)} ~ {formatDay(row.end_date)}</p>
+                <Link href={`/contracts/${row.id}`} className="mt-4 inline-flex rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-900">계약서 보기</Link>
+              </article>
+            );
+          })}
         </section>
       )}
     </Shell>
   );
+}
+
+function preferPayment(current: string | undefined, next: string) {
+  const rank: Record<string, number> = { paid_out: 5, paid: 4, ready: 3, refunded: 2, failed: 1 };
+  if (!current) return next;
+  return (rank[next] ?? 0) >= (rank[current] ?? 0) ? next : current;
 }
 
 function won(amount: number) {
