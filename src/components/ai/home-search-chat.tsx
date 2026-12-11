@@ -29,8 +29,13 @@ export function HomeSearchChat({ className = "" }: { className?: string }) {
   const [pending, setPending] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
+  // 새 답이 붙으면 맨 아래까지 바로 내린다. 부드럽게 내리는 도중에는 마지막 줄이 입력창 밑에 가려져 잘려 보였다.
   useEffect(() => {
-    listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: "smooth" });
+    const frame = requestAnimationFrame(() => {
+      const list = listRef.current;
+      if (list) list.scrollTop = list.scrollHeight;
+    });
+    return () => cancelAnimationFrame(frame);
   }, [messages, pending]);
 
   async function ask(question: string) {
@@ -64,7 +69,7 @@ export function HomeSearchChat({ className = "" }: { className?: string }) {
   // 모양은 홈 "프로젝트 검색" 탭(src/components/home/home.css 의 wb-home-searchForm 등)과 같은 색·크기·여백을 쓴다.
   return (
     <section aria-label="AI 도우미" className={`w-full text-[#2c322c] ${className}`}>
-      <div ref={listRef} role="log" aria-live="polite" className="max-h-80 space-y-4 overflow-y-auto pb-5 text-[14px] leading-[1.7]">
+      <div ref={listRef} role="log" aria-live="polite" className="max-h-[min(60vh,32rem)] space-y-4 overflow-y-auto pb-5 text-[14px] leading-[1.7] [overflow-wrap:anywhere]">
         {messages.length === 0 && (
           <div>
             <p className="text-[13px] text-[#70766c]">카테고리를 하나씩 열어 볼 필요 없이, 찾는 일이나 함께할 사람을 적으면 골라 드려요.</p>

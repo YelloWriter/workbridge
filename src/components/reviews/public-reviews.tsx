@@ -37,7 +37,7 @@ export async function PublicReviews({ userId }: { userId: string }) {
             <p className="text-sm font-medium text-slate-900">{names.get(review.reviewer_id) ?? "회원"} · {review.rating}점</p>
             <p className="mt-2 whitespace-pre-wrap text-sm text-slate-700">{review.content}</p>
             {review.tags?.length > 0 && <p className="mt-2 text-xs text-slate-500">{review.tags.join(" · ")}</p>}
-            <p className="mt-2 text-xs text-slate-400">{new Date(review.created_at).toLocaleDateString("ko-KR")}</p>
+            <p className="mt-2 text-xs text-slate-400">{new Date(review.created_at).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}</p>
           </li>
         ))}
       </ul>

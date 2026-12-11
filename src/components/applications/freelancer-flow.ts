@@ -8,7 +8,7 @@ export function freelancerNextStep(input: {
   if (!input.contractId || input.contractStatus === "negotiating") return { href: `/contracts#application-${input.applicationId}`, label: "합의 금액 확인" };
   if (input.contractStatus === "signing") return { href, label: "계약서 확인·서명" };
   if (input.projectStatus === "completed") return { href, label: "정산·리뷰 확인" };
-  if (input.projectStatus === "delivered") return { href, label: "납품 승인 현황" };
-  if (input.projectStatus === "in_progress" && input.paymentStatus === "paid") return { href, label: "작업·납품 요청" };
+  if (input.projectStatus === "delivered") return { href, label: "완료 승인 대기" };
+  if (input.projectStatus === "in_progress" && input.paymentStatus === "paid") return { href, label: "작업 완료 보고" };
   return { href, label: "의뢰인 결제 현황" };
 }

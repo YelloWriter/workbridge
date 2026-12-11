@@ -48,6 +48,31 @@ export function StatusBadge({ status, label }: { status: DisplayStatus; label?: 
   return <span className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset ${badgeColors[status]}`}>{label ?? displayStatusLabels[status]}</span>;
 }
 
+/** 계약·결제·프로젝트에서 같이 쓰는 큰 상태 배지. 작업 중·결제 대기·정산 완료는 색이 다릅니다. */
+const phaseColors: Record<string, string> = {
+  "작업 중": "bg-teal-700 text-white",
+  "결제 대기": "bg-amber-600 text-white",
+  "정산 완료": "bg-indigo-700 text-white",
+  "에스크로 보관": "bg-teal-600 text-white",
+  "완료 승인 대기": "bg-sky-700 text-white",
+  "납품 요청": "bg-sky-700 text-white",
+  "체결": "bg-teal-800 text-white",
+  "서명 중": "bg-amber-700 text-white",
+  "금액 합의 중": "bg-amber-500 text-white",
+  "완료": "bg-indigo-800 text-white",
+  "취소": "bg-rose-700 text-white",
+  "환불": "bg-rose-700 text-white",
+  "모집 중": "bg-teal-700 text-white",
+  "모집 예정": "bg-amber-600 text-white",
+  "모집 마감": "bg-slate-600 text-white",
+};
+
+export function PhaseBadge({ label, size = "md" }: { label: string; size?: "md" | "lg" }) {
+  const color = phaseColors[label] ?? "bg-slate-800 text-white";
+  const sizing = size === "lg" ? "px-4 py-1.5 text-base" : "px-3 py-1 text-sm";
+  return <span className={`inline-flex items-center rounded-full font-bold ${sizing} ${color}`}>{label}</span>;
+}
+
 export function SkillTags({ skills }: { skills: string[] }) {
   if (!skills.length) return null;
   return <ul className="flex flex-wrap gap-1.5">{skills.map((s) => <li key={s} className="rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-700">{s}</li>)}</ul>;
@@ -55,17 +80,24 @@ export function SkillTags({ skills }: { skills: string[] }) {
 
 export function ProjectCard({ project, footer, statusLabel }: { project: Project; footer?: ReactNode; statusLabel?: string }) {
   const now = currentTime();
+  const fresh = isNew(project.created_at, now);
+  const label = statusLabel ?? displayStatusLabels[project.display_status];
   return (
     <article className="relative rounded-xl border border-slate-200 p-5 transition hover:border-teal-600">
-      <div className="flex flex-wrap items-center gap-2">
-        <StatusBadge status={project.display_status} label={statusLabel} />
-        {isNew(project.created_at, now) && <span className="rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700">NEW</span>}
-        {project.project_type === "term" && <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800">기간제</span>}
-        <span className="text-xs text-slate-500">{project.category}</span>
+      <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+        {fresh && (
+          <span className="inline-flex items-center gap-1" title="최근 등록">
+            <span className="h-2 w-2 rounded-full bg-rose-500" aria-hidden="true" />
+            <span className="sr-only">새 프로젝트</span>
+          </span>
+        )}
+        {project.project_type === "term" && <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-xs font-semibold text-indigo-800">기간제</span>}
+        <span>{project.category}</span>
       </div>
-      <h2 className="mt-3 text-lg font-semibold leading-snug">
+      <h2 className="mt-2 text-lg font-semibold leading-snug">
         <ProjectDetailLink id={project.id} title={project.title} />
       </h2>
+      <div className="mt-2"><PhaseBadge label={label} size="lg" /></div>
       <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{project.description}</p>
       <div className="mt-3"><SkillTags skills={project.skills} /></div>
       <dl className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-sm">

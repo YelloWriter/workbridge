@@ -2,20 +2,15 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { DeliveryActions } from "@/components/payments/delivery-actions";
+import { loadDeliveryResult } from "@/components/payments/delivery-result";
 import { PayButton } from "@/components/payments/pay-button";
 import { ActionButton } from "@/components/projects/action-button";
 import { dangerButtonClass } from "@/components/projects/ui";
 import { terminateUnpaidContract } from "@/app/contracts/deal-actions";
 import { startPayment } from "@/app/payments/actions";
 import { createClient } from "@/lib/supabase/server";
-
-const STATUS_LABEL: Record<string, string> = {
-  ready: "결제 대기",
-  paid: "에스크로 보관",
-  paid_out: "정산 완료",
-  failed: "실패",
-  refunded: "환불",
-};
+import { workPhase } from "@/components/contracts/phase";
+import { PhaseBadge } from "@/components/projects/ui";
 
 function won(value: number) {
   return `${Number(value).toLocaleString("ko-KR")}원`;
@@ -50,9 +45,10 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
     return <p className="mx-auto max-w-xl p-8">이 계약을 볼 수 없습니다.</p>;
   }
 
-  const [{ data: project }, { data: payments }] = await Promise.all([
+  const [{ data: project }, { data: payments }, { data: myReview }] = await Promise.all([
     supabase.from("projects").select("title, status, delivery_requested_at").eq("id", contract.project_id).maybeSingle(),
     supabase.from("payments").select("id, order_id, amount, fee_amount, payout_amount, status").eq("contract_id", contractId).is("deleted_at", null).order("created_at", { ascending: false }),
+    supabase.from("reviews").select("id").eq("contract_id", contractId).eq("reviewer_id", user.id).is("deleted_at", null).maybeSingle(),
   ]);
   const payment = (payments ?? []).find((item) => ["ready", "paid", "paid_out"].includes(item.status)) ?? payments?.[0] ?? null;
   const role = user.id === contract.client_id ? "client" : "freelancer";
@@ -66,10 +62,28 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
     await startPayment(contractId);
   }
 
+  const phase = workPhase({
+    role,
+    contractStatus: contract.status,
+    projectStatus: project?.status ?? "",
+    paymentStatus: payment?.status ?? null,
+  });
+
+  const deliveryResult = await loadDeliveryResult(contractId);
+  const settled = payment?.status === "paid_out";
+
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-12">
-      <h1 className="text-2xl font-semibold text-slate-900">{project?.title ?? "결제"}</h1>
-      <p className="mt-2 text-sm text-slate-500">상태 {STATUS_LABEL[payment?.status ?? ""] ?? "결제 전"}</p>
+      <h1 className="text-2xl font-semibold text-slate-900">{settled ? "정산이 완료되었습니다" : (project?.title ?? "결제")}</h1>
+      {settled && <p className="mt-2 text-slate-600">{project?.title ?? "프로젝트"}</p>}
+      <div className="mt-3 flex flex-wrap items-center gap-3">
+        <PhaseBadge label={phase.badge} size="lg" />
+        {!(settled && myReview) && <p className="text-sm font-semibold text-slate-900">{phase.action}</p>}
+      </div>
+      {settled && !myReview && (
+        <Link href={`/reviews/new/${contractId}`} className="mt-6 inline-flex items-center justify-center rounded-lg bg-teal-800 px-5 py-3 text-base font-semibold text-white hover:bg-teal-900">리뷰 작성</Link>
+      )}
+      {settled && myReview && <p className="mt-6 text-sm text-slate-600">리뷰를 작성했습니다.</p>}
       <dl className="mt-6 space-y-2 text-sm">
         <div className="flex justify-between"><dt>계약 금액</dt><dd>{won(amount)}</dd></div>
         <div className="flex justify-between"><dt>수수료 10%</dt><dd>{won(fee)}</dd></div>
@@ -85,7 +99,7 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
           <PayButton clientKey={clientKey} customerKey={user.id} orderId={payment.order_id} amount={Number(payment.amount)} orderName={project?.title ?? "WorkBridge 계약"} />
         </div>
       )}
-      <DeliveryActions contractId={contractId} role={role} projectStatus={project?.status ?? ""} paymentStatus={payment?.status ?? null} deliveryRequestedAt={project?.delivery_requested_at ?? null} />
+      <DeliveryActions contractId={contractId} role={role} projectStatus={project?.status ?? ""} paymentStatus={payment?.status ?? null} deliveryRequestedAt={project?.delivery_requested_at ?? null} deliveryResult={deliveryResult} />
       {contract.status === "signed" && project?.status === "contract_pending" && !["paid", "paid_out"].includes(payment?.status ?? "") && (
         <div className="mt-6">
           <ActionButton
