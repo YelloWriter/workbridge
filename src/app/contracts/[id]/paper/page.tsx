@@ -58,13 +58,13 @@ async function PaperContent({ params }: { params: Promise<{ id: string }> }) {
       </dl>
       <div className="mt-10 grid gap-8 sm:grid-cols-2">
         <SignBlock
-          role="의뢰인"
+          role="창업가"
           name={nameOf(contract.client_id)}
           signedAt={contract.client_signed_at}
           stampUrl={stampRow?.client_stamp_url}
         />
         <SignBlock
-          role="프리랜서"
+          role="빌더"
           name={nameOf(contract.freelancer_id)}
           signedAt={contract.freelancer_signed_at}
           stampUrl={stampRow?.freelancer_stamp_url}

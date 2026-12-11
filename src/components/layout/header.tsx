@@ -74,8 +74,8 @@ function SiteHeader({ hero = false }: { hero?: boolean }) {
     <a href={hero ? "#home-title" : "#main-content"} className="wb-shell-skipLink">본문으로 바로가기</a>
     {!hero && <div className="wb-shell-utility">
       <div className="wb-shell-utilityInner">
-        <span><BriefcaseBusiness size={13} aria-hidden="true" /> 함께 일할 사람을 찾는 곳</span>
-        <Link href="/projects">나에게 맞는 프로젝트 찾기 <ArrowUpRight size={13} aria-hidden="true" /></Link>
+        <span><BriefcaseBusiness size={13} aria-hidden="true" /> 1인 창업가를 위한 AI 런칭 스튜디오</span>
+        <Link href="/studio">AI 런칭 스튜디오 시작하기 <ArrowUpRight size={13} aria-hidden="true" /></Link>
       </div>
     </div>}
     <div className="wb-shell-headerInner">
@@ -84,8 +84,9 @@ function SiteHeader({ hero = false }: { hero?: boolean }) {
         onClick={() => setOpenPath(open ? null : pathname)}>{open ? <X size={23} /> : <Menu size={23} />}</button>
       <div id="site-header-nav" className={`wb-shell-navigation ${open ? "wb-shell-navigationOpen" : ""}`}>
         <nav aria-label="주 메뉴" className="wb-shell-primaryNav">
+          <Link href="/studio" onClick={closeMenu} aria-current={pathname.startsWith("/studio") ? "page" : undefined}>AI 런칭 스튜디오</Link>
           <Link href="/projects" onClick={closeMenu} aria-current={pathname === "/projects" ? "page" : undefined}>프로젝트 찾기</Link>
-          <Link href="/partners" onClick={closeMenu} aria-current={pathname === "/partners" ? "page" : undefined}>파트너 찾기</Link>
+          <Link href="/partners" onClick={closeMenu} aria-current={pathname === "/partners" ? "page" : undefined}>빌더 찾기</Link>
           <details className="wb-shell-dropdown" key={`guide:${pathname}`}>
             <summary>이용 안내 <ChevronDown size={14} aria-hidden="true" /></summary>
             <div className="wb-shell-dropdownPanel">
@@ -104,12 +105,12 @@ function SiteHeader({ hero = false }: { hero?: boolean }) {
               </div>
             </details>
             {session.role && <div data-slot="header-notifications" aria-label="알림" className="wb-shell-bell"><NotificationBellWidget /></div>}
-            <Link href={session.role === "freelancer" ? "/me/applications" : "/projects/new"} className="wb-shell-headerCta" onClick={closeMenu}>
-              {session.role === "freelancer" ? "내 지원 현황" : "프로젝트 등록"}<ArrowUpRight size={16} aria-hidden="true" />
+            <Link href={session.role === "freelancer" ? "/me/applications" : "/studio"} className="wb-shell-headerCta" onClick={closeMenu}>
+              {session.role === "freelancer" ? "내 지원 현황" : "아이디어로 시작하기"}<ArrowUpRight size={16} aria-hidden="true" />
             </Link>
           </> : <>
             <Link href="/login" className="wb-shell-login" onClick={closeMenu}>로그인</Link>
-            <Link href="/signup" className="wb-shell-headerCta" onClick={closeMenu}>시작하기 <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            <Link href="/studio" className="wb-shell-headerCta" onClick={closeMenu}>아이디어로 시작하기 <ArrowUpRight size={16} aria-hidden="true" /></Link>
           </>}
         </div>
       </div>

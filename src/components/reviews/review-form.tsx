@@ -46,7 +46,7 @@ export function ReviewForm({ contractId }: { contractId: string }) {
             </label>
           ))}
         </div>
-        <p className="mt-2 text-xs text-slate-500">의뢰인은 책임감·소통·기술력, 프리랜서는 명확한 요구사항·신속한 피드백을 떠올리되, 저장되는 태그는 월요일에 정한 다섯 가지입니다.</p>
+        <p className="mt-2 text-xs text-slate-500">창업가는 책임감·소통·기술력, 빌더는 명확한 요구사항·신속한 피드백을 떠올리되, 저장되는 태그는 월요일에 정한 다섯 가지입니다.</p>
       </fieldset>
       {error && <p className="text-sm text-red-600">{error}</p>}
       <button type="submit" disabled={pending} className="rounded-md bg-slate-900 px-4 py-2 text-sm text-white disabled:opacity-50">리뷰 등록</button>

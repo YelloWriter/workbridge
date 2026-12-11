@@ -9,7 +9,7 @@ export function ExtensionRequestForm({ contractId }: { contractId: string }) {
   const [state, action, pending] = useActionState(requestExtension.bind(null, contractId), {} as ExtensionState);
   return <form action={action} className="mt-6 space-y-3 rounded-xl border border-slate-200 p-4">
     <h2 className="text-sm font-semibold">작업 기간 연장 요청</h2>
-    <p className="text-xs leading-5 text-slate-500">의뢰인이 승인하면 계약 종료일에 요청한 일수가 더해집니다.</p>
+    <p className="text-xs leading-5 text-slate-500">창업가가 승인하면 계약 종료일에 요청한 일수가 더해집니다.</p>
     <label className="block text-sm">추가 일수
       <input name="extra_days" type="number" min={1} max={365} required className="mt-1 w-full rounded-lg border border-slate-300 p-2" />
     </label>

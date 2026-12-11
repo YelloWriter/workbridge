@@ -32,7 +32,7 @@ async function MyProjects() {
     const viewer = await getViewer();
     if (!viewer.id) redirect("/login?next=%2Fme%2Fprojects");
     if (!viewer.role) redirect("/onboarding/role?next=%2Fme%2Fprojects");
-    if (viewer.role !== "client") return <Notice>내 프로젝트는 의뢰인 계정에서 볼 수 있어요. 프리랜서는 <Link href="/me/applications" className="underline">내 지원 현황</Link>을 이용해 주세요.</Notice>;
+    if (viewer.role !== "client") return <Notice>내 프로젝트는 창업가 계정에서 볼 수 있어요. 빌더는 <Link href="/me/applications" className="underline">내 지원 현황</Link>을 이용해 주세요.</Notice>;
     userId = viewer.id;
   }
 

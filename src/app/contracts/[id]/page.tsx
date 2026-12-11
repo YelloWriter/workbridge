@@ -100,13 +100,13 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
           <Fact label="합의 금액" value={won(Number(contract.agreed_amount))} />
           <Fact label="시작일" value={formatDay(contract.start_date)} />
           <Fact label="종료일" value={formatDay(contract.end_date)} />
-          <Fact label="의뢰인" value={personLabel(client?.name, client?.company_name)} />
-          <Fact label="프리랜서" value={personLabel(freelancer?.name, null)} />
-          <Fact label="의뢰인 서명" value={signedAt(contract.client_signed_at)} />
-          <Fact label="프리랜서 서명" value={signedAt(contract.freelancer_signed_at)} />
+          <Fact label="창업가" value={personLabel(client?.name, client?.company_name)} />
+          <Fact label="빌더" value={personLabel(freelancer?.name, null)} />
+          <Fact label="창업가 서명" value={signedAt(contract.client_signed_at)} />
+          <Fact label="빌더 서명" value={signedAt(contract.freelancer_signed_at)} />
         </dl>
         {contract.status === "signing" && !mySignedAt && (
-          <SignForm contractId={contract.id} roleLabel={mineIsClient ? "의뢰인" : "프리랜서"} />
+          <SignForm contractId={contract.id} roleLabel={mineIsClient ? "창업가" : "빌더"} />
         )}
         {contract.status === "signing" && mySignedAt && (
           <p className="mt-6 text-sm text-slate-700">내 서명은 기록되었습니다. 상대방의 서명을 기다리고 있습니다.</p>
@@ -117,7 +117,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
             <Link href={`/payments/${contract.id}`} className="inline-flex items-center justify-center rounded-lg bg-teal-800 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-900">
               결제 화면으로 이동
             </Link>
-            <p className="text-xs leading-5 text-slate-500">의뢰인이 대금을 넣는 화면입니다. 결제가 끝나야 작업이 시작됩니다.</p>
+            <p className="text-xs leading-5 text-slate-500">창업가가 대금을 넣는 화면입니다. 결제가 끝나야 작업이 시작됩니다.</p>
           </div>
         )}
         <p className="mt-4 text-sm">

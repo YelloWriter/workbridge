@@ -13,7 +13,7 @@ export default function MyApplicationsPage(props: { searchParams: Promise<{ page
 async function MyApplicationsContent({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
   if (!isSupabaseConfigured()) return <Section title="내 지원 현황" description="지원 내역과 결과를 한곳에서 확인하세요."><SetupNotice /></Section>;
   const { supabase, user, profile } = await requireMember("/me/applications");
-  if (profile.role !== "freelancer") return <Section title="내 지원 현황" description="프리랜서의 지원 내역입니다."><Notice>의뢰인은 본인 프로젝트의 지원자 관리 메뉴를 이용해 주세요.</Notice></Section>;
+  if (profile.role !== "freelancer") return <Section title="내 지원 현황" description="빌더의 지원 내역입니다."><Notice>창업가는 본인 프로젝트의 지원자 관리 메뉴를 이용해 주세요.</Notice></Section>;
   const page = pageNumber((await searchParams).page);
   const { data, error, count } = await supabase.from("applications")
     .select("id,project_id,freelancer_id,cover_letter,proposed_amount,proposed_days,status,reject_reason,accepted_agreed_amount,created_at", { count: "exact" })
@@ -40,7 +40,7 @@ async function MyApplicationsContent({ searchParams }: { searchParams: Promise<{
   const titles = new Map((projects?.data ?? []).map(p => [p.id, p.title]));
   const projectStatus = new Map((projects?.data ?? []).map(p => [p.id, p.status as string]));
   return <Section title="내 지원 현황" description="거절된 지원서도 결과와 이유를 계속 확인할 수 있습니다.">
-    <nav aria-label="프리랜서 진행 메뉴" className="mb-6 flex flex-wrap gap-4 text-sm text-teal-800 underline">
+    <nav aria-label="빌더 진행 메뉴" className="mb-6 flex flex-wrap gap-4 text-sm text-teal-800 underline">
       <Link href="/projects">프로젝트 찾기</Link><Link href="/me/bookmarks">북마크</Link><Link href="/contracts">내 계약</Link><Link href="/payments/history">정산 내역</Link>
     </nav>
     <p className="mb-4 text-sm text-slate-600">전체 지원 {count ?? 0}건</p>
@@ -52,7 +52,7 @@ async function MyApplicationsContent({ searchParams }: { searchParams: Promise<{
         </div>
         <p className="mt-3 text-sm text-slate-600">제안 {money(app.proposed_amount)} · {app.proposed_days}일</p>
         <p className="mt-2 text-xs text-slate-500">지원일 {dateTime(app.created_at)}</p>
-        {app.reject_reason && <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{projectStatus.get(app.project_id) === "cancelled" && app.reject_reason === "closed" ? "의뢰인이 프로젝트를 취소했습니다." : reasonLabels[app.reject_reason]}</p>}
+        {app.reject_reason && <p className="mt-4 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">{projectStatus.get(app.project_id) === "cancelled" && app.reject_reason === "closed" ? "창업가가 프로젝트를 취소했습니다." : reasonLabels[app.reject_reason]}</p>}
         {app.status === "accepted" && (() => {
           const contract = contractByApplication.get(app.id);
           const step = freelancerNextStep({ applicationId: app.id, contractId: contract?.id, contractStatus: contract?.status, projectStatus: projectStatus.get(app.project_id), paymentStatus: contract ? paymentByContract.get(contract.id) : null });

@@ -18,39 +18,39 @@ const EXPERTISE = [
   { title: "데이터에서 다음 답을 찾는", name: "데이터 & AI", category: "데이터·AI", caption: "데이터 분석 · 자동화 · AI 서비스", image: "data.jpg", icon: ChartNoAxesCombined, color: "blue" },
 ];
 const STEPS = [
-  { number: "01", title: "필요한 일을 알려주세요", text: "프로젝트의 내용과 예산을 등록해 주세요. 함께할 파트너를 찾는 첫걸음입니다.", icon: FileCheck2 },
-  { number: "02", title: "함께할 파트너를 만나세요", text: "지원서와 프로필을 비교하고, 우리 프로젝트에 맞는 전문가를 선택하세요.", icon: UsersRound },
-  { number: "03", title: "완성까지 함께 나아가세요", text: "금액 합의와 계약부터 작업 완료 보고, 완료 승인까지. 일의 모든 단계를 이어갑니다.", icon: Handshake },
+  { number: "01", title: "아이디어를 한 줄로 알려주세요", text: "기획서 몰라도 괜찮아요. AI 런칭 스튜디오가 기능·우선순위·견적·랜딩 초안을 1분 만에 짜드려요.", icon: FileCheck2 },
+  { number: "02", title: "디자이너·개발자 빌더와 만나세요", text: "런칭 팩에 맞춰 스타트업 전문 디자이너와 개발자 빌더를 고르고 깔끔하게 계약해요.", icon: UsersRound },
+  { number: "03", title: "체크포인트 보드로 출시까지 끝내요", text: "디자인 확정 → 개발자 전달 → 출시 체크리스트 검수까지. 흩어진 메신저 없이 한곳에서 끝내요.", icon: Handshake },
 ];
 
 export default function Home() {
   return <main className="wb-home-home">
     <div className="wb-home-audienceBar" aria-label="이용 목적">
-      <Link href="/projects/new">프로젝트를 맡기고 싶어요</Link><Link href="/projects">함께 일하고 싶어요</Link>
-      <span>좋은 일은, 좋은 연결에서.</span>
+      <Link href="/studio">AI 런칭 스튜디오 시작하기</Link><Link href="/projects">빌더로 참여하기</Link>
+      <span>아이디어 한 줄, 3주 뒤엔 내 서비스.</span>
     </div>
     <section className="wb-home-hero" aria-labelledby="home-title">
       <HeroVideo />
       <div className="wb-home-heroShade" />
       <Suspense fallback={<div className="wb-home-headerPlaceholder" />}><HeroHeader /></Suspense>
       <div className="wb-home-heroContent">
-        <h1 id="home-title" tabIndex={-1}>좋은 연결에서,<br />더 나은 일이 시작됩니다.</h1>
-        <p className="wb-home-heroDescription">당신의 아이디어에 꼭 맞는 전문성을 만나세요.<br />프로젝트의 시작부터 완성까지, WorkBridge와 함께하세요.</p>
+        <h1 id="home-title" tabIndex={-1}>아이디어 한 줄,<br />3주 뒤엔 내 서비스.</h1>
+        <p className="wb-home-heroDescription">AI가 기획·견적을 1분 만에 짜주고,<br />스타트업 빌더가 출시까지 끝내요.</p>
         <div className="wb-home-searchWrap">
           <HeroSearch />
-          <div className="wb-home-quickSearch"><span>관심 있는 분야</span>{CATEGORIES.map(category => <Link key={category} href={`/projects?category=${encodeURIComponent(category)}`}>{category}<ArrowUpRight size={11} aria-hidden="true" /></Link>)}</div>
+          <div className="wb-home-quickSearch"><span>빠른 시작</span><Link href="/studio">AI 런칭 스튜디오<ArrowUpRight size={11} aria-hidden="true" /></Link>{CATEGORIES.map(category => <Link key={category} href={`/projects?category=${encodeURIComponent(category)}`}>{category}<ArrowUpRight size={11} aria-hidden="true" /></Link>)}</div>
         </div>
       </div>
     </section>
 
     <section className="wb-home-trustStrip" aria-label="WorkBridge에서 이어지는 경험">
-      <div><BadgeCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>전문성을 발견하는 연결</strong><span>프로필과 포트폴리오로 알아가세요</span></p></div>
-      <div><FileCheck2 size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>같은 이해에서 시작하는 계약</strong><span>금액을 합의하고 전자 서명으로 약속해요</span></p></div>
-      <div><ShieldCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>완료까지 이어지는 과정</strong><span>작업 완료 보고부터 승인, 리뷰까지 한곳에서</span></p></div>
+      <div><BadgeCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>1분 AI 기획·견적 패키지</strong><span>기능 우선순위와 랜딩 초안까지 한 번에</span></p></div>
+      <div><FileCheck2 size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>디자이너 → 개발자 릴레이 협업</strong><span>창업가 확인 후 확정 시안을 바로 전달해요</span></p></div>
+      <div><ShieldCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>체크포인트 보드 &amp; 에스크로</strong><span>보고·확인부터 출시 검수·정산까지 한곳에서</span></p></div>
     </section>
 
     <section className="wb-home-expertiseSection" aria-labelledby="expertise-title">
-      <div className="wb-home-sectionHeading"><div><p className="wb-home-eyebrow">FIND YOUR EXPERTISE</p><h2 id="expertise-title">가능성을 현실로 만드는<br />다양한 전문성을 만나보세요.</h2></div><Link href="/partners" className="wb-home-textLink">모든 파트너 살펴보기 <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+      <div className="wb-home-sectionHeading"><div><p className="wb-home-eyebrow">STARTUP BUILDERS</p><h2 id="expertise-title">아이디어를 실제 서비스로 만드는<br />스타트업 빌더를 만나보세요.</h2></div><Link href="/partners" className="wb-home-textLink">모든 빌더 살펴보기 <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
       <div className="wb-home-expertiseGrid">{EXPERTISE.map(({ icon: Icon, ...item }) => <Link key={item.name} href={`/projects?category=${encodeURIComponent(item.category)}`} className={`${"wb-home-expertiseCard"} ${`wb-home-${item.color}`}`}>
         <div className="wb-home-expertiseImage"><Image src={`/images/home/${item.image}`} alt="" fill sizes="(max-width: 650px) 100vw, 33vw" /><span className="wb-home-expertiseIcon"><Icon size={20} strokeWidth={1.5} aria-hidden="true" /></span></div>
         <div className="wb-home-expertiseInfo"><p>{item.title}</p><h3>{item.name}<ArrowUpRight size={21} aria-hidden="true" /></h3><span>{item.caption}</span></div>
@@ -58,26 +58,26 @@ export default function Home() {
     </section>
 
     <section className="wb-home-latestSection" aria-labelledby="latest-title">
-      <div className="wb-home-sectionHeading"><div><p className="wb-home-eyebrow">YOUR NEXT OPPORTUNITY</p><h2 id="latest-title">다음 프로젝트가<br />당신을 기다리고 있어요.</h2></div><Link href="/projects" className="wb-home-textLink">프로젝트 전체 보기 <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+      <div className="wb-home-sectionHeading"><div><p className="wb-home-eyebrow">LAUNCH PACKS &amp; PROJECTS</p><h2 id="latest-title">지금 빌더를 기다리는<br />최신 런칭 프로젝트예요.</h2></div><Link href="/projects" className="wb-home-textLink">프로젝트 전체 보기 <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
       <Suspense fallback={<div className="wb-home-projectGrid" aria-label="프로젝트를 불러오는 중">{[1, 2, 3].map(n => <div key={n} className="wb-home-projectSkeleton" />)}</div>}><LatestProjects /></Suspense>
     </section>
 
     <section className="wb-home-processSection" id="how-it-works" aria-labelledby="process-title"><div className="wb-home-processInner">
-      <div className="wb-home-centerHeading"><p className="wb-home-eyebrow">LESS FRICTION. MORE POSSIBILITIES.</p><h2 id="process-title">함께 일하는 방법,<br className="wb-home-mobileBreak" /> 생각보다 간단해요.</h2><p>복잡한 과정은 줄이고, 좋은 일에 더 집중할 수 있도록.</p></div>
+      <div className="wb-home-centerHeading"><p className="wb-home-eyebrow">IDEA TO LAUNCH IN 3 WEEKS</p><h2 id="process-title">기획서 없이 시작해,<br className="wb-home-mobileBreak" /> 출시까지 한 번에 끝내요.</h2><p>외주 구인의 막막함은 AI가 풀고, 완성은 스타트업 빌더가 책임져요.</p></div>
       <div className="wb-home-steps">{STEPS.map(({ icon: Icon, ...step }) => <article key={step.number}><div className="wb-home-stepTop"><span>{step.number}</span><Icon size={25} strokeWidth={1.35} aria-hidden="true" /></div><h3>{step.title}</h3><p>{step.text}</p></article>)}</div>
-      <Link href="/help" className="wb-home-outlineButton">이용방법 자세히 보기 <ArrowUpRight size={15} aria-hidden="true" /></Link>
+      <Link href="/studio" className="wb-home-outlineButton">AI 런칭 스튜디오 체험하기 <ArrowUpRight size={15} aria-hidden="true" /></Link>
     </div></section>
 
     <section className="wb-home-connectionSection" aria-labelledby="connection-title">
-      <div className="wb-home-connectionVisual"><Image src="/images/home/collaboration.jpg" alt="전문가들이 함께 일하는 공간" fill sizes="(max-width: 800px) 100vw, 50vw" />
-        <div className="wb-home-journeyCard"><p>프로젝트의 모든 순간을 함께</p>{["나에게 맞는 파트너 발견", "조건 합의와 전자 계약", "작업 완료 보고와 완료 승인"].map((text, i) => <div key={text}><span><Check size={12} aria-hidden="true" /></span>{text}<small>0{i + 1}</small></div>)}</div>
+      <div className="wb-home-connectionVisual"><Image src="/images/home/collaboration.jpg" alt="창업가와 스타트업 빌더가 함께 일하는 공간" fill sizes="(max-width: 800px) 100vw, 50vw" />
+        <div className="wb-home-journeyCard"><p>출시까지 막힘없는 3단계 릴레이</p>{["AI 런칭 스튜디오 1분 기획", "디자이너 확정 → 개발자 전달", "체크포인트 보드 & 에스크로 정산"].map((text, i) => <div key={text}><span><Check size={12} aria-hidden="true" /></span>{text}<small>0{i + 1}</small></div>)}</div>
       </div>
-      <div className="wb-home-connectionCopy"><p className="wb-home-eyebrow">ONE BRIDGE. EVERY STEP.</p><h2 id="connection-title">시작은 아이디어로.<br />완성은 함께.</h2><p>새로운 서비스를 만들고 싶은 팀도,<br />더 큰 도전을 찾는 프리랜서도.<br />서로의 가능성을 발견하고, 다음을 만들어가세요.</p><div className="wb-home-connectionLinks"><Link href="/projects/new">프로젝트를 맡기고 싶어요 <ArrowUpRight size={18} aria-hidden="true" /></Link><Link href="/projects">함께 일하고 싶어요 <ArrowUpRight size={18} aria-hidden="true" /></Link></div></div>
+      <div className="wb-home-connectionCopy"><p className="wb-home-eyebrow">ONE STUDIO. FASTER LAUNCH.</p><h2 id="connection-title">고민은 AI에게.<br />출시는 빌더와 함께.</h2><p>개발을 모르는 1인 창업가도,<br />명확한 스펙으로 달리고 싶은 스타트업 빌더도.<br />WorkBridge에서 가장 빠르게 첫 서비스를 열어요.</p><div className="wb-home-connectionLinks"><Link href="/studio">AI 런칭 스튜디오로 시작 <ArrowUpRight size={18} aria-hidden="true" /></Link><Link href="/projects">빌더로 프로젝트 찾기 <ArrowUpRight size={18} aria-hidden="true" /></Link></div></div>
     </section>
 
-    <section className="wb-home-similarSection" aria-labelledby="similar-title"><div className="wb-home-similarIcon"><Sparkles size={26} strokeWidth={1.4} aria-hidden="true" /></div><div><p className="wb-home-eyebrow">A LITTLE INSPIRATION</p><h2 id="similar-title">막연한 아이디어도, 좋은 시작이 될 수 있어요.</h2><p>만들고 싶은 것을 적으면 비슷한 프로젝트를 찾아드려요.</p></div><form action="/projects/similar" method="get" className="wb-home-similarForm"><label><span className="sr-only">만들고 싶은 것</span><input name="text" required maxLength={500} placeholder="예: 상품을 추천하는 쇼핑몰" /></label><button type="submit" aria-label="비슷한 프로젝트 찾기"><Search size={19} aria-hidden="true" /></button></form></section>
+    <section className="wb-home-similarSection" aria-labelledby="similar-title"><div className="wb-home-similarIcon"><Sparkles size={26} strokeWidth={1.4} aria-hidden="true" /></div><div><p className="wb-home-eyebrow">AI LAUNCH STUDIO</p><h2 id="similar-title">아이디어 한 줄이면 기획·견적이 끝나요.</h2><p>만들고 싶은 서비스를 적으면 AI가 기능·우선순위·예상 기간을 바로 짜드려요.</p></div><form action="/studio" method="get" className="wb-home-similarForm"><label><span className="sr-only">만들고 싶은 서비스</span><input name="idea" required maxLength={500} placeholder="예: 동네 카페 예약·노쇼 방지 앱 만들고 싶어요" /></label><button type="submit" aria-label="AI 런칭 스튜디오로 이동"><Search size={19} aria-hidden="true" /></button></form></section>
 
-    <section className="wb-home-finalCta" aria-labelledby="start-title"><div><p>LET’S BUILD WHAT’S NEXT.</p><h2 id="start-title">당신의 다음 가능성,<br />여기서 시작하세요.</h2></div><Link href="/signup">WorkBridge 시작하기 <ArrowUpRight size={22} aria-hidden="true" /></Link><span className="wb-home-ctaDecoration" aria-hidden="true">↗</span></section>
+    <section className="wb-home-finalCta" aria-labelledby="start-title"><div><p>READY TO LAUNCH?</p><h2 id="start-title">고민 끝,<br />이번 달에 내 서비스를 런칭하세요.</h2></div><Link href="/studio">AI 런칭 스튜디오 시작 <ArrowUpRight size={22} aria-hidden="true" /></Link><span className="wb-home-ctaDecoration" aria-hidden="true">↗</span></section>
   </main>;
 }
 

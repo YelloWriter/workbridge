@@ -9,12 +9,12 @@ export default function PricingPage() {
       <p className="text-sm font-medium text-wb-accent">요금표</p>
       <h1 className="mt-2 text-3xl font-semibold tracking-tight text-wb-ink">플랫폼 수수료는 10%입니다</h1>
       <p className="mt-3 max-w-2xl text-base leading-7 text-wb-muted">
-        프로젝트에 적는 예산과는 다른 금액입니다. 예산은 의뢰인이 일을 올릴 때 적는 예상 금액이고, 수수료는
+        프로젝트에 적는 예산과는 다른 금액입니다. 예산은 창업가가 일을 올릴 때 적는 예상 금액이고, 수수료는
         계약이 끝난 뒤 정산할 때 계약 금액에서 빼는 비율입니다.
       </p>
       <div className="mt-8 max-w-2xl rounded-2xl border border-wb-line p-6">
         <h2 className="text-lg font-semibold text-wb-ink">정산 예시</h2>
-        <p className="mt-2 text-sm leading-6 text-wb-muted">계약 금액이 100만 원이면 수수료는 10만 원이고, 프리랜서에게 확정되는 금액은 90만 원입니다.</p>
+        <p className="mt-2 text-sm leading-6 text-wb-muted">계약 금액이 100만 원이면 수수료는 10만 원이고, 빌더에게 확정되는 금액은 90만 원입니다.</p>
         <dl className="mt-5 space-y-3 text-sm">
           <Row label="계약 금액" value="1,000,000원" />
           <Row label="수수료 10%" value="100,000원" />
