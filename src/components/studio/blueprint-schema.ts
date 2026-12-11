@@ -78,97 +78,97 @@ export const PERSPECTIVE_LABELS: Record<ReviewPerspective, string> = {
 };
 
 export const featureSchema = z.object({
-  id: z.string().min(1).max(40),
-  req_code: z.string().trim().max(24).optional(),
-  name: z.string().trim().min(1).max(80),
-  description: z.string().trim().min(1).max(400),
+  id: z.string().min(1).max(60),
+  req_code: z.string().trim().max(40).optional(),
+  name: z.string().trim().min(1).max(160),
+  description: z.string().trim().min(1).max(800),
   priority: z.enum(["must", "should", "later"]),
-  scope: z.string().trim().min(1).max(240),
-  precondition: z.string().trim().max(240).optional(),
-  data_inputs: z.string().trim().max(240).optional(),
-  edge_cases: z.string().trim().max(300).optional(),
+  scope: z.string().trim().min(1).max(600),
+  precondition: z.string().trim().max(600).optional(),
+  data_inputs: z.string().trim().max(600).optional(),
+  edge_cases: z.string().trim().max(600).optional(),
   unit_price: z.number().int().min(10000).max(500000000),
-  basis: z.string().trim().min(1).max(300),
+  basis: z.string().trim().min(1).max(600),
   estimated_days: z.number().int().min(1).max(180),
 });
 
 export const prdFieldGapSchema = z.object({
-  id: z.string().min(1).max(40),
-  field: z.string().trim().min(1).max(60),
-  question: z.string().trim().min(2).max(240),
-  suggestion: z.string().trim().min(2).max(240),
+  id: z.string().min(1).max(60),
+  field: z.string().trim().min(1).max(120),
+  question: z.string().trim().min(1).max(600),
+  suggestion: z.string().trim().min(1).max(600),
   resolved: z.boolean().optional(),
 });
 
 export const prdDocSchema = z.object({
-  overview: z.string().trim().min(5).max(1200),
-  problem_solution: z.string().trim().min(5).max(1200),
-  target_scenarios: z.string().trim().min(5).max(1200),
-  success_metrics: z.string().trim().min(5).max(800),
-  risks: z.string().trim().min(5).max(800),
-  user_roles: z.array(z.string().trim().min(1).max(60)).min(1).max(6),
-  device_env: z.string().trim().min(2).max(120),
-  field_gaps: z.array(prdFieldGapSchema).max(8).default([]),
-  approved_notes: z.array(z.string().trim().min(1).max(400)).max(20).optional(),
+  overview: z.string().trim().min(2).max(2500),
+  problem_solution: z.string().trim().min(2).max(2500),
+  target_scenarios: z.string().trim().min(2).max(2500),
+  success_metrics: z.string().trim().min(2).max(1500),
+  risks: z.string().trim().min(2).max(1500),
+  user_roles: z.array(z.string().trim().min(1).max(100)).min(1).max(10),
+  device_env: z.string().trim().min(1).max(300),
+  field_gaps: z.array(prdFieldGapSchema).max(10).default([]),
+  approved_notes: z.array(z.string().trim().min(1).max(800)).max(30).optional(),
 });
 
 export const userFlowStepSchema = z.object({
-  id: z.string().min(1).max(40),
-  step_order: z.number().int().min(1).max(20),
-  screen_name: z.string().trim().min(1).max(80),
-  user_action: z.string().trim().min(2).max(240),
-  system_response: z.string().trim().min(2).max(240),
-  edge_case: z.string().trim().min(2).max(240),
-  linked_feature_ids: z.array(z.string().min(1).max(40)).max(6).default([]),
+  id: z.string().min(1).max(60),
+  step_order: z.number().int().min(1).max(30),
+  screen_name: z.string().trim().min(1).max(160),
+  user_action: z.string().trim().min(1).max(600),
+  system_response: z.string().trim().min(1).max(600),
+  edge_case: z.string().trim().min(1).max(600),
+  linked_feature_ids: z.array(z.string().min(1).max(60)).max(10).default([]),
 });
 
 export const wireframeCardSchema = z.object({
-  id: z.string().min(1).max(40),
-  screen_name: z.string().trim().min(1).max(80),
+  id: z.string().min(1).max(60),
+  screen_name: z.string().trim().min(1).max(160),
   layout_type: z.enum(["mobile", "web", "dashboard"]),
-  header: z.string().trim().min(1).max(120),
-  blocks: z.array(z.string().trim().min(1).max(160)).min(2).max(6),
-  primary_cta: z.string().trim().min(1).max(60),
+  header: z.string().trim().min(1).max(300),
+  blocks: z.array(z.string().trim().min(1).max(400)).min(1).max(8),
+  primary_cta: z.string().trim().min(1).max(160),
   status: z.enum(["draft", "confirmed", "rejected"]).default("draft"),
 });
 
 export const aiReviewItemSchema = z.object({
-  id: z.string().min(1).max(40),
+  id: z.string().min(1).max(60),
   perspective: z.enum(["pm", "ux", "dev", "qa", "security"]),
   severity: z.enum(["high", "medium", "low"]),
-  title: z.string().trim().min(2).max(100),
-  issue: z.string().trim().min(5).max(360),
-  suggestion: z.string().trim().min(5).max(360),
-  target_section: z.string().trim().min(1).max(60),
+  title: z.string().trim().min(1).max(200),
+  issue: z.string().trim().min(1).max(800),
+  suggestion: z.string().trim().min(1).max(800),
+  target_section: z.string().trim().min(1).max(120),
   status: z.enum(["pending", "approved", "discarded"]).default("pending"),
 });
 
 export const landingDraftSchema = z.object({
-  headline: z.string().trim().min(2).max(120),
-  subheadline: z.string().trim().min(5).max(300),
-  cta_label: z.string().trim().min(2).max(40),
+  headline: z.string().trim().min(1).max(300),
+  subheadline: z.string().trim().min(1).max(600),
+  cta_label: z.string().trim().min(1).max(100),
   sections: z
     .array(
       z.object({
-        title: z.string().trim().min(2).max(80),
-        body: z.string().trim().min(5).max(400),
+        title: z.string().trim().min(1).max(160),
+        body: z.string().trim().min(1).max(800),
       })
     )
-    .min(2)
-    .max(5),
+    .min(1)
+    .max(6),
 });
 
 export const blueprintPayloadSchema = z.object({
   title: z.string().trim().min(2).max(100),
-  summary: z.string().trim().min(10).max(2000),
-  category: z.string().trim().min(1).max(40),
-  recommended_skills: z.array(z.string().trim().min(1).max(40)).min(1).max(8),
+  summary: z.string().trim().min(5).max(2000),
+  category: z.string().trim().min(1).max(60),
+  recommended_skills: z.array(z.string().trim().min(1).max(60)).min(1).max(10),
   landing_draft: landingDraftSchema,
-  features: z.array(featureSchema).min(3).max(12),
+  features: z.array(featureSchema).min(2).max(12),
   prd_doc: prdDocSchema.optional(),
-  user_flows: z.array(userFlowStepSchema).max(12).optional(),
-  wireframes: z.array(wireframeCardSchema).max(8).optional(),
-  ai_reviews: z.array(aiReviewItemSchema).max(10).optional(),
+  user_flows: z.array(userFlowStepSchema).max(15).optional(),
+  wireframes: z.array(wireframeCardSchema).max(10).optional(),
+  ai_reviews: z.array(aiReviewItemSchema).max(12).optional(),
 });
 
 export type BlueprintFeature = z.infer<typeof featureSchema>;

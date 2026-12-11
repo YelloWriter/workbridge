@@ -6,6 +6,8 @@ import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { StudioForm } from "@/components/studio/studio-form";
 import { LAUNCH_PACK_LABELS, type LaunchPack } from "@/components/studio/blueprint-schema";
 
+export const maxDuration = 60;
+
 export default function StudioPage({
   searchParams,
 }: {
