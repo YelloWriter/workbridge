@@ -24,12 +24,12 @@ export async function GET(request: Request) {
 
   const { data: endedProjects } = await admin
     .from("projects")
-    .select("id, status, completed_at, updated_at")
+    .select("id, status, completed_at, created_at")
     .in("status", ["completed", "cancelled"])
     .is("deleted_at", null);
 
   for (const project of endedProjects ?? []) {
-    const endedAt = new Date(project.completed_at ?? project.updated_at ?? now).getTime();
+    const endedAt = new Date(project.completed_at ?? project.created_at ?? now).getTime();
     const ageDays = (now - endedAt) / DAY_MS;
 
     const { data: contracts } = await admin
