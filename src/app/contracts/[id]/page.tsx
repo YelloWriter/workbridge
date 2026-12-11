@@ -125,6 +125,26 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
           {" · "}
           <Link href="/meetings" className="text-teal-800 underline">미팅</Link>
         </p>
+        {signed && project && ["in_progress", "delivered", "completed"].includes(project.status) && (
+          <div className="mt-6 rounded-xl border border-teal-200 bg-teal-50/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold text-teal-950">체크포인트 보드 (보고 → 확인 · 작업물 · AI 런칭 검수)</p>
+                <p className="mt-1 text-xs text-teal-900">
+                  {project.status === "completed"
+                    ? "작업 완료 후 작업 로그는 7일, 최종 작업물은 30일 이내에 다운로드할 수 있으며 기간 만료 시 자동 삭제됩니다."
+                    : "빌더의 진행 보고를 확인하고, 확정된 방향으로 다음 단계를 진행하세요. 2인 릴레이 디자인 전달도 여기에서 처리합니다."}
+                </p>
+              </div>
+              <Link
+                href={`/contracts/${contract.id}/workspace`}
+                className="inline-flex shrink-0 items-center justify-center rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-900"
+              >
+                {project.status === "completed" ? "작업 로그 · 작업물 백업하기" : "체크포인트 보드 열기"}
+              </Link>
+            </div>
+          </div>
+        )}
         <StampForm contractId={contract.id} />
         {signed && !mineIsClient && <FreelancerProgress contractId={contract.id} projectStatus={project?.status ?? ""} payment={payment} />}
         <DeliveryActions

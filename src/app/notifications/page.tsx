@@ -12,13 +12,15 @@ const GROUPS = [
   { id: "all", label: "전체" },
   { id: "apply", label: "지원" },
   { id: "contract", label: "계약" },
+  { id: "workspace", label: "체크포인트" },
   { id: "pay", label: "결제·완료" },
   { id: "review", label: "평가" },
 ] as const;
 
 const GROUP_TYPES: Record<string, string[]> = {
   apply: ["application_submitted", "application_accepted", "application_auto_rejected", "application_rejected", "project_closed"],
-  contract: ["amount_proposed", "amount_agreed", "amount_declined", "contract_signed"],
+  contract: ["amount_proposed", "amount_agreed", "amount_declined", "contract_signed", "extension_requested", "extension_decided", "deal_cancelled"],
+  workspace: ["report_submitted", "report_confirmed", "deliverable_uploaded", "design_handed_off", "retention_expiring"],
   pay: ["payment_completed", "delivery_requested", "delivery_approved"],
   review: ["review_requested"],
 };

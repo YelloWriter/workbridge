@@ -5,7 +5,10 @@ export type NotificationType =
   | "application_submitted" | "application_accepted" | "application_auto_rejected"
   | "application_rejected" | "project_closed" | "amount_proposed" | "amount_agreed"
   | "amount_declined" | "contract_signed" | "payment_completed" | "delivery_requested"
-  | "delivery_approved" | "review_requested";
+  | "delivery_approved" | "review_requested"
+  | "extension_requested" | "extension_decided" | "deal_cancelled"
+  | "report_submitted" | "report_confirmed" | "deliverable_uploaded"
+  | "design_handed_off" | "retention_expiring";
 
 export type CreateNotificationInput = {
   userId: string; type: NotificationType; title: string; body: string; link: string;
