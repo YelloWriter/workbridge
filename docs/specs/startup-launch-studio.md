@@ -39,13 +39,15 @@
 | **기능 우선순위 편집** | 기획안 id, 수정된 기능 목록(`Must`/`Should`/`Later` 변경·항목 제외) | 총 예상 금액·예상 기간 자동 재계산 후 저장 | 최소 1개 이상의 `Must` 기능 필수 |
 | **프로젝트 등록 연결** | 기획안 id (`?blueprint=[id]`) | `/projects/new` 폼에 제목·설명(기능 목록 포함)·예산·마감일·런칭 팩 자동 채움, 등록 완료 시 `projects.blueprint_id` 및 `projects.launch_pack` 저장 | 본인 소유가 아닌 `blueprint_id`는 무시하고 빈 폼으로 열림 |
 
-### 2.3 런칭 팩 정의 (고정 코드값)
-| DB 코드 (`projects.launch_pack`) | 화면 표시명 | 기본 권장 기간 |
-| --- | --- | --- |
-| `custom` | 일반 외주 | 자유 입력 |
-| `landing_1w` | 수요검증 랜딩+브랜딩 1주 팩 | 7일 |
-| `web_mvp_3w` | 웹 MVP 3주 출시 팩 | 21일 |
-| `app_launch_4w` | 앱스토어 런칭 4주 팩 | 28일 |
+### 2.3 런칭 팩 및 2-빌더 릴레이 구성 (방안 A)
+| DB 코드 (`projects.launch_pack`) | 화면 표시명 | 기본 권장 기간 | 프로젝트 생성 방식 (`projects.pack_stage`) |
+| --- | --- | --- | --- |
+| `custom` | 맞춤 프로젝트 | 자유 입력 | 단일 프로젝트 (`single`) |
+| `landing_1w` | 1주 랜딩 팩 | 7일 | 단일(`single`) 또는 `[디자인 + 개발]` 2-빌더 선택 가능 |
+| `web_mvp_3w` | 3주 웹 MVP 팩 | 21일 | 기본 **2-빌더 릴레이**: 같은 `blueprint_id`로 `[1단계: 디자인(design)]` + `[2단계: 개발(development)]` 2개 프로젝트 동시 생성 (1인 풀스택 `single` 전환도 허용) |
+| `app_launch_4w` | 4주 앱 런칭 팩 | 28일 | 기본 **2-빌더 릴레이**: `[1단계: 디자인(design)]` + `[2단계: 개발(development)]` 2개 프로젝트 동시 생성 |
+
+- **릴레이 발주 이점**: 디자인·개발 각각 독립된 `projects`·`contracts`·`payments`·`reviews`를 가지므로 기존 WorkBridge의 에스크로·환불·정산·리뷰 구조를 전혀 깨뜨리지 않으면서도 창업가는 **디자이너 빌더**와 **개발자 빌더**를 각각 선정·정산할 수 있다.
 
 ---
 
@@ -58,15 +60,18 @@
 | `/contracts/[id]` | 해당 계약의 의뢰인·프리랜서만 | `in_progress`, `delivered`, `completed` 상태에서 **`[진행 보드(보고·확인) 열기]`** 버튼 노출. `delivered` 승인 버튼 위에 미확인 런칭 체크리스트 요약 표시. `completed` 이후 7일/30일 다운로드 안내 배너 표시 |
 | `/payments/history` | 로그인한 본인 | 완료된 거래 행에 작업 로그(7일) / 최종 작업물(30일) 다운로드 링크 및 만료 여부 표시 |
 
-### 3.2 핵심 비동기 루프 (`프리랜서 보고 → 의뢰인 확인 → 확정 작업`)
+### 3.2 핵심 비동기 루프 (`빌더 보고 → 창업가 확인 → 확정 작업`) 및 디자인→개발 핸드오프
 1. **보고 등록 (`pending_confirm`)**:
-   - 조건: `contracts.status = 'signed'` AND `projects.status in ('in_progress', 'delivered')` AND 작성자가 해당 계약의 **프리랜서**.
+   - 조건: `contracts.status = 'signed'` AND `projects.status in ('in_progress', 'delivered')` AND 작성자가 해당 계약의 **빌더**.
    - 입력: 단계 제목(2~100자), 진행 내용 요약(10~3,000자), 결정 요청 사항(선택), 첨부 이미지 최대 3장(장당 5MB 이하, png/jpg/webp).
-   - 결과: 타임라인에 `의뢰인 확인 대기` 카드로 추가되고 의뢰인에게 `report_submitted` 알림 발송.
-2. **의뢰인 확인 (`confirmed` 또는 `revision_requested`)**:
-   - 조건: 해당 계약의 **의뢰인**, 대상 보고가 `pending_confirm` 상태.
-   - 행동 ① **`[확인 및 방향 확정]`**: 상태가 `confirmed`로 잠기고 확정 시각(`confirmed_at`)이 기록되며 프리랜서에게 `report_confirmed` 알림 발송. 확정된 보고는 수정·삭제 불가(분쟁 방지 근거).
-   - 행동 ② **`[방향 보완 요청]`**: 간단한 코멘트(1~1,000자)를 남기면 상태가 `revision_requested`로 기록되고 프리랜서가 다음 보고 카드를 올려 루프를 이어감.
+   - 결과: 타임라인에 `창업가 확인 대기` 카드로 추가되고 창업가에게 `report_submitted` 알림 발송.
+2. **창업가 확인 (`confirmed` 또는 `revision_requested`)**:
+   - 조건: 해당 계약의 **창업가**, 대상 보고가 `pending_confirm` 상태.
+   - 행동 ① **`[확인하고 방향 확정]`**: 상태가 `confirmed`로 잠기고 확정 시각(`confirmed_at`)이 기록되며 빌더에게 `report_confirmed` 알림 발송. 확정된 보고는 수정·삭제 불가(분쟁 방지 근거).
+   - 행동 ② **`[보완 요청 남기기]`**: 간단한 코멘트(1~1,000자)를 남기면 상태가 `revision_requested`로 기록되고 빌더가 다음 보고 카드를 올려 루프를 이어감.
+3. **2-빌더 릴레이 핸드오프 (`디자인 완료 → 창업가 확인 → 개발 착수`)**:
+   - 1단계(`pack_stage = 'design'`) 계약에서 디자이너 빌더가 최종 디자인 산출물(Figma 링크 또는 파일)을 올리고 작업 완료 보고를 하면, 창업가가 **`[디자인 확정하고 개발자에게 전달]`** 버튼을 누른다.
+   - 실행 결과: ① 디자인 계약의 완료 승인·정산 확정 ② 같은 `blueprint_id`로 연결된 2단계(`pack_stage = 'development'`) 체크포인트 보드 상단에 **확정된 디자인 산출물 카드 자동 노출** ③ 연결된 개발자 빌더에게 `design_handed_off` 알림 발송 → 개발자 빌더가 확정 디자인을 확인하고 개발 착수.
 
 ### 3.3 AI 런칭 체크리스트 & 납품 검수
 - 계약이 작업 중(`in_progress`)으로 진입해 워크스페이스를 처음 열면, `projects.blueprint_id`의 `Must` 기능 + 기본 런칭 검수 4항목(*"모바일·PC 화면 확인", "핵심 기능(로그인/주요 동작) 테스트", "원본 소스코드 또는 디자인 원본 전달", "도메인·배포 계정 소유권 확인"*)이 체크리스트로 자동 생성된다.
@@ -85,5 +90,6 @@
 | --- | --- | --- | --- |
 | `report_submitted` | 의뢰인 | 새 진행 보고가 도착했습니다 | `/contracts/[id]/workspace` |
 | `report_confirmed` | 프리랜서 | 의뢰인이 진행 방향을 확정했습니다 | `/contracts/[id]/workspace` |
-| `deliverable_uploaded` | 의뢰인 | 최종 작업물이 업로드되었습니다 | `/contracts/[id]/workspace` |
-| `retention_expiring` | 양측 | 작업 로그·작업물 다운로드 기한이 곧 만료됩니다 | `/contracts/[id]/workspace` |
+| `deliverable_uploaded` | 창업가 | 최종 작업물이 업로드되었어요 | `/contracts/[id]/workspace` |
+| `design_handed_off` | 개발자 빌더 | 디자인이 확정되었어요! 개발을 시작해 주세요 | `/contracts/[devContractId]/workspace` |
+| `retention_expiring` | 양측 | 백업 기한이 곧 끝나가요 | `/contracts/[id]/workspace` |
