@@ -13,7 +13,9 @@ import {
   type UserFlowStep,
   type WireframeCard,
   type AiReviewItem,
+  type PendingProposal,
   type StoredBlueprint,
+  pendingProposalSchema,
 } from "./blueprint-schema";
 
 const MODEL = "gpt-5.6-luna";
@@ -389,6 +391,164 @@ export async function enrichExistingBlueprint(
         ai_reviews: reviews.data,
       },
     };
+  } catch {
+    return { ok: false, reason: "invalid" };
+  }
+}
+
+const COPILOT_PROPOSAL_FORMAT = {
+  type: "json_schema",
+  json_schema: {
+    name: "copilot_proposal",
+    strict: true,
+    schema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        target_type: {
+          type: "string",
+          enum: ["prd_note", "feature_add", "feature_priority", "wireframe_add"],
+        },
+        title: { type: "string" },
+        rationale: { type: "string" },
+        diff_preview: { type: "string" },
+        prd_note: { type: ["string", "null"] },
+        feature: {
+          type: ["object", "null"],
+          additionalProperties: false,
+          properties: {
+            id: { type: "string" },
+            req_code: { type: "string" },
+            name: { type: "string" },
+            description: { type: "string" },
+            priority: { type: "string", enum: ["must", "should", "later"] },
+            scope: { type: "string" },
+            precondition: { type: "string" },
+            data_inputs: { type: "string" },
+            edge_cases: { type: "string" },
+            unit_price: { type: "integer" },
+            basis: { type: "string" },
+            estimated_days: { type: "integer" },
+          },
+          required: [
+            "id",
+            "req_code",
+            "name",
+            "description",
+            "priority",
+            "scope",
+            "precondition",
+            "data_inputs",
+            "edge_cases",
+            "unit_price",
+            "basis",
+            "estimated_days",
+          ],
+        },
+        target_feature_id: { type: ["string", "null"] },
+        new_priority: { type: ["string", "null"], enum: ["must", "should", "later", null] },
+        wireframe: {
+          type: ["object", "null"],
+          additionalProperties: false,
+          properties: {
+            id: { type: "string" },
+            screen_name: { type: "string" },
+            layout_type: { type: "string", enum: ["mobile", "web", "dashboard"] },
+            header: { type: "string" },
+            blocks: { type: "array", items: { type: "string" } },
+            primary_cta: { type: "string" },
+            status: { type: "string", enum: ["draft"] },
+          },
+          required: ["id", "screen_name", "layout_type", "header", "blocks", "primary_cta", "status"],
+        },
+      },
+      required: [
+        "target_type",
+        "title",
+        "rationale",
+        "diff_preview",
+        "prd_note",
+        "feature",
+        "target_feature_id",
+        "new_priority",
+        "wireframe",
+      ],
+    },
+  },
+} as const;
+
+export type CopilotProposalResult =
+  | { ok: true; value: PendingProposal }
+  | { ok: false; reason: "not_ready" | "invalid" };
+
+export async function generateCopilotProposal(
+  blueprint: StoredBlueprint,
+  instruction: string
+): Promise<CopilotProposalResult> {
+  const key = process.env.OPENAI_API_KEY?.trim();
+  if (!key) return { ok: false, reason: "not_ready" };
+
+  const prompt = instruction.trim().slice(0, 400);
+  const nextFeatureNum = blueprint.features.length + 1;
+  const nextWfNum = (blueprint.wireframes?.length ?? 0) + 1;
+
+  try {
+    const response = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      cache: "no-store",
+      signal: AbortSignal.timeout(35_000),
+      headers: {
+        Authorization: `Bearer ${key}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        reasoning_effort: "low",
+        max_completion_tokens: 2500,
+        response_format: COPILOT_PROPOSAL_FORMAT,
+        messages: [
+          {
+            role: "system",
+            content: [
+              "너는 WorkBridge AI PM 코파일럿이다. 창업가의 수정·추가 요청을 바로 덮어쓰지 않고, 승인 가능한 1개의 구조화 변경 제안(JSON)으로 만든다.",
+              "요청이 정책·조건·제약 추가면 target_type='prd_note'와 prd_note를 채운다.",
+              `새 기능 추가면 target_type='feature_add'와 feature(id='f${nextFeatureNum}', req_code='F-${String(nextFeatureNum).padStart(2, "0")}')를 채운다.`,
+              "기존 기능의 우선순위 변경이면 target_type='feature_priority', target_feature_id(기존 id 중 하나), new_priority를 채운다.",
+              `새 화면 추가면 target_type='wireframe_add'와 wireframe(id='wf${nextWfNum}', status='draft')를 채운다.`,
+              "사용하지 않는 페이로드 필드는 null로 둔다. diff_preview에는 승인 시 무엇이 바뀌는지 1~2줄로 명확히 적는다.",
+            ].join("\n"),
+          },
+          {
+            role: "user",
+            content: [
+              `프로젝트: ${blueprint.title}`,
+              `현재 기능 목록:\n${blueprint.features.map((f) => `- id=${f.id} (${f.req_code ?? f.id}, ${f.priority}): ${f.name}`).join("\n")}`,
+              `창업가 요청: ${prompt}`,
+            ].join("\n\n"),
+          },
+        ],
+      }),
+    });
+    if (response.status === 401 || response.status === 403) {
+      return { ok: false, reason: "not_ready" };
+    }
+    if (!response.ok) return { ok: false, reason: "invalid" };
+    const body = (await response.json()) as {
+      choices?: { message?: { content?: string | null } }[];
+    };
+    const content = body.choices?.[0]?.message?.content;
+    if (typeof content !== "string" || !content.trim()) return { ok: false, reason: "invalid" };
+    const raw = JSON.parse(content) as Record<string, unknown>;
+    const candidate = {
+      ...raw,
+      id: `prop_${Date.now().toString(36)}`,
+      prompt,
+      status: "pending",
+      created_at: new Date().toISOString(),
+    };
+    const parsed = pendingProposalSchema.safeParse(candidate);
+    if (!parsed.success) return { ok: false, reason: "invalid" };
+    return { ok: true, value: parsed.data };
   } catch {
     return { ok: false, reason: "invalid" };
   }

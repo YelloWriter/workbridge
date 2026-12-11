@@ -11,6 +11,7 @@ import {
   Download,
   FileText,
   GitBranch,
+  History,
   Layers,
   LayoutGrid,
   LayoutTemplate,
@@ -27,22 +28,29 @@ import {
   type StudioActionState,
 } from "@/app/studio/actions";
 import {
+  ActivityDecisionLogTab,
+  AiCopilotPanel,
+  GuidedStartTodoBar,
+} from "./copilot-and-todo";
+import {
   formatBlueprintMarkdown,
   LAUNCH_PACKS,
   LAUNCH_PACK_LABELS,
   PERSPECTIVE_LABELS,
   PRIORITY_LABELS,
   summarizeBlueprint,
+  type ActivityLogEntry,
   type AiReviewItem,
   type BlueprintFeature,
   type FeaturePriority,
+  type PendingProposal,
   type PrdDoc,
   type StoredBlueprint,
   type WireframeCard,
   type WireframeStatus,
 } from "./blueprint-schema";
 
-type Tab = "prd" | "features" | "userflow" | "wireframe" | "review" | "landing";
+type Tab = "prd" | "features" | "userflow" | "wireframe" | "review" | "landing" | "activity";
 
 const PRIORITIES: FeaturePriority[] = ["must", "should", "later"];
 
@@ -67,6 +75,8 @@ export function BlueprintView({
   const [prd, setPrd] = useState<PrdDoc | null>(initialHasPrd ? blueprint.prd_doc! : null);
   const [wireframes, setWireframes] = useState<WireframeCard[]>(blueprint.wireframes ?? []);
   const [reviews, setReviews] = useState<AiReviewItem[]>(blueprint.ai_reviews ?? []);
+  const [proposals, setProposals] = useState<PendingProposal[]>(blueprint.pending_proposals ?? []);
+  const [activityLogs, setActivityLogs] = useState<ActivityLogEntry[]>(blueprint.activity_logs ?? []);
   const [copied, setCopied] = useState(false);
   const [inlineMsg, setInlineMsg] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -90,8 +100,39 @@ export function BlueprintView({
   const designBudget = Math.round((totalAmount * 0.3) / 10000) * 10000;
   const devBudget = Math.max(10000, totalAmount - designBudget);
   const pendingReviews = reviews.filter((r) => r.status === "pending").length;
+  const pendingProposalsCount = proposals.filter((p) => p.status === "pending").length;
   const confirmedWireframes = wireframes.filter((w) => w.status === "confirmed").length;
   const openGaps = (prd?.field_gaps ?? []).filter((g) => !g.resolved).length;
+
+  function handleProposalResolved(prop: PendingProposal, decision: "approved" | "rejected") {
+    setProposals((prev) => prev.map((p) => (p.id === prop.id ? { ...p, status: decision } : p)));
+    if (decision === "approved") {
+      if (prop.target_type === "prd_note" && prop.prd_note && prd) {
+        const note = `[코파일럿 · ${prop.title}] ${prop.prd_note}`;
+        const prevNotes = prd.approved_notes ?? [];
+        if (!prevNotes.includes(note)) setPrd({ ...prd, approved_notes: [...prevNotes, note] });
+      } else if (prop.target_type === "feature_add" && prop.feature) {
+        setFeatures((prev) => [...prev, prop.feature!].slice(0, 12));
+      } else if (prop.target_type === "feature_priority" && prop.target_feature_id && prop.new_priority) {
+        setFeatures((prev) =>
+          prev.map((f) => (f.id === prop.target_feature_id ? { ...f, priority: prop.new_priority! } : f))
+        );
+      } else if (prop.target_type === "wireframe_add" && prop.wireframe) {
+        setWireframes((prev) => [...prev, prop.wireframe!].slice(0, 10));
+      }
+      setActivityLogs((prev) => [
+        {
+          id: `local_${Date.now()}`,
+          decision_code: `D-${String(prev.filter((l) => l.decision_code).length + 1).padStart(2, "0")}`,
+          actor: "founder",
+          event_type: "copilot.proposal_approved",
+          summary: `AI 코파일럿 제안 '${prop.title}'을(를) 승인해 기획서에 반영했습니다.`,
+          created_at: new Date().toISOString(),
+        },
+        ...prev,
+      ]);
+    }
+  }
 
   function setPriority(id: string, priority: FeaturePriority) {
     setFeatures((prev) => prev.map((item) => (item.id === id ? { ...item, priority } : item)));
@@ -144,6 +185,8 @@ export function BlueprintView({
       prd_doc: prd,
       wireframes,
       ai_reviews: reviews,
+      pending_proposals: proposals,
+      activity_logs: activityLogs,
       total_amount: totalAmount,
       estimated_days: totalDays,
     };
@@ -274,6 +317,25 @@ export function BlueprintView({
         </p>
       )}
 
+      {prd && (
+        <GuidedStartTodoBar
+          blueprintId={blueprint.id}
+          openGaps={openGaps}
+          pendingReviews={pendingReviews}
+          pendingProposals={pendingProposalsCount}
+          confirmedWireframes={confirmedWireframes}
+          totalWireframes={wireframes.length}
+          onJumpTab={(nextTab) => setTab(nextTab)}
+        />
+      )}
+
+      <AiCopilotPanel
+        blueprintId={blueprint.id}
+        initialProposals={proposals}
+        isOwner={isOwner}
+        onProposalResolved={handleProposalResolved}
+      />
+
       <div className="flex flex-wrap gap-2 border-b border-slate-200 pb-3" role="tablist">
         <TabBtn active={tab === "prd"} onClick={() => setTab("prd")}>
           <FileText size={14} aria-hidden="true" /> ① PRD
@@ -294,6 +356,9 @@ export function BlueprintView({
         </TabBtn>
         <TabBtn active={tab === "landing"} onClick={() => setTab("landing")}>
           <LayoutTemplate size={14} aria-hidden="true" /> ⑥ 랜딩 초안
+        </TabBtn>
+        <TabBtn active={tab === "activity"} onClick={() => setTab("activity")}>
+          <History size={14} aria-hidden="true" /> ⑦ 결정 · 변경 이력 ({activityLogs.length})
         </TabBtn>
       </div>
 
@@ -763,6 +828,9 @@ export function BlueprintView({
           </div>
         </section>
       )}
+
+      {/* TAB 7: Activity & Decision Log */}
+      {tab === "activity" && <ActivityDecisionLogTab logs={activityLogs} />}
     </div>
   );
 }

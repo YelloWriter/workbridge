@@ -1,9 +1,11 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { Sparkles, ArrowRight, Shuffle } from "lucide-react";
+import { useActionState, useState, type ChangeEvent } from "react";
+import { Sparkles, ArrowRight, Shuffle, FileUp, ListChecks, MessageSquare } from "lucide-react";
 import { generateBlueprintAction, type StudioActionState } from "@/app/studio/actions";
 import { LAUNCH_PACKS, type LaunchPack } from "./blueprint-schema";
+
+type InputMode = "idea" | "questionnaire" | "file";
 
 const TOPIC_POOL = [
   "반려견 산책 매칭 및 실시간 위치 공유 앱을 만들고 싶어요",
@@ -27,7 +29,14 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
     generateBlueprintAction,
     {}
   );
+  const [mode, setMode] = useState<InputMode>("idea");
   const [idea, setIdea] = useState(initialIdea);
+  const [qTarget, setQTarget] = useState("");
+  const [qProblem, setQProblem] = useState("");
+  const [qCore, setQCore] = useState("");
+  const [qGoal, setQGoal] = useState("");
+  const [fileName, setFileName] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const [pack, setPack] = useState<LaunchPack>("web_mvp_3w");
   const [deviceEnv, setDeviceEnv] = useState(DEVICE_OPTIONS[0].id);
   const [topicIdx, setTopicIdx] = useState(0);
@@ -35,16 +44,78 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
   function suggestRandomTopic() {
     const nextIdx = (topicIdx + 1) % TOPIC_POOL.length;
     setTopicIdx(nextIdx);
+    setMode("idea");
     setIdea(TOPIC_POOL[nextIdx]);
   }
 
+  function applyQuestionnaire() {
+    const parts = [
+      qTarget.trim() ? `타겟: ${qTarget.trim()}` : "",
+      qProblem.trim() ? `해결할 문제: ${qProblem.trim()}` : "",
+      qCore.trim() ? `핵심 기능: ${qCore.trim()}` : "",
+      qGoal.trim() ? `목표/수익: ${qGoal.trim()}` : "",
+    ].filter(Boolean);
+    if (parts.length > 0) {
+      setIdea(parts.join(" / ").slice(0, 500));
+    }
+  }
+
+  async function handleFileSelect(e: ChangeEvent<HTMLInputElement>) {
+    setFileError(null);
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 100 * 1024) {
+      setFileError("메모·기획 파일은 100KB 이하의 .txt, .md, .csv 파일만 지원해요.");
+      return;
+    }
+    const text = (await file.text()).replace(/\s+/g, " ").trim();
+    if (text.length < 5) {
+      setFileError("파일 내용이 너무 짧습니다.");
+      return;
+    }
+    setFileName(file.name);
+    setIdea(text.slice(0, 500));
+  }
+
+  const composedIdea =
+    mode === "questionnaire" && !idea.trim()
+      ? [qTarget, qProblem, qCore, qGoal].filter((v) => v.trim()).join(" / ").slice(0, 500)
+      : idea;
+
   return (
     <form action={action} className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8">
+      {/* Start Input 3-Mode Composer (Manyfast startInput pattern) */}
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <label htmlFor="studio-idea" className="block text-sm font-semibold text-slate-900">
-            만들고 싶은 서비스를 한 줄로 적어 주세요
-          </label>
+          <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setMode("idea")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+                mode === "idea" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <MessageSquare size={13} aria-hidden="true" /> 한 줄 아이디어
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("questionnaire")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+                mode === "questionnaire" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <ListChecks size={13} aria-hidden="true" /> 4문항 질문지
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("file")}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
+                mode === "file" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              <FileUp size={13} aria-hidden="true" /> 메모·파일 불러오기
+            </button>
+          </div>
           <button
             type="button"
             onClick={suggestRandomTopic}
@@ -54,30 +125,133 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
             다른 아이디어 추천받기
           </button>
         </div>
-        <textarea
-          id="studio-idea"
-          name="idea"
-          required
-          minLength={5}
-          maxLength={500}
-          rows={3}
-          value={idea}
-          onChange={(e) => setIdea(e.target.value)}
-          placeholder='예: "동네 카페 예약·대기 알림 앱을 만들고 싶어요"'
-          className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-4 text-sm leading-6 text-slate-900 focus:outline-2 focus:outline-teal-700"
-        />
-        <div className="mt-3 flex flex-wrap gap-2">
-          {TOPIC_POOL.slice(0, 3).map((sample) => (
-            <button
-              key={sample}
-              type="button"
-              onClick={() => setIdea(sample)}
-              className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 hover:border-teal-700 hover:text-teal-800"
-            >
-              {sample}
-            </button>
-          ))}
-        </div>
+
+        {mode === "idea" && (
+          <div className="mt-4">
+            <label htmlFor="studio-idea" className="block text-sm font-semibold text-slate-900">
+              만들고 싶은 서비스를 한 줄로 적어 주세요
+            </label>
+            <textarea
+              id="studio-idea"
+              name="idea"
+              required
+              minLength={5}
+              maxLength={500}
+              rows={3}
+              value={idea}
+              onChange={(e) => setIdea(e.target.value)}
+              placeholder='예: "동네 카페 예약·대기 알림 앱을 만들고 싶어요"'
+              className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-4 text-sm leading-6 text-slate-900 focus:outline-2 focus:outline-teal-700"
+            />
+            <div className="mt-3 flex flex-wrap gap-2">
+              {TOPIC_POOL.slice(0, 3).map((sample) => (
+                <button
+                  key={sample}
+                  type="button"
+                  onClick={() => setIdea(sample)}
+                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 hover:border-teal-700 hover:text-teal-800"
+                >
+                  {sample}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {mode === "questionnaire" && (
+          <div className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+            <input type="hidden" name="idea" value={composedIdea} />
+            <p className="text-xs text-slate-600">
+              아이디어가 막막할 때는 아래 4가지만 짧게 답해 보세요. AI가 기획서 입력으로 자동 정리해 드려요.
+            </p>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="block text-xs font-semibold text-slate-800">
+                ① 누가 쓰는 서비스인가요?
+                <input
+                  type="text"
+                  value={qTarget}
+                  onChange={(e) => { setQTarget(e.target.value); setIdea(""); }}
+                  onBlur={applyQuestionnaire}
+                  placeholder="예: 1인 미용실 원장님과 단골 고객"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal"
+                />
+              </label>
+              <label className="block text-xs font-semibold text-slate-800">
+                ② 어떤 불편을 해결하나요?
+                <input
+                  type="text"
+                  value={qProblem}
+                  onChange={(e) => { setQProblem(e.target.value); setIdea(""); }}
+                  onBlur={applyQuestionnaire}
+                  placeholder="예: 전화 예약 누락과 당일 노쇼 손실"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal"
+                />
+              </label>
+              <label className="block text-xs font-semibold text-slate-800">
+                ③ 꼭 필요한 핵심 기능 1~2개
+                <input
+                  type="text"
+                  value={qCore}
+                  onChange={(e) => { setQCore(e.target.value); setIdea(""); }}
+                  onBlur={applyQuestionnaire}
+                  placeholder="예: 예약금 선결제, 알림톡 자동 발송"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal"
+                />
+              </label>
+              <label className="block text-xs font-semibold text-slate-800">
+                ④ 첫 버전 목표 / 수익 방식
+                <input
+                  type="text"
+                  value={qGoal}
+                  onChange={(e) => { setQGoal(e.target.value); setIdea(""); }}
+                  onBlur={applyQuestionnaire}
+                  placeholder="예: 3주 내 동네 매장 10곳 파일럿 테스트"
+                  className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-normal"
+                />
+              </label>
+            </div>
+            {composedIdea && (
+              <p className="rounded-lg bg-white px-3 py-2 text-xs text-slate-700 border border-slate-200">
+                <strong>자동 정리된 입력:</strong> {composedIdea}
+              </p>
+            )}
+          </div>
+        )}
+
+        {mode === "file" && (
+          <div className="mt-4 space-y-3">
+            <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-6 text-center hover:border-teal-700 hover:bg-teal-50/40">
+              <FileUp size={20} className="text-teal-800" aria-hidden="true" />
+              <span className="mt-2 text-sm font-semibold text-slate-800">
+                기존 메모 · ChatGPT 대화 · 기획 파일 불러오기 (.md, .txt, .csv)
+              </span>
+              <span className="mt-1 text-xs text-slate-500">
+                최대 100KB · 파일 핵심 내용을 읽어 아래 입력창에 자동으로 채워드려요.
+              </span>
+              <input
+                type="file"
+                accept=".md,.txt,.csv,text/plain,text/markdown"
+                onChange={(e) => void handleFileSelect(e)}
+                className="sr-only"
+              />
+            </label>
+            {fileName && (
+              <p className="text-xs font-medium text-teal-800">불러온 파일: {fileName}</p>
+            )}
+            {fileError && <p className="text-xs text-red-700">{fileError}</p>}
+            <textarea
+              name="idea"
+              required
+              minLength={5}
+              maxLength={500}
+              rows={3}
+              value={idea}
+              onChange={(e) => setIdea(e.target.value)}
+              placeholder="파일을 올리면 내용이 여기에 채워지며, 직접 다듬을 수도 있어요."
+              className="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm leading-6 text-slate-900 focus:outline-2 focus:outline-teal-700"
+            />
+          </div>
+        )}
       </div>
 
       <fieldset>
