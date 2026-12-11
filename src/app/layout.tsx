@@ -16,8 +16,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WorkBridge",
-  description: "의뢰인과 프리랜서를 연결하는 외주 매칭",
+  title: "WorkBridge — 1인 창업가를 위한 AI 런칭 스튜디오",
+  description: "아이디어 한 줄, 3주 뒤엔 내 서비스. AI가 기획·견적을 1분 만에 짜주고 스타트업 빌더가 출시까지 끝내요.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

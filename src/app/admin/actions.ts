@@ -59,7 +59,7 @@ export async function saveAdminRow(_state: AdminState, formData: FormData): Prom
   const { error } = await query;
   if (error) {
     if (error.message.includes("profiles_role_check")) {
-      return { message: "역할 admin은 0104 SQL을 실행한 뒤에 저장할 수 있습니다. 지금은 비어 있음, 의뢰인, 프리랜서만 됩니다." };
+      return { message: "역할 admin은 0104 SQL을 실행한 뒤에 저장할 수 있습니다. 지금은 비어 있음, 창업가, 빌더만 됩니다." };
     }
     return { message: calmSaveError(error.message) };
   }

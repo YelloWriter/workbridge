@@ -10,5 +10,5 @@ export function freelancerNextStep(input: {
   if (input.projectStatus === "completed") return { href, label: "정산·리뷰 확인" };
   if (input.projectStatus === "delivered") return { href, label: "완료 승인 대기" };
   if (input.projectStatus === "in_progress" && input.paymentStatus === "paid") return { href, label: "작업 완료 보고" };
-  return { href, label: "의뢰인 결제 현황" };
+  return { href, label: "창업가 결제 현황" };
 }

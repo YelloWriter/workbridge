@@ -39,10 +39,10 @@ async function requireMember(next: string) {
   return { supabase, user, profile };
 }
 
-/** 의뢰인만. 이름이 비어 있으면 프로필 화면으로 보낸다. (1번 명세: "이름이 비어 있음"이 기준) */
+/** 창업가만. 이름이 비어 있으면 프로필 화면으로 보낸다. (1번 명세: "이름이 비어 있음"이 기준) */
 async function requireClient(next: string) {
   const member = await requireMember(next);
-  if (member.profile.role !== "client") return { error: "의뢰인 계정으로 이용해 주세요." } as const;
+  if (member.profile.role !== "client") return { error: "창업가 계정으로 이용해 주세요." } as const;
   if (!member.profile.name?.trim()) redirect(`/me/profile?next=${encodeURIComponent(next)}`);
   return member;
 }
@@ -121,7 +121,7 @@ export async function updateProject(projectId: string, _prev: FormState, form: F
   redirect(`/projects/${projectId}`);
 }
 
-/** 의뢰인의 "모집 마감" 버튼. projects.status 를 직접 바꾸지 않고 3번의 close_project_applications 함수 하나를 부른다. */
+/** 창업가의 "모집 마감" 버튼. projects.status 를 직접 바꾸지 않고 3번의 close_project_applications 함수 하나를 부른다. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState 가 넘기는 자리 인자
 export async function closeProject(projectId: string, _prev: FormState, _form: FormData): Promise<FormState> {
   if (!isSupabaseConfigured()) return NOT_CONNECTED;
@@ -158,13 +158,13 @@ export async function deleteProject(projectId: string, _prev: FormState, _form: 
   redirect("/me/projects");
 }
 
-/** 북마크 켜기/끄기. 프리랜서만. wanted 가 true 이면 추가, false 이면 삭제 */
+/** 북마크 켜기/끄기. 빌더만. wanted 가 true 이면 추가, false 이면 삭제 */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState 가 넘기는 자리 인자
 export async function toggleBookmark(projectId: string, wanted: boolean, _prev: FormState, _form: FormData): Promise<FormState> {
   if (!isSupabaseConfigured()) return NOT_CONNECTED;
   if (!uuidPattern.test(projectId)) return { error: "올바른 프로젝트가 아닙니다." };
   const { supabase, user, profile } = await requireMember(`/projects/${projectId}`);
-  if (profile.role !== "freelancer") return { error: "북마크는 프리랜서 계정에서 쓸 수 있습니다." };
+  if (profile.role !== "freelancer") return { error: "북마크는 빌더 계정에서 쓸 수 있습니다." };
   const result = wanted
     ? await supabase.from("bookmarks").upsert({ user_id: user.id, project_id: projectId }, { onConflict: "user_id,project_id", ignoreDuplicates: true })
     : await supabase.from("bookmarks").delete().eq("user_id", user.id).eq("project_id", projectId);

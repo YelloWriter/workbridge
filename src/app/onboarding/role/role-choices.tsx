@@ -24,7 +24,9 @@ export function RoleChoices({ next, initialError }: { next: string; initialError
               {pending && selected === role.value ? `${role.label}로 시작하는 중…` : role.label}
             </span>
             <span className="mt-2 block text-sm leading-6 text-slate-600">
-              {role.value === "client" ? "필요한 작업을 등록하고 지원자를 고릅니다." : "올려진 프로젝트에 제안하고 작업을 진행합니다."}
+              {role.value === "client"
+                ? "AI 런칭 스튜디오로 기획·견적을 정리하고 스타트업 빌더와 함께 출시해요."
+                : "정리된 기획안과 체크포인트 보드로 불필요한 소통 없이 깔끔하게 작업해요."}
             </span>
           </button>
         ))}

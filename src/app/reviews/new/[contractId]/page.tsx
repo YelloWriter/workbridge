@@ -32,13 +32,13 @@ async function ReviewContent({ params }: { params: Promise<{ contractId: string 
   const { data: other } = await supabase.from("profiles").select("name,company_name").eq("id", freelancer ? contract.client_id : contract.freelancer_id).maybeSingle();
   const wrote = Boolean(mine);
   const profileHref = `/users/${freelancer ? contract.client_id : contract.freelancer_id}`;
-  const profileLabel = freelancer ? "의뢰인 프로필에서 내 리뷰 보기" : "프리랜서 프로필에서 내 리뷰 보기";
+  const profileLabel = freelancer ? "창업가 프로필에서 내 리뷰 보기" : "빌더 프로필에서 내 리뷰 보기";
   const nextHref = freelancer ? "/me/applications" : "/me/projects";
   const nextLabel = freelancer ? "내 지원 현황으로 가기" : "내 프로젝트로 가기";
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-12">
-      <h1 className="text-2xl font-semibold">{wrote ? "리뷰가 등록되었습니다" : (freelancer ? "의뢰인 평가" : "리뷰")}</h1>
-      <p className="mt-2 text-sm text-slate-600">평가 대상: {other?.company_name || other?.name || (freelancer ? "의뢰인" : "프리랜서")}</p>
+      <h1 className="text-2xl font-semibold">{wrote ? "리뷰가 등록되었습니다" : (freelancer ? "창업가 평가" : "리뷰")}</h1>
+      <p className="mt-2 text-sm text-slate-600">평가 대상: {other?.company_name || other?.name || (freelancer ? "창업가" : "빌더")}</p>
       {wrote ? (
         <div className="mt-6 flex flex-col gap-3 sm:flex-row">
           <Link href={profileHref} className="inline-flex items-center justify-center rounded-lg bg-teal-800 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-900">{profileLabel}</Link>

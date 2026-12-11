@@ -12,7 +12,7 @@ export async function submitApplication(projectId: string, _previous: ApplyState
   if (!uuidPattern.test(projectId)) return { error: "올바른 프로젝트가 아닙니다." };
   const path = `/projects/${projectId}/apply`;
   const { supabase, profile } = await requireMember(path);
-  if (profile.role !== "freelancer") return { error: "프리랜서 계정으로 지원해 주세요." };
+  if (profile.role !== "freelancer") return { error: "빌더 계정으로 지원해 주세요." };
   if (freelancerProfileMissing(profile).length > 0) redirect(`/me/profile?next=${encodeURIComponent(path)}`);
   const coverLetter = String(form.get("cover_letter") ?? "").trim();
   const amount = Number(form.get("proposed_amount"));

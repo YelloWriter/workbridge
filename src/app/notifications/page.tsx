@@ -214,7 +214,7 @@ async function loadContext(supabase: Awaited<ReturnType<typeof requireMember>>["
       result.set(item.id, {
         projectTitle: titleOf.get(contract.project_id),
         projectStatus: statusOf.get(contract.project_id),
-        detail: [client ? `의뢰인 ${client}` : null, freelancer ? `프리랜서 ${freelancer}` : null, `합의 금액 ${won(contract.agreed_amount)}`].filter(Boolean).join(" · "),
+        detail: [client ? `창업가 ${client}` : null, freelancer ? `빌더 ${freelancer}` : null, `합의 금액 ${won(contract.agreed_amount)}`].filter(Boolean).join(" · "),
       });
     } else if (item.projectId) {
       const title = titleOf.get(item.projectId);

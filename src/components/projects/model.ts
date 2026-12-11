@@ -11,7 +11,7 @@ export const displayStatusLabels: Record<DisplayStatus, string> = {
   closed: "모집 마감",
 };
 
-/** 의뢰인의 "내 프로젝트"에서 보이는 거래 단계 상태 (TEAM.md 의 projects.status 전체) */
+/** 창업가의 "내 프로젝트"에서 보이는 거래 단계 상태 (TEAM.md 의 projects.status 전체) */
 export const dealStatusLabels: Record<string, string> = {
   scheduled: "모집 예정",
   recruiting: "모집 중",
@@ -341,7 +341,7 @@ export function projectErrorText(message: string) {
     ["STATUS_CHANGE_NOT_ALLOWED", "프로젝트 상태는 직접 바꿀 수 없습니다. 모집 마감 등은 해당 버튼으로 해 주세요."],
     ["HAS_APPLICANTS", "지원자가 있는 프로젝트는 예산과 모집 마감일을 바꿀 수 없습니다."],
     ["cannot delete this project", "삭제할 수 없는 프로젝트입니다. 계약이 진행 중이거나 이미 삭제된 프로젝트일 수 있습니다."],
-    ["OWNER_REQUIRED", "이 프로젝트를 등록한 의뢰인만 처리할 수 있습니다."],
+    ["OWNER_REQUIRED", "이 프로젝트를 등록한 창업가만 처리할 수 있습니다."],
     ["PROJECT_NOT_FOUND", "프로젝트를 찾을 수 없습니다."],
     ["INVALID_PROJECT_STATUS", "모집 중인 프로젝트만 마감할 수 있습니다."],
     ["NOT_DUE", "아직 모집 마감일이 되지 않았습니다."],

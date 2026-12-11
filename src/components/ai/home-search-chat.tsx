@@ -14,7 +14,7 @@ type Message =
 
 const EXAMPLES = [
   "React로 쇼핑몰 만드는 프로젝트 찾아줘",
-  "앱 디자인 맡길 프리랜서 있어?",
+  "앱 디자인 맡길 빌더 있어?",
   "300만원 이하 웹 개발 일감",
   "결제는 어떻게 진행돼?",
 ];
@@ -153,7 +153,7 @@ function Results({ answer }: { answer: ChatAnswer }) {
       )}
       {more && (
         <Link href={more} className="inline-flex items-center gap-[10px] pt-1 text-[12px] font-[550] text-[#4f5d43] hover:text-[#cb5845]">
-          {more.startsWith("/partners") ? "프리랜서 전체 보기" : "조건에 맞는 프로젝트 모두 보기"} <ArrowRight size={12} aria-hidden="true" />
+          {more.startsWith("/partners") ? "빌더 전체 보기" : "조건에 맞는 프로젝트 모두 보기"} <ArrowRight size={12} aria-hidden="true" />
         </Link>
       )}
     </div>

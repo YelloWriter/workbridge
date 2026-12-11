@@ -35,10 +35,10 @@ async function Partners() {
   const byId = new Map((summaries ?? []).map((row) => [row.reviewee_id, row]));
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-12">
-      <h1 className="text-2xl font-semibold">파트너 찾기</h1>
-      <p className="mt-2 text-sm text-slate-600">프리랜서의 분야와 받은 리뷰로 등급을 보여 줍니다.</p>
+      <h1 className="text-2xl font-semibold">빌더 찾기</h1>
+      <p className="mt-2 text-sm text-slate-600">빌더의 분야와 받은 리뷰로 등급을 보여 줍니다.</p>
       <ul className="mt-6 space-y-3">
-        {(people ?? []).length === 0 && <li className="text-sm text-slate-500">등록된 프리랜서가 없습니다.</li>}
+        {(people ?? []).length === 0 && <li className="text-sm text-slate-500">등록된 빌더가 없습니다.</li>}
         {(people ?? []).map((person) => {
           const summary = byId.get(person.id);
           const count = summary?.review_count ?? 0;

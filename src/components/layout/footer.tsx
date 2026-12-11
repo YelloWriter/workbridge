@@ -4,11 +4,11 @@ import { Brand } from "./brand";
 import "./shell.css";
 
 const GROUPS = [
-  { title: "프로젝트를 맡기고 싶어요", links: [
-    { href: "/projects/new", label: "프로젝트 등록" }, { href: "/partners", label: "파트너 찾기" },
-    { href: "/projects/similar", label: "비슷한 사례 찾기" },
+  { title: "창업가", links: [
+    { href: "/studio", label: "AI 런칭 스튜디오" }, { href: "/projects/new", label: "프로젝트 등록" },
+    { href: "/partners", label: "빌더 찾기" }, { href: "/projects/similar", label: "비슷한 사례 찾기" },
   ] },
-  { title: "함께 일하고 싶어요", links: [
+  { title: "빌더", links: [
     { href: "/projects", label: "프로젝트 찾기" }, { href: "/me/applications", label: "내 지원 현황" },
     { href: "/me/requests", label: "받은 지원 요청" },
   ] },
@@ -24,7 +24,7 @@ export function Footer() {
       <div className="wb-shell-footerTop">
         <div className="wb-shell-footerIntro">
           <Brand light />
-          <p>좋은 일은, 좋은 연결에서.<br />당신의 다음 프로젝트를 함께 만듭니다.</p>
+          <p>아이디어에서 런칭까지, 가장 빠른 연결.<br />1인 창업가와 스타트업 빌더의 런칭 스튜디오.</p>
           <Link href="/support" className="wb-shell-footerContact">궁금한 점이 있나요? <ArrowUpRight size={16} aria-hidden="true" /></Link>
         </div>
         <nav className="wb-shell-footerGroups" aria-label="바닥 메뉴">
@@ -34,8 +34,8 @@ export function Footer() {
         </nav>
       </div>
       <div className="wb-shell-footerBottom">
-        <p>© WorkBridge. Built for better connections.</p>
-        <div><span>외주 매칭 플랫폼 프로젝트</span><Link href="/forgot-password">비밀번호 찾기</Link></div>
+        <p>© WorkBridge. Built for faster launches.</p>
+        <div><span>1인 창업가 전용 AI 런칭 스튜디오</span><Link href="/forgot-password">비밀번호 찾기</Link></div>
       </div>
     </div>
   </footer>;

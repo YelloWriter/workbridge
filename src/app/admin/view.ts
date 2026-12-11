@@ -38,8 +38,8 @@ const TYPE_KO: Record<string, string> = {
 
 const COLUMN_KO: Record<string, string> = {
   user_id: "회원",
-  client_id: "의뢰인",
-  freelancer_id: "프리랜서",
+  client_id: "창업가",
+  freelancer_id: "빌더",
   project_id: "프로젝트",
   payment_id: "결제",
   contract_id: "계약",
@@ -59,8 +59,8 @@ const COLUMN_KO: Record<string, string> = {
   recruit_end_at: "모집 마감",
   start_date: "시작",
   end_date: "종료",
-  client_signed_at: "의뢰인 서명",
-  freelancer_signed_at: "프리랜서 서명",
+  client_signed_at: "창업가 서명",
+  freelancer_signed_at: "빌더 서명",
 };
 
 export const TABLE_HINT: Record<string, string> = {
@@ -70,7 +70,7 @@ export const TABLE_HINT: Record<string, string> = {
   bookmarks: "저장한 프로젝트",
   saved_filters: "다시 쓰는 검색 조건",
   applications: "제안 금액과 상태",
-  application_requests: "의뢰인이 보낸 요청",
+  application_requests: "창업가가 보낸 요청",
   notifications: "제목과 종류",
   ai_estimates: "참고용 총액",
   contracts: "합의 금액과 진행",

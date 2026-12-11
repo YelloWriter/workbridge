@@ -25,13 +25,13 @@ export function workPhase(input: {
   if (projectStatus === "delivered") {
     return {
       badge: dealStatusLabels.delivered,
-      action: client ? "완료 승인을 해 주세요." : "의뢰인의 완료 승인을 기다리는 중입니다.",
+      action: client ? "완료 승인을 해 주세요." : "창업가의 완료 승인을 기다리는 중입니다.",
     };
   }
   if (projectStatus === "in_progress" && paymentStatus === "paid") {
     return {
       badge: "작업 중",
-      action: client ? "프리랜서가 작업을 진행하고 있습니다." : "작업을 시작하세요.",
+      action: client ? "빌더가 작업을 진행하고 있습니다." : "작업을 시작하세요.",
     };
   }
   if (projectStatus === "completed") {
@@ -43,7 +43,7 @@ export function workPhase(input: {
   if (contractStatus === "signed") {
     return {
       badge: "결제 대기",
-      action: client ? "결제를 진행해 주세요." : "의뢰인 결제 대기",
+      action: client ? "결제를 진행해 주세요." : "창업가 결제 대기",
     };
   }
   if (contractStatus === "signing") {
@@ -55,7 +55,7 @@ export function workPhase(input: {
   if (contractStatus === "negotiating") {
     return {
       badge: "금액 합의 중",
-      action: client ? "프리랜서의 금액 동의를 기다리는 중입니다." : "금액에 동의해 주세요.",
+      action: client ? "빌더의 금액 동의를 기다리는 중입니다." : "금액에 동의해 주세요.",
     };
   }
   return { badge: dealStatusLabels[contractStatus] ?? contractStatus, action: "계약 내용을 확인해 주세요." };

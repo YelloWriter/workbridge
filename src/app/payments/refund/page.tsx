@@ -36,7 +36,7 @@ export default function RefundPage() {
     <main className="mx-auto w-full max-w-xl px-4 py-12">
       <h1 className="text-2xl font-semibold">환불 요청</h1>
       <p className="mt-2 text-sm leading-6 text-slate-600">
-        에스크로에 보관 중인 결제만 환불로 바꿉니다. 환불을 실행하면 연결된 계약과 프로젝트도 취소(종료) 상태로 전환되며 프리랜서에게 알림이 발송됩니다.
+        에스크로에 보관 중인 결제만 환불로 바꿉니다. 환불을 실행하면 연결된 계약과 프로젝트도 취소(종료) 상태로 전환되며 빌더에게 알림이 발송됩니다.
       </p>
       <p className="mt-4 text-sm"><Link href="/payments/history" className="underline">결제 내역</Link></p>
       {message && <p className="mt-4 text-sm">{message}</p>}
@@ -49,9 +49,9 @@ export default function RefundPage() {
               type="button"
               className="rounded-lg border border-red-300 px-3 py-2 text-red-700"
               onClick={async () => {
-                if (!window.confirm("에스크로 보관 대금을 환불할까요? 환불 시 계약과 프로젝트도 취소(종료)되며 프리랜서에게 알림이 전송됩니다.")) return;
+                if (!window.confirm("에스크로 보관 대금을 환불할까요? 환불 시 계약과 프로젝트도 취소(종료)되며 빌더에게 알림이 전송됩니다.")) return;
                 const result = await requestRefund(row.id);
-                setMessage(result.error ?? "환불 처리와 계약·프로젝트 종료, 프리랜서 알림 발송을 완료했습니다.");
+                setMessage(result.error ?? "환불 처리와 계약·프로젝트 종료, 빌더 알림 발송을 완료했습니다.");
                 if (!result.error) setRows((current) => current.filter((item) => item.id !== row.id));
               }}
             >

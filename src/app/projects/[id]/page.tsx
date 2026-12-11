@@ -79,14 +79,14 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
           </section>
 
           <section className="mt-8 rounded-xl border border-slate-200 p-5">
-            <h2 className="text-lg font-semibold">의뢰인</h2>
+            <h2 className="text-lg font-semibold">창업가</h2>
             {client ? (
               <p className="mt-2 text-sm leading-7 text-slate-700">
                 <Link href={`/users/${client.id}`} className="font-semibold text-teal-800 underline">{client.name || "이름 없음"}</Link>
                 {client.company_name && <> · {client.company_name}</>}
                 {client.business_field && <> · {client.business_field}</>}
               </p>
-            ) : <p className="mt-2 text-sm text-slate-600">의뢰인 정보를 불러올 수 없어요.</p>}
+            ) : <p className="mt-2 text-sm text-slate-600">창업가 정보를 불러올 수 없어요.</p>}
           </section>
         </article>
 
@@ -116,7 +116,7 @@ function Fact({ label, value }: { label: string; value: string }) {
   return <div><dt className="text-sm text-slate-500">{label}</dt><dd className="mt-1 font-semibold">{value}</dd></div>;
 }
 
-/** 보는 사람(비로그인 / 프리랜서 / 등록한 의뢰인 / 다른 의뢰인)에 따라 다른 버튼 */
+/** 보는 사람(비로그인 / 빌더 / 등록한 창업가 / 다른 창업가)에 따라 다른 버튼 */
 function ViewerButtons({ project, viewer, bookmarked }: { project: Project; viewer: Viewer; bookmarked: boolean }) {
   const open = project.display_status === "recruiting";
   const next = `/projects/${project.id}`;
@@ -157,5 +157,5 @@ function ViewerButtons({ project, viewer, bookmarked }: { project: Project; view
     );
   }
 
-  return <p className="text-sm text-slate-600">프리랜서 계정으로 지원할 수 있어요.</p>;
+  return <p className="text-sm text-slate-600">빌더 계정으로 지원할 수 있어요.</p>;
 }

@@ -3,8 +3,8 @@
 // 새 값을 화면마다 따로 적지 말고 여기만 고칩니다.
 
 export const ROLES = [
-  { value: "client", label: "의뢰인" },
-  { value: "freelancer", label: "프리랜서" },
+  { value: "client", label: "창업가" },
+  { value: "freelancer", label: "빌더" },
 ] as const;
 
 export type UserRole = (typeof ROLES)[number]["value"];

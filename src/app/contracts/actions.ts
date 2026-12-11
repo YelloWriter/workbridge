@@ -20,7 +20,7 @@ function message(error: { message: string; code?: string }) {
   if (error.code === "PGRST202" || text.includes("agree_contract_amount") || text.includes("decline_contract_amount") || text.includes("sign_contract")) {
     return "계약 기능이 아직 데이터베이스에 없습니다. 0403 SQL을 실행한 뒤 다시 시도해 주세요.";
   }
-  if (text.includes("NOT_THE_FREELANCER")) return "선정된 프리랜서만 동의하거나 거부할 수 있습니다.";
+  if (text.includes("NOT_THE_FREELANCER")) return "선정된 빌더만 동의하거나 거부할 수 있습니다.";
   if (text.includes("CONTRACT_ALREADY_CREATED")) return "이미 계약서가 만들어진 뒤에는 거부할 수 없습니다.";
   if (text.includes("PROJECT_NOT_IN_CONTRACT")) return "계약 대기 중인 프로젝트에서만 할 수 있습니다.";
   if (text.includes("APPLICATION_NOT_ACCEPTED")) return "수락된 지원만 동의하거나 거부할 수 있습니다.";

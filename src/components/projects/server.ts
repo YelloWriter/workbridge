@@ -23,7 +23,7 @@ export type Viewer = {
   id: string | null;
   role: UserRole | null;
   name: string | null;
-  /** 의뢰인 프로필의 회사 이름·업종 (#98 첫 등록 안내에 씀) */
+  /** 창업가 프로필의 회사 이름·업종 (#98 첫 등록 안내에 씀) */
   companyName?: string | null;
   businessField?: string | null;
 };

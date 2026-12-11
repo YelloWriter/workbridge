@@ -7,7 +7,7 @@ import { rpcError, uuidPattern, type ApplyState } from "@/components/application
 function known(message: string) {
   if (message.includes("APPLICATION_LOCKED")) return "검토 중인 지원서만 수정하거나 철회할 수 있습니다.";
   if (message.includes("USE_CANCEL")) return "서명이 끝난 계약은 합의 포기가 아니라 거래 취소로 끝냅니다.";
-  if (message.includes("NOT_THE_FREELANCER")) return "선정된 프리랜서만 합의를 포기할 수 있습니다.";
+  if (message.includes("NOT_THE_FREELANCER")) return "선정된 빌더만 합의를 포기할 수 있습니다.";
   return rpcError(message);
 }
 

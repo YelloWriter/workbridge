@@ -37,7 +37,7 @@ export async function saveMeeting(_state: MeetingState, formData: FormData): Pro
     .maybeSingle();
   const clientId = project?.client_id;
   if (!clientId || (user.id !== clientId && user.id !== application.freelancer_id)) {
-    return { message: "이 지원의 의뢰인이나 프리랜서만 적을 수 있습니다." };
+    return { message: "이 지원의 창업가가나 빌더만 적을 수 있습니다." };
   }
 
   const payload = {

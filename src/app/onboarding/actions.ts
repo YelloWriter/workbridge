@@ -12,7 +12,7 @@ export async function completeRole(_state: RoleState, formData: FormData): Promi
   const role = String(formData.get("role") ?? "");
   const next = safeNext(String(formData.get("next") ?? ""));
   const allowed = ROLES.some((item) => item.value === role);
-  if (!allowed) return { message: "의뢰인 또는 프리랜서를 선택해 주세요." };
+  if (!allowed) return { message: "창업가 또는 빌더를 선택해 주세요." };
 
   const supabase = await createClient();
   const {

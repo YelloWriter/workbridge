@@ -67,7 +67,7 @@ async function ContractsContent() {
   }
 
   return (
-    <Shell title="계약 목록" description="체결된 계약서는 여기서 언제든 다시 볼 수 있습니다. 합의 금액은 의뢰인이 수락할 때 입력한 금액입니다.">
+    <Shell title="계약 목록" description="체결된 계약서는 여기서 언제든 다시 볼 수 있습니다. 합의 금액은 창업가가 수락할 때 입력한 금액입니다.">
       {pending.length > 0 && (
         <section className="mb-8 space-y-3">
           <h2 className="text-lg font-semibold">동의를 기다리는 금액</h2>
@@ -79,12 +79,12 @@ async function ContractsContent() {
                 <h3 className="text-lg font-semibold">{titles.get(row.project_id) ?? "프로젝트"}</h3>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <PhaseBadge label="금액 합의 중" size="lg" />
-                  <p className="text-sm font-semibold text-slate-900">{mine ? "금액에 동의해 주세요." : "프리랜서의 금액 동의를 기다리는 중입니다."}</p>
+                  <p className="text-sm font-semibold text-slate-900">{mine ? "금액에 동의해 주세요." : "빌더의 금액 동의를 기다리는 중입니다."}</p>
                 </div>
                 <p className="mt-2 text-sm text-slate-700">합의 금액 {Number.isFinite(amount) ? won(amount) : "확인 필요"} · {row.proposed_days}일</p>
                 {mine ? (
                   <>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">의뢰인이 수락 화면에서 입력한 금액입니다. 동의하면 계약서가 만들어지고, 거부하면 이 지원만 거절됩니다.</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">창업가가 수락 화면에서 입력한 금액입니다. 동의하면 계약서가 만들어지고, 거부하면 이 지원만 거절됩니다.</p>
                     <AgreementActions applicationId={row.id} />
                   </>
                 ) : (

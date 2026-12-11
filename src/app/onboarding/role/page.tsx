@@ -40,9 +40,9 @@ async function RoleContent({
 
   return (
     <section className="mx-auto w-full max-w-2xl px-4 py-16">
-      <h1 className="text-2xl font-semibold text-slate-900">어떻게 사용할까요?</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">WorkBridge에서 어떤 역할로 시작할까요?</h1>
       <p className="mt-2 text-sm leading-6 text-slate-600">
-        의뢰인은 프로젝트를 올리고, 프리랜서는 프로젝트에 지원합니다. 나중에 프로필에서 바꿀 수 있습니다.
+        창업가는 AI 런칭 스튜디오로 프로젝트를 열고, 빌더는 정리된 기획안으로 서비스를 완성해요. 나중에 프로필에서 바꿀 수 있어요.
       </p>
       <RoleChoices next={next} initialError={Boolean(params.error)} />
     </section>
