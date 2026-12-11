@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { CATEGORIES, SKILLS } from "@/lib/constants";
-import { activeFilterCount, displayStatusLabels, projectTypeLabels, searchTargetLabels, type ListParams, type ProjectType, type SearchTarget } from "./model";
+import { activeFilterCount, displayStatusLabels, LOCATIONS, projectTypeLabels, searchTargetLabels, type ListParams, type ProjectType, type SearchTarget } from "./model";
 import { buttonClass, inputClass, subButtonClass } from "./ui";
 
 /** 목록의 검색·필터 폼. 주소(?)로 보내는 일반 폼이라 자바스크립트 없이도 동작합니다. */
@@ -8,7 +8,7 @@ export function ProjectFilters({ params }: { params: ListParams }) {
   const count = activeFilterCount(params);
   return (
     // 주소 조건이 바뀌면 폼을 새로 그린다. "필터 초기화"(화면 이동 없이 주소만 바뀜) 뒤에 전 조건이 칸에 남지 않게 한다.
-    <form key={JSON.stringify(params)} action="/projects" method="get" className="mb-6 space-y-4 rounded-2xl border border-slate-200 p-4 sm:p-6">
+    <form key={JSON.stringify(params)} action="/projects" method="get" className="wb-card mb-6 space-y-4 p-5 sm:p-6">
       {params.sort !== "latest" && <input type="hidden" name="sort" value={params.sort} />}
       <div className="flex flex-wrap gap-3">
         <label className="shrink-0">
@@ -46,6 +46,12 @@ export function ProjectFilters({ params }: { params: ListParams }) {
             <select name="status" defaultValue={params.status} className={inputClass}>
               <option value="">전체</option>
               {(Object.keys(displayStatusLabels) as (keyof typeof displayStatusLabels)[]).map((s) => <option key={s} value={s}>{displayStatusLabels[s]}</option>)}
+            </select>
+          </label>
+          <label className="block text-sm font-semibold">지역 · 근무 형태
+            <select name="location" defaultValue={params.location} className={inputClass}>
+              <option value="">전국 · 전체</option>
+              {LOCATIONS.map((loc) => <option key={loc} value={loc}>{loc}</option>)}
             </select>
           </label>
           <div className="text-sm font-semibold">예산 범위 (원)

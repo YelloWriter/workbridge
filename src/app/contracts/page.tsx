@@ -97,7 +97,24 @@ async function ContractsContent() {
       )}
 
       {rows.length === 0 ? (
-        <Notice>{pending.length ? "아직 만들어진 계약서는 없습니다." : "진행 중인 합의나 계약이 없습니다."}</Notice>
+        <div className="wb-surface p-8 text-center">
+          <p className="text-base font-bold text-wb-ink">
+            {pending.length ? "아직 체결된 계약서는 없어요." : "진행 중인 합의나 계약이 없어요."}
+          </p>
+          <p className="mt-1.5 text-sm text-wb-muted">
+            {profile.role === "client"
+              ? "AI 런칭 스튜디오에서 프로젝트를 등록하고 빌더와 금액을 합의하면 전자계약서가 자동으로 만들어져요."
+              : "모집 중인 프로젝트에 지원해 합의 금액에 동의하면 안전하게 전자계약을 체결할 수 있어요."}
+          </p>
+          <div className="mt-5">
+            <Link
+              href={profile.role === "client" ? "/studio" : "/projects"}
+              className="inline-flex rounded-full bg-wb-coral px-5 py-2.5 text-xs font-semibold text-white hover:bg-wb-coral-hover"
+            >
+              {profile.role === "client" ? "AI 런칭 스튜디오 시작하기" : "모집 중인 프로젝트 찾기"}
+            </Link>
+          </div>
+        </div>
       ) : (
         <section className="space-y-4">
           <h2 className="text-lg font-bold text-wb-ink">내 계약서</h2>

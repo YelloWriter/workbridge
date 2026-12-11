@@ -17,7 +17,15 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "WorkBridge — 1인 창업가를 위한 AI 런칭 스튜디오",
-  description: "아이디어 한 줄, 3주 뒤엔 내 서비스. AI가 기획·견적을 1분 만에 짜주고 스타트업 빌더가 출시까지 끝내요.",
+  description: "아이디어 한 줄, 3주 뒤엔 내 서비스. AI가 PRD·기능명세·견적을 1분 만에 짜주고 스타트업 빌더가 출시까지 끝내요.",
+  openGraph: {
+    title: "WorkBridge — 1인 창업가를 위한 AI 런칭 스튜디오",
+    description: "아이디어 한 줄, 3주 뒤엔 내 서비스. AI 기획서부터 2-빌더 릴레이·체크포인트 보드·에스크로 정산까지.",
+    siteName: "WorkBridge",
+    locale: "ko_KR",
+    type: "website",
+    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "WorkBridge AI 런칭 스튜디오" }],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

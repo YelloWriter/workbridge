@@ -23,6 +23,6 @@ export function FreelancerProgress({ contractId, projectStatus, payment }: {
       <div className="flex justify-between font-semibold"><dt>{settled ? "확정 정산 금액" : "예상 정산 금액"}</dt><dd>{won(payment.payout_amount)}</dd></div>
     </dl>}
     <div className="mt-4 flex flex-wrap gap-4 text-sm text-teal-900 underline"><Link href="/payments/history">정산 내역 보기</Link>{settled && <Link href={`/reviews/new/${contractId}`}>창업가 리뷰 보기·작성</Link>}</div>
-    {settled && <p className="mt-3 text-xs text-slate-600">시연에서는 정산 금액을 기록하며 실제 계좌 송금은 하지 않습니다.</p>}
+    {settled && <p className="mt-3 text-xs text-wb-muted">정산 확정 금액은 정산 내역 및 세금계산서 발급 기준으로 보관됩니다.</p>}
   </section>;
 }

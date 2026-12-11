@@ -35,7 +35,11 @@ export function Footer() {
       </div>
       <div className="wb-shell-footerBottom">
         <p>© WorkBridge. Built for faster launches.</p>
-        <div><span>1인 창업가 전용 AI 런칭 스튜디오</span><Link href="/forgot-password">비밀번호 찾기</Link></div>
+        <div>
+          <Link href="/terms">이용약관</Link>
+          <Link href="/privacy">개인정보처리방침</Link>
+          <Link href="/forgot-password">비밀번호 찾기</Link>
+        </div>
       </div>
     </div>
   </footer>;

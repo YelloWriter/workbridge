@@ -87,6 +87,7 @@ export async function searchProjects(params: ListParams, perPage = PAGE_SIZE): P
   scheduleSync();
   const supabase = await createClient();
   // 새 검색 함수(0205): 검색 대상(#56), 지원 적은 순(#57), 유형(#58)
+  const hasLocation = Boolean(params.location);
   const v2 = await supabase.rpc("search_projects_v2", {
     p_q: params.q || null,
     p_target: params.target,
@@ -99,14 +100,22 @@ export async function searchProjects(params: ListParams, perPage = PAGE_SIZE): P
     p_status: params.status || null,
     p_project_type: params.projectType || null,
     p_sort: params.sort,
-    p_limit: perPage,
-    p_offset: (params.page - 1) * perPage,
+    p_limit: hasLocation ? 200 : perPage,
+    p_offset: hasLocation ? 0 : (params.page - 1) * perPage,
   });
   if (!isMissing(v2.error)) {
     if (v2.error) throw new Error("프로젝트 목록을 불러오지 못했습니다.");
     const rows = (v2.data ?? []) as (Row & { applicant_count: number; total_count: number })[];
     const counts = new Map(rows.map((r) => [r.id, Number(r.applicant_count)]));
-    return { items: await withCounts(rows, counts), total: rows.length ? Number(rows[0].total_count) : 0 };
+    const hydrated = await withCounts(rows, counts);
+    if (hasLocation) {
+      const matched = hydrated.filter(
+        (item) => item.client_location === params.location || item.work_location === params.location
+      );
+      const start = (params.page - 1) * perPage;
+      return { items: matched.slice(start, start + perPage), total: matched.length };
+    }
+    return { items: hydrated, total: rows.length ? Number(rows[0].total_count) : 0 };
   }
   // 0205 를 실행하기 전: 0202 의 옛 함수로. 검색 대상은 제목+설명, 지원 적은 순은 최신순, 유형은 거르지 않는다.
   const { data, error } = await supabase.rpc("search_projects", {
