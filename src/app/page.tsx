@@ -1,104 +1,395 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowRight, ArrowUpRight, BadgeCheck, FileCheck2, Handshake, ShieldCheck, Sparkles, UsersRound, Code2, Palette, ChartNoAxesCombined, Check, Search } from "lucide-react";
-import { HeroHeader } from "@/components/layout/header";
-import { HeroVideo } from "@/components/home/hero-video";
-import { HeroSearch } from "@/components/home/hero-search";
-import { CATEGORIES } from "@/lib/constants";
+import {
+  CheckCircle2,
+  ClipboardCheck,
+  Code2,
+  Cpu,
+  FileText,
+  Globe,
+  Layers,
+  Palette,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  Timer,
+  UsersRound,
+} from "lucide-react";
 import { isSupabaseConfigured, searchProjects } from "@/components/projects/server";
 import { BASE_LIST_PARAMS, money, remainingText, type ListParams, type Project } from "@/components/projects/model";
-import "@/components/home/home.css";
 
 const LATEST: ListParams = { ...BASE_LIST_PARAMS, status: "recruiting" };
-const EXPERTISE = [
-  { title: "생각을 서비스로 만드는", name: "개발 & 테크", category: "웹 개발", caption: "웹 개발 · 앱 개발 · 서비스 구축", image: "development.jpg", icon: Code2, color: "green" },
-  { title: "브랜드의 가능성을 넓히는", name: "디자인 & 크리에이티브", category: "디자인", caption: "브랜딩 · UX/UI · 그래픽 디자인", image: "design.jpg", icon: Palette, color: "peach" },
-  { title: "데이터에서 다음 답을 찾는", name: "데이터 & AI", category: "데이터·AI", caption: "데이터 분석 · 자동화 · AI 서비스", image: "data.jpg", icon: ChartNoAxesCombined, color: "blue" },
+
+const QUICK_CHIPS = [
+  { label: "아이디어부터 정리하기", href: "/studio", icon: Sparkles, accent: true },
+  { label: "웹사이트 만들기", href: "/projects?category=%EC%9B%B9%20%EA%B0%9C%EB%B0%9C", icon: Globe, accent: false },
+  { label: "앱 만들기", href: "/projects?category=%EC%95%B1%20%EA%B0%9C%EB%B0%9C", icon: Smartphone, accent: false },
+  { label: "브랜드·디자인", href: "/projects?category=%EB%94%94%EC%9E%90%EC%9D%B8", icon: Palette, accent: false },
+  { label: "서비스 기획", href: "/projects?category=%EA%B8%B0%ED%9A%8D", icon: FileText, accent: false },
+  { label: "AI 기능 붙이기", href: "/projects?category=%EB%8D%B0%EC%9D%B4%ED%84%B0%C2%B7AI", icon: Cpu, accent: false },
 ];
-const STEPS = [
-  { number: "01", title: "아이디어를 한 줄로 알려주세요", text: "기획서 몰라도 괜찮아요. AI 런칭 스튜디오가 기능·우선순위·견적·랜딩 초안을 1분 만에 짜드려요.", icon: FileCheck2 },
-  { number: "02", title: "디자이너·개발자 빌더와 만나세요", text: "런칭 팩에 맞춰 스타트업 전문 디자이너와 개발자 빌더를 고르고 깔끔하게 계약해요.", icon: UsersRound },
-  { number: "03", title: "체크포인트 보드로 출시까지 끝내요", text: "디자인 확정 → 개발자 전달 → 출시 체크리스트 검수까지. 흩어진 메신저 없이 한곳에서 끝내요.", icon: Handshake },
+
+const BENTO_FEATURES = [
+  {
+    step: "01 · AI 스튜디오",
+    title: "말만 해도 기획서가 돼요",
+    body: "“이런 거 만들고 싶어요” 한마디면 충분해요. 꼭 필요한 기능과 적정 예산, 화면 구상까지 보기 좋게 정리해 드려요.",
+    href: "/studio",
+    cta: "기획서 써보기",
+    icon: Sparkles,
+  },
+  {
+    step: "02 · 2-빌더 릴레이",
+    title: "디자인 끝나면, 개발이 바통 터치",
+    body: "디자이너 따로, 개발자 따로 설명하느라 지치지 마세요. 마음에 드는 시안을 고르면 개발자가 그대로 이어서 만들어요.",
+    href: "/partners",
+    cta: "빌더 둘러보기",
+    icon: Layers,
+  },
+  {
+    step: "03 · 체크포인트 보드",
+    title: "중간중간 보고, 맘에 들면 고!",
+    body: "카톡·메일 뒤적일 필요 없어요. 한 화면에서 진행 상황을 보고, 버튼 한 번 눌러 방향을 정해요.",
+    href: "/help",
+    cta: "진행 방식 보기",
+    icon: ClipboardCheck,
+  },
+];
+
+const TRUST_STATS = [
+  { value: "3주", label: "막막한 아이디어가 진짜 주소로 열리기까지" },
+  { value: "100%", label: "만든 코드도, 디자인도, 도메인도 온전히 내 것" },
+  { value: "0원", label: "기획서 만들고 견적 받아보는 데 드는 비용" },
 ];
 
 export default function Home() {
-  return <main className="wb-home-home">
-    <div className="wb-home-audienceBar" aria-label="이용 목적">
-      <Link href="/studio">AI 런칭 스튜디오 시작하기</Link><Link href="/projects">빌더로 참여하기</Link>
-      <span>아이디어 한 줄, 3주 뒤엔 내 서비스.</span>
-    </div>
-    <section className="wb-home-hero" aria-labelledby="home-title">
-      <HeroVideo />
-      <div className="wb-home-heroShade" />
-      <Suspense fallback={<div className="wb-home-headerPlaceholder" />}><HeroHeader /></Suspense>
-      <div className="wb-home-heroContent">
-        <h1 id="home-title" tabIndex={-1}>아이디어 한 줄,<br />3주 뒤엔 내 서비스.</h1>
-        <p className="wb-home-heroDescription">AI가 기획·견적을 1분 만에 짜주고,<br />스타트업 빌더가 출시까지 끝내요.</p>
-        <div className="wb-home-searchWrap">
-          <HeroSearch />
-          <div className="wb-home-quickSearch"><span>빠른 시작</span><Link href="/studio">AI 런칭 스튜디오<ArrowUpRight size={11} aria-hidden="true" /></Link>{CATEGORIES.map(category => <Link key={category} href={`/projects?category=${encodeURIComponent(category)}`}>{category}<ArrowUpRight size={11} aria-hidden="true" /></Link>)}</div>
+  return (
+    <main className="bg-wb-ivory text-wb-ink">
+      {/* Option A: Toss-Style Clean Ivory Split Hero */}
+      <section className="mx-auto w-full max-w-6xl px-5 pb-14 pt-10 sm:pb-20 sm:pt-16" aria-labelledby="home-title">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
+          {/* Left: Joyful Headline + Rounded Idea Input + Tactile Pill Chips (Zero ↗) */}
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff0ec] px-3.5 py-1.5 text-xs font-bold text-wb-coral">
+              첫 창업, 혼자 끙끙대지 마세요
+            </span>
+
+            <h1
+              id="home-title"
+              tabIndex={-1}
+              className="mt-5 text-[2.25rem] font-extrabold leading-[1.18] tracking-[-0.03em] text-wb-ink sm:text-[3.25rem]"
+            >
+              머릿속에만 있던 그거,
+              <br />
+              이제 진짜 꺼내 볼까요?
+            </h1>
+
+            <p className="mt-5 max-w-xl text-base leading-7 text-wb-muted sm:text-lg sm:leading-8">
+              기획서 쓰는 법 몰라도 괜찮아요. 하고 싶은 얘기를 들려주면
+              계획부터 디자인, 개발, 출시까지 딱 맞는 팀이 이어서 완성해요.
+            </p>
+
+            {/* Sleek Toss-Style Rounded Idea Bar */}
+            <form
+              action="/studio"
+              method="get"
+              className="mt-7 flex flex-col gap-2.5 rounded-[24px] border border-wb-line bg-white p-2 shadow-[0_8px_30px_rgba(44,50,44,0.06)] sm:flex-row sm:items-center sm:rounded-full"
+            >
+              <label className="flex-1">
+                <span className="sr-only">만들고 싶은 서비스</span>
+                <input
+                  name="idea"
+                  maxLength={500}
+                  placeholder="어떤 서비스를 만들고 싶으세요? 예) 동네 강아지 산책 친구 찾기"
+                  className="w-full rounded-full bg-transparent px-4 py-3 text-sm text-wb-ink placeholder:text-wb-muted/75 focus:outline-none"
+                />
+              </label>
+              <button
+                type="submit"
+                className="inline-flex shrink-0 items-center justify-center rounded-full bg-wb-coral px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-wb-coral-hover"
+              >
+                내 아이디어 정리해 보기
+              </button>
+            </form>
+
+            {/* Tactile Pill Chip Buttons (Zero ↗ arrows!) */}
+            <div className="mt-6">
+              <p className="mb-2.5 text-xs font-semibold text-wb-muted">바로 시작해 보세요</p>
+              <div className="flex flex-wrap gap-2">
+                {QUICK_CHIPS.map(({ label, href, icon: Icon, accent }) => (
+                  <Link
+                    key={label}
+                    href={href}
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
+                      accent
+                        ? "border border-[#f5c2b6] bg-[#fff4f1] text-wb-coral hover:bg-[#fde5df]"
+                        : "border border-wb-line bg-white text-wb-ink shadow-[0_1px_4px_rgba(44,50,44,0.04)] hover:-translate-y-0.5 hover:border-wb-coral/50 hover:text-wb-coral"
+                    }`}
+                  >
+                    <Icon size={13} aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right: Floating Live Preview Card ("AI 기획서 · 2-빌더 릴레이") */}
+          <div className="wb-card relative p-6 shadow-[0_20px_50px_rgba(44,50,44,0.08)] sm:p-7">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-wb-coral" aria-hidden="true" />
+                <span className="text-sm font-bold text-wb-ink">AI 기획서 · 2-빌더 릴레이</span>
+              </div>
+              <span className="rounded-full bg-[#fdf3e3] px-3 py-1 text-xs font-bold text-[#9a5b13]">
+                예상 예산 380만원
+              </span>
+            </div>
+
+            <div className="mt-5 rounded-2xl border border-wb-line bg-wb-ivory p-4">
+              <div className="flex items-center justify-between text-xs font-semibold">
+                <span className="text-wb-ink">기획서 초안 정리 완료</span>
+                <span className="font-bold text-wb-coral">100%</span>
+              </div>
+              <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-wb-cream">
+                <div className="h-full w-full rounded-full bg-gradient-to-r from-[#f08c7a] to-wb-coral" />
+              </div>
+
+              <div className="mt-5 grid grid-cols-3 gap-2 text-center">
+                <div className="rounded-xl border border-[#f5c2b6] bg-[#fff4f1] px-2.5 py-3">
+                  <Palette size={15} className="mx-auto text-wb-coral" aria-hidden="true" />
+                  <p className="mt-1.5 text-[11px] font-bold text-wb-ink">디자인 빌더</p>
+                  <p className="text-[10px] font-semibold text-wb-coral">예산 30%</p>
+                </div>
+                <div className="rounded-xl border border-[#eed7a9] bg-[#fdf7ea] px-2.5 py-3">
+                  <CheckCircle2 size={15} className="mx-auto text-[#a86a17]" aria-hidden="true" />
+                  <p className="mt-1.5 text-[11px] font-bold text-wb-ink">창업가 확인</p>
+                  <p className="text-[10px] font-semibold text-[#a86a17]">버튼 한 번</p>
+                </div>
+                <div className="rounded-xl border border-wb-line bg-white px-2.5 py-3">
+                  <Code2 size={15} className="mx-auto text-wb-ink" aria-hidden="true" />
+                  <p className="mt-1.5 text-[11px] font-bold text-wb-ink">개발 빌더</p>
+                  <p className="text-[10px] font-semibold text-wb-muted">예산 70%</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-wb-line bg-wb-cream/80 px-3 py-1.5 text-[11px] font-semibold text-wb-ink">
+                <Timer size={12} className="text-wb-coral" aria-hidden="true" /> 예상 기간 3주
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-wb-line bg-wb-cream/80 px-3 py-1.5 text-[11px] font-semibold text-wb-ink">
+                <ShieldCheck size={12} className="text-wb-coral" aria-hidden="true" /> 에스크로 안전 보호
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-wb-line bg-wb-cream/80 px-3 py-1.5 text-[11px] font-semibold text-wb-ink">
+                <UsersRound size={12} className="text-wb-coral" aria-hidden="true" /> 딱 맞는 빌더 매칭
+              </span>
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section className="wb-home-trustStrip" aria-label="WorkBridge에서 이어지는 경험">
-      <div><BadgeCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>1분 AI 기획·견적 패키지</strong><span>기능 우선순위와 랜딩 초안까지 한 번에</span></p></div>
-      <div><FileCheck2 size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>디자이너 → 개발자 릴레이 협업</strong><span>창업가 확인 후 확정 시안을 바로 전달해요</span></p></div>
-      <div><ShieldCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>체크포인트 보드 &amp; 에스크로</strong><span>보고·확인부터 출시 검수·정산까지 한곳에서</span></p></div>
-    </section>
+      {/* Toss-Style 3-Column Bento Value Cards */}
+      <section className="mx-auto w-full max-w-6xl px-5 pb-14 sm:pb-20" aria-label="WorkBridge 핵심 경험">
+        <div className="grid gap-5 md:grid-cols-3">
+          {BENTO_FEATURES.map(({ step, title, body, href, cta, icon: Icon }) => (
+            <Link
+              key={step}
+              href={href}
+              className="wb-card-interactive group flex flex-col justify-between p-7"
+            >
+              <div>
+                <div className="flex items-center justify-between">
+                  <span className="rounded-full bg-wb-cream px-3 py-1 text-[11px] font-bold text-wb-coral">
+                    {step}
+                  </span>
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#fff4f1] text-wb-coral transition group-hover:bg-wb-coral group-hover:text-white">
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                </div>
+                <h2 className="mt-5 text-xl font-bold tracking-tight text-wb-ink">{title}</h2>
+                <p className="mt-2.5 text-sm leading-6 text-wb-muted">{body}</p>
+              </div>
+              <span className="mt-6 inline-flex w-fit rounded-full bg-wb-cream px-4 py-2 text-xs font-bold text-wb-ink transition group-hover:bg-wb-forest group-hover:text-white">
+                {cta}
+              </span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-    <section className="wb-home-expertiseSection" aria-labelledby="expertise-title">
-      <div className="wb-home-sectionHeading"><div><p className="wb-home-eyebrow">STARTUP BUILDERS</p><h2 id="expertise-title">아이디어를 실제 서비스로 만드는<br />스타트업 빌더를 만나보세요.</h2></div><Link href="/partners" className="wb-home-textLink">모든 빌더 살펴보기 <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
-      <div className="wb-home-expertiseGrid">{EXPERTISE.map(({ icon: Icon, ...item }) => <Link key={item.name} href={`/projects?category=${encodeURIComponent(item.category)}`} className={`${"wb-home-expertiseCard"} ${`wb-home-${item.color}`}`}>
-        <div className="wb-home-expertiseImage"><Image src={`/images/home/${item.image}`} alt="" fill sizes="(max-width: 650px) 100vw, 33vw" /><span className="wb-home-expertiseIcon"><Icon size={20} strokeWidth={1.5} aria-hidden="true" /></span></div>
-        <div className="wb-home-expertiseInfo"><p>{item.title}</p><h3>{item.name}<ArrowUpRight size={21} aria-hidden="true" /></h3><span>{item.caption}</span></div>
-      </Link>)}</div>
-    </section>
+      {/* Clean 3-Stat Trust Strip */}
+      <section className="mx-auto w-full max-w-6xl px-5 pb-16 sm:pb-24" aria-label="핵심 약속">
+        <div className="wb-surface grid gap-6 p-7 sm:grid-cols-3 sm:p-10">
+          {TRUST_STATS.map((stat) => (
+            <div key={stat.value} className="flex flex-col justify-between">
+              <p className="text-3xl font-extrabold tracking-tight text-wb-ink sm:text-4xl">{stat.value}</p>
+              <p className="mt-2 text-sm leading-6 text-wb-muted">{stat.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
-    <section className="wb-home-latestSection" aria-labelledby="latest-title">
-      <div className="wb-home-sectionHeading"><div><p className="wb-home-eyebrow">LAUNCH PACKS &amp; PROJECTS</p><h2 id="latest-title">지금 빌더를 기다리는<br />최신 런칭 프로젝트예요.</h2></div><Link href="/projects" className="wb-home-textLink">프로젝트 전체 보기 <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
-      <Suspense fallback={<div className="wb-home-projectGrid" aria-label="프로젝트를 불러오는 중">{[1, 2, 3].map(n => <div key={n} className="wb-home-projectSkeleton" />)}</div>}><LatestProjects /></Suspense>
-    </section>
+      {/* Latest Recruiting Projects */}
+      <section className="mx-auto w-full max-w-6xl px-5 pb-16 sm:pb-24" aria-labelledby="latest-title">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold text-wb-coral">지금 함께 만들 팀을 찾고 있어요</p>
+            <h2 id="latest-title" className="mt-1.5 text-2xl font-bold tracking-tight text-wb-ink sm:text-3xl">
+              따끈따끈한 최신 프로젝트
+            </h2>
+          </div>
+          <Link
+            href="/projects"
+            className="inline-flex rounded-full border border-wb-line bg-white px-4 py-2 text-xs font-bold text-wb-ink transition hover:bg-wb-cream"
+          >
+            프로젝트 전체 보기
+          </Link>
+        </div>
+        <Suspense
+          fallback={
+            <div className="grid gap-5 md:grid-cols-3">
+              {[1, 2, 3].map((n) => (
+                <div key={n} className="h-56 animate-pulse rounded-2xl border border-wb-line bg-wb-cream/70" />
+              ))}
+            </div>
+          }
+        >
+          <LatestProjects />
+        </Suspense>
+      </section>
 
-    <section className="wb-home-processSection" id="how-it-works" aria-labelledby="process-title"><div className="wb-home-processInner">
-      <div className="wb-home-centerHeading"><p className="wb-home-eyebrow">IDEA TO LAUNCH IN 3 WEEKS</p><h2 id="process-title">기획서 없이 시작해,<br className="wb-home-mobileBreak" /> 출시까지 한 번에 끝내요.</h2><p>외주 구인의 막막함은 AI가 풀고, 완성은 스타트업 빌더가 책임져요.</p></div>
-      <div className="wb-home-steps">{STEPS.map(({ icon: Icon, ...step }) => <article key={step.number}><div className="wb-home-stepTop"><span>{step.number}</span><Icon size={25} strokeWidth={1.35} aria-hidden="true" /></div><h3>{step.title}</h3><p>{step.text}</p></article>)}</div>
-      <Link href="/studio" className="wb-home-outlineButton">AI 런칭 스튜디오 체험하기 <ArrowUpRight size={15} aria-hidden="true" /></Link>
-    </div></section>
-
-    <section className="wb-home-connectionSection" aria-labelledby="connection-title">
-      <div className="wb-home-connectionVisual"><Image src="/images/home/collaboration.jpg" alt="창업가와 스타트업 빌더가 함께 일하는 공간" fill sizes="(max-width: 800px) 100vw, 50vw" />
-        <div className="wb-home-journeyCard"><p>출시까지 막힘없는 3단계 릴레이</p>{["AI 런칭 스튜디오 1분 기획", "디자이너 확정 → 개발자 전달", "체크포인트 보드 & 에스크로 정산"].map((text, i) => <div key={text}><span><Check size={12} aria-hidden="true" /></span>{text}<small>0{i + 1}</small></div>)}</div>
-      </div>
-      <div className="wb-home-connectionCopy"><p className="wb-home-eyebrow">ONE STUDIO. FASTER LAUNCH.</p><h2 id="connection-title">고민은 AI에게.<br />출시는 빌더와 함께.</h2><p>개발을 모르는 1인 창업가도,<br />명확한 스펙으로 달리고 싶은 스타트업 빌더도.<br />WorkBridge에서 가장 빠르게 첫 서비스를 열어요.</p><div className="wb-home-connectionLinks"><Link href="/studio">AI 런칭 스튜디오로 시작 <ArrowUpRight size={18} aria-hidden="true" /></Link><Link href="/projects">빌더로 프로젝트 찾기 <ArrowUpRight size={18} aria-hidden="true" /></Link></div></div>
-    </section>
-
-    <section className="wb-home-similarSection" aria-labelledby="similar-title"><div className="wb-home-similarIcon"><Sparkles size={26} strokeWidth={1.4} aria-hidden="true" /></div><div><p className="wb-home-eyebrow">AI LAUNCH STUDIO</p><h2 id="similar-title">아이디어 한 줄이면 기획·견적이 끝나요.</h2><p>만들고 싶은 서비스를 적으면 AI가 기능·우선순위·예상 기간을 바로 짜드려요.</p></div><form action="/studio" method="get" className="wb-home-similarForm"><label><span className="sr-only">만들고 싶은 서비스</span><input name="idea" required maxLength={500} placeholder="예: 동네 카페 예약·노쇼 방지 앱 만들고 싶어요" /></label><button type="submit" aria-label="AI 런칭 스튜디오로 이동"><Search size={19} aria-hidden="true" /></button></form></section>
-
-    <section className="wb-home-finalCta" aria-labelledby="start-title"><div><p>READY TO LAUNCH?</p><h2 id="start-title">고민 끝,<br />이번 달에 내 서비스를 런칭하세요.</h2></div><Link href="/studio">AI 런칭 스튜디오 시작 <ArrowUpRight size={22} aria-hidden="true" /></Link><span className="wb-home-ctaDecoration" aria-hidden="true">↗</span></section>
-  </main>;
+      {/* Bottom Joyful Launch CTA Banner */}
+      <section className="mx-auto w-full max-w-6xl px-5 pb-20 sm:pb-24" aria-labelledby="start-title">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-wb-forest px-7 py-10 text-white sm:flex-row sm:items-center sm:px-12 sm:py-14">
+          <div>
+            <p className="text-xs font-bold text-[#f1a896]">첫 출시, 생각보다 가까워요</p>
+            <h2 id="start-title" className="mt-2 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">
+              다음에 만들자고 미뤄둔 아이디어,
+              <br />
+              오늘 시작해 볼까요?
+            </h2>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link
+              href="/studio"
+              className="inline-flex rounded-full bg-wb-coral px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-wb-coral-hover"
+            >
+              무료로 기획서 써보기
+            </Link>
+            <Link
+              href="/partners"
+              className="inline-flex rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/20"
+            >
+              빌더 먼저 둘러보기
+            </Link>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
 }
 
 async function LatestProjects() {
   await connection();
   let result: { items: Project[] } | null = null;
-  try { result = await searchProjects(LATEST, 3); } catch { /* Keep the landing usable when the project service is unavailable. */ }
-  if (!result) return <div className="wb-home-emptyState" role="status"><p>지금은 프로젝트를 불러오지 못했어요.</p><Link href="/projects">프로젝트 목록에서 다시 확인하기 <ArrowRight size={16} aria-hidden="true" /></Link></div>;
+  try {
+    result = await searchProjects(LATEST, 3);
+  } catch {
+    /* Keep home usable when project query fails */
+  }
+  if (!result) {
+    return (
+      <div className="wb-surface p-8 text-center" role="status">
+        <p className="text-sm text-wb-muted">잠시 프로젝트 목록을 불러오지 못했어요.</p>
+        <Link href="/projects" className="mt-4 inline-flex rounded-full bg-wb-coral px-5 py-2.5 text-xs font-bold text-white">
+          프로젝트 목록에서 확인하기
+        </Link>
+      </div>
+    );
+  }
   const { items } = result;
-  return <>
-    {!isSupabaseConfigured() && <p className="wb-home-previewNote">미리보기용 프로젝트입니다. 서비스 연결 후 실제 모집 정보를 보여드려요.</p>}
-    {items.length ? <div className="wb-home-projectGrid">{items.map(project => <HomeProjectCard key={project.id} project={project} />)}</div> : <div className="wb-home-emptyState"><Search size={26} aria-hidden="true" /><h3>새로운 프로젝트를 준비하고 있어요.</h3><p>먼저 프로젝트를 등록하고 함께할 파트너를 만나보세요.</p><Link href="/projects/new">프로젝트 등록하기 <ArrowRight size={16} aria-hidden="true" /></Link></div>}
-  </>;
+  if (!items.length) {
+    return (
+      <div className="wb-surface p-10 text-center">
+        <h3 className="text-lg font-bold text-wb-ink">아직 첫 프로젝트가 없네요!</h3>
+        <p className="mt-2 text-sm text-wb-muted">
+          거창한 계획이 없어도 괜찮아요. 지금 떠오른 생각부터 가볍게 꺼내 볼까요?
+        </p>
+        <Link
+          href="/studio"
+          className="mt-5 inline-flex rounded-full bg-wb-coral px-6 py-3 text-xs font-bold text-white hover:bg-wb-coral-hover"
+        >
+          첫 아이디어 정리하러 가기
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <>
+      {!isSupabaseConfigured() && (
+        <p className="mb-4 text-xs text-wb-muted">미리보기용 프로젝트입니다. 서비스 연결 후 실제 모집 정보를 보여드려요.</p>
+      )}
+      <div className="grid gap-5 md:grid-cols-3">
+        {items.map((project) => (
+          <HomeProjectCard key={project.id} project={project} />
+        ))}
+      </div>
+    </>
+  );
 }
+
 function HomeProjectCard({ project }: { project: Project }) {
   const term = project.project_type === "term";
-  return <Link href={`/projects/${project.id}`} className="wb-home-projectCard">
-    <div className="wb-home-projectTop"><span className="wb-home-status"><span />모집 중</span><span>{term ? "기간제" : "외주"} · {project.category}</span></div>
-    <h3>{project.title}</h3><p className="wb-home-projectDescription">{project.description}</p>
-    <div className="wb-home-projectSkills">{project.skills.slice(0, 3).map(skill => <span key={skill}>{skill}</span>)}{project.skills.length > 3 && <span>+{project.skills.length - 3}</span>}</div>
-    <div className="wb-home-projectBottom"><div><span>{term ? "월 금액" : "프로젝트 예산"}</span><strong>{money(term ? project.monthly_amount ?? 0 : project.budget)}{term && <small> / 월</small>}</strong></div><span className="wb-home-projectArrow"><ArrowUpRight size={21} aria-hidden="true" /></span></div>
-    <div className="wb-home-projectMeta"><span>{remainingText(project.recruit_end_at)}</span><span>지원자 {project.applicant_count}명</span></div>
-  </Link>;
+  return (
+    <Link href={`/projects/${project.id}`} className="wb-card-interactive flex flex-col justify-between p-6">
+      <div>
+        <div className="flex items-center justify-between gap-2 text-xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4f1] px-2.5 py-0.5 font-bold text-wb-coral">
+            <span className="h-1.5 w-1.5 rounded-full bg-wb-coral" aria-hidden="true" />
+            모집 중
+          </span>
+          <span className="text-wb-muted">
+            {term ? "기간제" : "외주"} · {project.category}
+          </span>
+        </div>
+        <h3 className="mt-3 line-clamp-2 text-base font-bold leading-snug text-wb-ink">{project.title}</h3>
+        <p className="mt-2 line-clamp-2 text-xs leading-5 text-wb-muted">{project.description}</p>
+        {project.skills.length > 0 && (
+          <div className="mt-3.5 flex flex-wrap gap-1.5">
+            {project.skills.slice(0, 3).map((skill) => (
+              <span key={skill} className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-medium text-wb-ink">
+                {skill}
+              </span>
+            ))}
+            {project.skills.length > 3 && (
+              <span className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-medium text-wb-muted">
+                +{project.skills.length - 3}
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-5 border-t border-wb-line pt-4">
+        <div className="flex items-end justify-between gap-2">
+          <div>
+            <span className="block text-[11px] text-wb-muted">{term ? "월 금액" : "프로젝트 예산"}</span>
+            <strong className="text-base font-extrabold text-wb-ink">
+              {money(term ? project.monthly_amount ?? 0 : project.budget)}
+              {term && <small className="font-semibold text-wb-muted"> / 월</small>}
+            </strong>
+          </div>
+          <span className="rounded-full bg-wb-cream px-3 py-1 text-[11px] font-semibold text-wb-ink">
+            살펴보기
+          </span>
+        </div>
+        <div className="mt-2.5 flex items-center justify-between text-[11px] text-wb-muted">
+          <span className="font-semibold text-wb-coral">{remainingText(project.recruit_end_at)}</span>
+          <span>지원자 {project.applicant_count}명</span>
+        </div>
+      </div>
+    </Link>
+  );
 }

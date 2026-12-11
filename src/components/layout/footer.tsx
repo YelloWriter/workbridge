@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { Brand } from "./brand";
 import "./shell.css";
 
@@ -24,8 +23,8 @@ export function Footer() {
       <div className="wb-shell-footerTop">
         <div className="wb-shell-footerIntro">
           <Brand light />
-          <p>아이디어에서 런칭까지, 가장 빠른 연결.<br />1인 창업가와 스타트업 빌더의 런칭 스튜디오.</p>
-          <Link href="/support" className="wb-shell-footerContact">궁금한 점이 있나요? <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <p>첫 사업을 여는 가장 기분 좋은 방법, WorkBridge.<br />머릿속 아이디어를 함께 진짜 서비스로 만들어요.</p>
+          <Link href="/support" className="wb-shell-footerContact">궁금한 점이 있나요?</Link>
         </div>
         <nav className="wb-shell-footerGroups" aria-label="바닥 메뉴">
           {GROUPS.map(group => <div key={group.title}><h2>{group.title}</h2>

@@ -20,10 +20,10 @@ export default function StudioPage({
           WorkBridge · AI 런칭 스튜디오
         </p>
         <h1 className="mt-4 text-3xl font-bold tracking-tight text-wb-ink sm:text-4xl">
-          아이디어 한 줄이면 기획·견적이 끝나요.
+          어떻게 시작할지 막막해도 괜찮아요.
         </h1>
         <p className="mt-3 max-w-2xl text-sm leading-6 text-wb-muted sm:text-base">
-          기획서 몰라도 괜찮아요. 한 줄 아이디어, 4문항 질문지, 기존 메모 중 편한 방식으로 입력하면 AI가 PRD·기능명세·유저플로우·와이어프레임·5대 관점 검토까지 1분 만에 정리해 드려요.
+          머릿속에 떠오른 대로 편하게 적어 주세요. 빌더들이 바로 알아듣는 기획서와 적정 예산, 화면 구상까지 보기 좋게 다듬어 놓을게요.
         </p>
       </header>
       <Suspense fallback={<p className="text-sm text-wb-muted">스튜디오를 불러오고 있어요…</p>}>

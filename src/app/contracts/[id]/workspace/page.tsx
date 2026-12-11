@@ -176,9 +176,9 @@ async function WorkspaceContent({ params }: { params: Promise<{ id: string }> })
           <p className="text-xs font-semibold text-teal-700">
             WorkBridge · 체크포인트 보드 {packStage !== "single" ? `· ${PACK_STAGE_LABELS[packStage]}` : ""}
           </p>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">{project?.title ?? "프로젝트 진행 보드"}</h1>
-          <p className="mt-1 text-sm text-slate-600">
-            메신저로 흩어지던 진행 보고와 확인을 한곳에서. 보고하고, 버튼 한 번으로 방향을 확정해요.
+          <h1 className="mt-1 text-2xl font-bold text-wb-ink">{project?.title ?? "프로젝트 진행 보드"}</h1>
+          <p className="mt-1 text-sm text-wb-muted">
+            카톡방 찾느라 시간 쓰지 마세요. 보고 확인부터 최종 파일까지 여기 다 있어요.
           </p>
         </div>
         <Link

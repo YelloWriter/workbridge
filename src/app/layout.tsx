@@ -16,15 +16,15 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WorkBridge — 1인 창업가를 위한 AI 런칭 스튜디오",
-  description: "아이디어 한 줄, 3주 뒤엔 내 서비스. AI가 PRD·기능명세·견적을 1분 만에 짜주고 스타트업 빌더가 출시까지 끝내요.",
+  title: "WorkBridge — 머릿속에만 있던 그거, 이제 진짜 꺼내 볼까요?",
+  description: "첫 사업을 여는 가장 기분 좋은 방법. 기획서 쓰는 법 몰라도 괜찮아요. 계획부터 디자인, 개발, 출시까지 딱 맞는 팀이 이어서 완성해요.",
   openGraph: {
-    title: "WorkBridge — 1인 창업가를 위한 AI 런칭 스튜디오",
-    description: "아이디어 한 줄, 3주 뒤엔 내 서비스. AI 기획서부터 2-빌더 릴레이·체크포인트 보드·에스크로 정산까지.",
+    title: "WorkBridge — 머릿속에만 있던 그거, 이제 진짜 꺼내 볼까요?",
+    description: "기획서 쓰는 법 몰라도 괜찮아요. 말만 해도 기획서가 되고, 디자인과 개발이 바통 터치로 첫 서비스를 완성해요.",
     siteName: "WorkBridge",
     locale: "ko_KR",
     type: "website",
-    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "WorkBridge AI 런칭 스튜디오" }],
+    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "WorkBridge 첫 창업 런칭 스튜디오" }],
   },
 };
 
