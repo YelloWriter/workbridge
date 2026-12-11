@@ -7,6 +7,9 @@ export type FeaturePriority = "must" | "should" | "later";
 export type WireframeStatus = "draft" | "confirmed" | "rejected";
 export type ReviewPerspective = "pm" | "ux" | "dev" | "qa" | "security";
 export type ReviewDecision = "pending" | "approved" | "discarded";
+export type ProposalTargetType = "prd_note" | "feature_add" | "feature_priority" | "wireframe_add";
+export type ProposalStatus = "pending" | "approved" | "rejected";
+export type ActivityActor = "ai" | "founder" | "system";
 
 export const LAUNCH_PACKS: {
   id: LaunchPack;
@@ -171,12 +174,39 @@ export const blueprintPayloadSchema = z.object({
   ai_reviews: z.array(aiReviewItemSchema).max(12).optional(),
 });
 
+export const pendingProposalSchema = z.object({
+  id: z.string().min(1).max(60),
+  prompt: z.string().trim().min(1).max(500),
+  target_type: z.enum(["prd_note", "feature_add", "feature_priority", "wireframe_add"]),
+  title: z.string().trim().min(1).max(160),
+  rationale: z.string().trim().min(1).max(600),
+  diff_preview: z.string().trim().min(1).max(800),
+  prd_note: z.string().trim().max(800).nullable().optional(),
+  feature: featureSchema.nullable().optional(),
+  target_feature_id: z.string().trim().max(60).nullable().optional(),
+  new_priority: z.enum(["must", "should", "later"]).nullable().optional(),
+  wireframe: wireframeCardSchema.nullable().optional(),
+  status: z.enum(["pending", "approved", "rejected"]).default("pending"),
+  created_at: z.string(),
+});
+
+export const activityLogEntrySchema = z.object({
+  id: z.string().min(1).max(60),
+  decision_code: z.string().trim().max(20).optional(),
+  actor: z.enum(["ai", "founder", "system"]),
+  event_type: z.string().trim().min(1).max(60),
+  summary: z.string().trim().min(1).max(400),
+  created_at: z.string(),
+});
+
 export type BlueprintFeature = z.infer<typeof featureSchema>;
 export type PrdFieldGap = z.infer<typeof prdFieldGapSchema>;
 export type PrdDoc = z.infer<typeof prdDocSchema>;
 export type UserFlowStep = z.infer<typeof userFlowStepSchema>;
 export type WireframeCard = z.infer<typeof wireframeCardSchema>;
 export type AiReviewItem = z.infer<typeof aiReviewItemSchema>;
+export type PendingProposal = z.infer<typeof pendingProposalSchema>;
+export type ActivityLogEntry = z.infer<typeof activityLogEntrySchema>;
 export type LandingDraft = z.infer<typeof landingDraftSchema>;
 export type BlueprintDraft = z.infer<typeof blueprintPayloadSchema>;
 
@@ -195,6 +225,8 @@ export type StoredBlueprint = {
   user_flows?: UserFlowStep[] | null;
   wireframes?: WireframeCard[] | null;
   ai_reviews?: AiReviewItem[] | null;
+  pending_proposals?: PendingProposal[] | null;
+  activity_logs?: ActivityLogEntry[] | null;
   total_amount: number;
   estimated_days: number;
   created_at: string;
@@ -345,6 +377,15 @@ export function formatBlueprintMarkdown(blueprint: StoredBlueprint): string {
         `- 구성 블록: ${wf.blocks.join(" / ")}`,
         `- 핵심 CTA: ${wf.primary_cta}`
       );
+    }
+  }
+
+  const logs = blueprint.activity_logs ?? [];
+  if (logs.length > 0) {
+    lines.push("", "## 5. 결정 및 변경 이력 (Decision Log)");
+    for (const log of logs.slice(0, 20)) {
+      const code = log.decision_code ? `[${log.decision_code}] ` : "";
+      lines.push(`- ${code}(${log.actor.toUpperCase()}) ${log.summary}`);
     }
   }
 
