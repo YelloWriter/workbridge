@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, ChevronDown, Menu, X, BriefcaseBusiness, UserRound } from "lucide-react";
+import { ChevronDown, Menu, X, UserRound } from "lucide-react";
 import { signOut } from "@/app/(auth)/actions";
 import { NotificationBellWidget } from "@/components/notifications/notification-bell-widget";
 import { createClient } from "@/lib/supabase/client";
@@ -19,8 +19,7 @@ const GUIDE = [
 ];
 
 export function Header() {
-  const pathname = usePathname();
-  return pathname === "/" ? null : <SiteHeader />;
+  return <SiteHeader />;
 }
 
 export function HeroHeader() {
@@ -72,12 +71,6 @@ function SiteHeader({ hero = false }: { hero?: boolean }) {
 
   return <header className={`wb-shell-header ${hero ? "wb-shell-headerHero" : ""}`}>
     <a href={hero ? "#home-title" : "#main-content"} className="wb-shell-skipLink">본문으로 바로가기</a>
-    {!hero && <div className="wb-shell-utility">
-      <div className="wb-shell-utilityInner">
-        <span><BriefcaseBusiness size={13} aria-hidden="true" /> 1인 창업가를 위한 AI 런칭 스튜디오</span>
-        <Link href="/studio">AI 런칭 스튜디오 시작하기 <ArrowUpRight size={13} aria-hidden="true" /></Link>
-      </div>
-    </div>}
     <div className="wb-shell-headerInner">
       <Brand light={hero} onNavigate={closeMenu} />
       <button className="wb-shell-menuToggle" type="button" aria-label={open ? "메뉴 닫기" : "메뉴 열기"} aria-controls="site-header-nav" aria-expanded={open}
@@ -106,11 +99,11 @@ function SiteHeader({ hero = false }: { hero?: boolean }) {
             </details>
             {session.role && <div data-slot="header-notifications" aria-label="알림" className="wb-shell-bell"><NotificationBellWidget /></div>}
             <Link href={session.role === "freelancer" ? "/me/applications" : "/studio"} className="wb-shell-headerCta" onClick={closeMenu}>
-              {session.role === "freelancer" ? "내 지원 현황" : "아이디어로 시작하기"}<ArrowUpRight size={16} aria-hidden="true" />
+              {session.role === "freelancer" ? "내 지원 현황" : "시작하기"}
             </Link>
           </> : <>
             <Link href="/login" className="wb-shell-login" onClick={closeMenu}>로그인</Link>
-            <Link href="/studio" className="wb-shell-headerCta" onClick={closeMenu}>아이디어로 시작하기 <ArrowUpRight size={16} aria-hidden="true" /></Link>
+            <Link href="/studio" className="wb-shell-headerCta" onClick={closeMenu}>시작하기</Link>
           </>}
         </div>
       </div>

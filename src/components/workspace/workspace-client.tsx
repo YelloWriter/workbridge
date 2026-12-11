@@ -237,7 +237,7 @@ function ReportDecisionControls({ contractId, reportId }: { contractId: string; 
             className="inline-flex items-center gap-1.5 rounded-lg bg-teal-800 px-4 py-2 text-xs font-semibold text-white hover:bg-teal-900 disabled:opacity-60"
           >
             <CheckCircle2 size={14} aria-hidden="true" />
-            {confirming ? "확정 중…" : "확인하고 방향 확정"}
+            {confirming ? "확정 중…" : "좋아요, 이대로 진행할게요"}
           </button>
         </form>
         <form action={reviseAction}>
@@ -245,9 +245,9 @@ function ReportDecisionControls({ contractId, reportId }: { contractId: string; 
           <button
             type="submit"
             disabled={busy}
-            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-800 hover:bg-slate-50 disabled:opacity-60"
+            className="rounded-full border border-wb-line bg-white px-4 py-2 text-xs font-semibold text-wb-ink hover:bg-wb-cream disabled:opacity-60"
           >
-            {revising ? "전달 중…" : "보완 요청 남기기"}
+            {revising ? "전달 중…" : "이 부분만 살짝 바꿔주세요"}
           </button>
         </form>
       </div>

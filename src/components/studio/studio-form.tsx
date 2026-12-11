@@ -95,7 +95,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
                 mode === "idea" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <MessageSquare size={13} aria-hidden="true" /> 한 줄 아이디어
+              <MessageSquare size={13} aria-hidden="true" /> 편하게 한 줄 쓰기
             </button>
             <button
               type="button"
@@ -104,7 +104,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
                 mode === "questionnaire" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <ListChecks size={13} aria-hidden="true" /> 4문항 질문지
+              <ListChecks size={13} aria-hidden="true" /> 질문 4개로 답하기
             </button>
             <button
               type="button"
@@ -113,7 +113,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
                 mode === "file" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
               }`}
             >
-              <FileUp size={13} aria-hidden="true" /> 메모·파일 불러오기
+              <FileUp size={13} aria-hidden="true" /> 적어둔 메모 올리기
             </button>
           </div>
           <button
@@ -122,7 +122,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
             className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50/70 px-3 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100"
           >
             <Shuffle size={12} aria-hidden="true" />
-            다른 아이디어 추천받기
+            아이디어 예시 하나 볼까요?
           </button>
         </div>
 
@@ -325,16 +325,16 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <p className="text-xs text-slate-500">
-          AI가 PRD(빈칸 진단) · 기능명세서(선행/예외) · 유저플로우 · 와이어프레임 · 5대 관점 기획 검토를 한 번에 생성해요.
+        <p className="text-xs text-wb-muted">
+          꼭 필요한 기능과 적정 예산, 화면 구상까지 보기 좋게 정리해 드려요.
         </p>
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex items-center gap-2 rounded-xl bg-teal-800 px-6 py-3.5 text-sm font-semibold text-white hover:bg-teal-900 disabled:cursor-wait disabled:opacity-60"
+          className="inline-flex items-center gap-2 rounded-full bg-wb-coral px-6 py-3.5 text-sm font-bold text-white shadow-xs transition hover:bg-wb-coral-hover disabled:cursor-wait disabled:opacity-60"
         >
           <Sparkles size={16} aria-hidden="true" />
-          {pending ? "AI가 PRD · 명세 · 플로우 · 와이어프레임을 작성 중…" : "1분 만에 AI 기획서 만들기"}
+          {pending ? "열심히 기획서를 쓰고 있어요… 곧 화면 구성까지 보여드릴게요." : "내 기획서 만들어 보기"}
           {!pending && <ArrowRight size={16} aria-hidden="true" />}
         </button>
       </div>
