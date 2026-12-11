@@ -5,6 +5,7 @@ import { useActionState, useRef, useState } from "react";
 import { CATEGORIES, SKILLS } from "@/lib/constants";
 import { AiEstimateButton } from "@/components/ai/estimate-button";
 import { DraftEstimate } from "@/components/ai/draft-estimate";
+import { LAUNCH_PACKS, type LaunchPack } from "@/components/studio/blueprint-schema";
 import { LEVELS, LOCATIONS, projectTypeLabels, type FormState, type ProjectType } from "./model";
 import { buttonClass, inputClass, PreviewNotice, subButtonClass } from "./ui";
 
@@ -24,6 +25,9 @@ export type ProjectFormValues = {
   careerMax: string;
   monthlyAmount: string;
   workLocation: string;
+  launchPack?: LaunchPack;
+  blueprintId?: string;
+  relayMode?: "single" | "relay";
 };
 
 const STEPS = ["기본 정보", "모집 조건", "기술 스택"] as const;
@@ -50,6 +54,10 @@ export function ProjectForm({
   const [startDate, setStartDate] = useState(initial?.startDate ?? today);
   // 외주·기간제 (이슈 #58). 고른 유형에 따라 2단계에 보이는 칸이 바뀐다.
   const [projectType, setProjectType] = useState<ProjectType>(initial?.projectType ?? "outsourcing");
+  const [launchPack, setLaunchPack] = useState<LaunchPack>(initial?.launchPack ?? "custom");
+  const [relayMode, setRelayMode] = useState<"single" | "relay">(
+    initial?.relayMode ?? (initial?.launchPack === "web_mvp_3w" || initial?.launchPack === "app_launch_4w" ? "relay" : "single")
+  );
   const formRef = useRef<HTMLFormElement>(null);
   const stepped = mode === "create";
   const visible = (index: number) => !stepped || step === index;
@@ -91,6 +99,41 @@ export function ProjectForm({
       )}
 
       <div data-step="0" hidden={!visible(0)} className="space-y-6">
+        {initial?.blueprintId && <input type="hidden" name="blueprint_id" value={initial.blueprintId} />}
+        {mode === "create" && (
+          <fieldset className="rounded-xl border border-teal-200 bg-teal-50/40 p-4">
+            <legend className="px-1 text-sm font-semibold text-teal-900">런칭 팩 및 협업 방식</legend>
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {LAUNCH_PACKS.map((p) => (
+                <label key={p.id} className={`cursor-pointer rounded-lg border px-3 py-2 text-xs ${launchPack === p.id ? "border-teal-800 bg-white font-semibold text-teal-900" : "border-slate-200 bg-white/70 text-slate-700"}`}>
+                  <input
+                    type="radio"
+                    name="launch_pack"
+                    value={p.id}
+                    checked={launchPack === p.id}
+                    onChange={() => {
+                      setLaunchPack(p.id);
+                      setRelayMode(p.defaultRelay ? "relay" : "single");
+                    }}
+                    className="sr-only"
+                  />
+                  <span>{p.label}</span>
+                  <span className="ml-2 text-slate-500">({p.badge})</span>
+                </label>
+              ))}
+            </div>
+            <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-700">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="relay_mode" value="relay" checked={relayMode === "relay"} onChange={() => setRelayMode("relay")} />
+                <span><strong>2-빌더 릴레이</strong> (1단계 디자인 30% → 창업가 확정 → 2단계 개발 70%)</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input type="radio" name="relay_mode" value="single" checked={relayMode === "single"} onChange={() => setRelayMode("single")} />
+                <span>단일 빌더 프로젝트</span>
+              </label>
+            </div>
+          </fieldset>
+        )}
         <label className="block text-sm font-semibold">제목
           <input name="title" required minLength={2} maxLength={100} defaultValue={initial?.title} className={inputClass}
             placeholder="예: 쇼핑몰 상품 목록 화면 제작" />

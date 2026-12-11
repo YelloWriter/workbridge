@@ -12,6 +12,15 @@ import {
   buttonClass, dangerButtonClass, Notice, PageShell, PhaseBadge, PreviewNotice, ProjectCard, SkillTags, subButtonClass,
 } from "@/components/projects/ui";
 import { closeProject, toggleBookmark } from "@/app/projects/actions";
+import { createClient } from "@/lib/supabase/server";
+import {
+  LAUNCH_PACK_LABELS,
+  PACK_STAGE_LABELS,
+  PRIORITY_LABELS,
+  type BlueprintFeature,
+  type LaunchPack,
+  type PackStage,
+} from "@/components/studio/blueprint-schema";
 
 export default function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -34,6 +43,28 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
   ]);
   const bookmarked = viewer.id && viewer.role === "freelancer" ? await isBookmarked(viewer.id, project.id) : false;
   const now = currentTime();
+  let launchPack: LaunchPack = "custom";
+  let packStage: PackStage = "single";
+  let blueprintFeatures: BlueprintFeature[] = [];
+  if (isSupabaseConfigured()) {
+    const supabase = await createClient();
+    const { data: meta } = await supabase
+      .from("projects")
+      .select("launch_pack, pack_stage, blueprint_id")
+      .eq("id", project.id)
+      .maybeSingle();
+    if (meta?.launch_pack) launchPack = meta.launch_pack as LaunchPack;
+    if (meta?.pack_stage) packStage = meta.pack_stage as PackStage;
+    if (meta?.blueprint_id) {
+      const { data: bp } = await supabase
+        .from("project_blueprints")
+        .select("features")
+        .eq("id", meta.blueprint_id)
+        .is("deleted_at", null)
+        .maybeSingle();
+      if (Array.isArray(bp?.features)) blueprintFeatures = bp.features as BlueprintFeature[];
+    }
+  }
 
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-10 sm:py-14">
@@ -44,6 +75,16 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
         <article>
           <div className="flex flex-wrap items-center gap-2 text-sm text-slate-500">
             <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800">{projectTypeLabels[project.project_type]}</span>
+            {launchPack !== "custom" && (
+              <span className="rounded-full bg-teal-50 px-2.5 py-1 text-xs font-semibold text-teal-800">
+                {LAUNCH_PACK_LABELS[launchPack]}
+              </span>
+            )}
+            {packStage !== "single" && (
+              <span className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-800">
+                {PACK_STAGE_LABELS[packStage]}
+              </span>
+            )}
             <span>{project.category}</span>
             <span>· 등록 {formatDate(project.created_at)}</span>
           </div>
@@ -77,6 +118,25 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
             <h2 className="text-lg font-semibold">프로젝트 설명</h2>
             <p className="mt-3 whitespace-pre-wrap break-words leading-7 text-slate-800">{project.description}</p>
           </section>
+
+          {blueprintFeatures.length > 0 && (
+            <section className="mt-8 rounded-xl border border-slate-200 bg-slate-50/70 p-5">
+              <h2 className="text-lg font-semibold text-slate-900">이번 출시에서 만들 핵심 기능</h2>
+              <ul className="mt-3 space-y-2.5">
+                {blueprintFeatures.map((f) => (
+                  <li key={f.id} className="rounded-lg border border-slate-200 bg-white p-3.5 text-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-slate-900">{f.name}</span>
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                        {PRIORITY_LABELS[f.priority]}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-xs leading-5 text-slate-600">{f.scope}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="mt-8 rounded-xl border border-slate-200 p-5">
             <h2 className="text-lg font-semibold">창업가</h2>
