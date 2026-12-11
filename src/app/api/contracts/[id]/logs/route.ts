@@ -35,7 +35,7 @@ export async function GET(
   const [{ data: project }, { data: reports }, { data: checklists }] = await Promise.all([
     supabase
       .from("projects")
-      .select("title, status, completed_at, updated_at")
+      .select("title, status, completed_at, created_at")
       .eq("id", contract.project_id)
       .maybeSingle(),
     supabase
@@ -52,7 +52,7 @@ export async function GET(
   ]);
 
   if (project && ["completed", "cancelled"].includes(project.status)) {
-    const endedAt = new Date(project.completed_at ?? project.updated_at ?? Date.now()).getTime();
+    const endedAt = new Date(project.completed_at ?? project.created_at ?? Date.now()).getTime();
     if (Date.now() - endedAt > SEVEN_DAYS_MS) {
       return NextResponse.json(
         { error: "작업 로그 다운로드 기한(완료 후 7일)이 만료되었습니다." },

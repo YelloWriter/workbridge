@@ -73,7 +73,7 @@ async function WorkspaceContent({ params }: { params: Promise<{ id: string }> })
     await Promise.all([
       supabase
         .from("projects")
-        .select("id, title, status, pack_stage, blueprint_id, completed_at, updated_at")
+        .select("id, title, status, pack_stage, blueprint_id, completed_at, created_at")
         .eq("id", contract.project_id)
         .maybeSingle(),
       supabase
@@ -102,7 +102,7 @@ async function WorkspaceContent({ params }: { params: Promise<{ id: string }> })
   let logDaysLeft: number | null = null;
   let deliverableDaysLeft: number | null = null;
   if (ended && project) {
-    const endedAt = new Date(project.completed_at ?? project.updated_at ?? Date.now()).getTime();
+    const endedAt = new Date(project.completed_at ?? project.created_at ?? Date.now()).getTime();
     const elapsedDays = (Date.now() - endedAt) / DAY_MS;
     logDaysLeft = Math.max(0, Math.ceil(7 - elapsedDays));
     deliverableDaysLeft = Math.max(0, Math.ceil(30 - elapsedDays));
