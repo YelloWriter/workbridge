@@ -82,13 +82,13 @@ function SiteHeader({ hero = false }: { hero?: boolean }) {
             href="/studio"
             onClick={closeMenu}
             aria-current={pathname.startsWith("/studio") ? "page" : undefined}
-            className={`group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-extrabold transition ${
+            className={`wb-nav-pill group relative inline-flex items-center gap-1.5 rounded-full font-extrabold transition ${
               hero
                 ? "border border-white/30 bg-white/15 text-white backdrop-blur-md hover:bg-white/25"
                 : "border border-[#f3c4b9] bg-[#fff4f1] text-wb-coral hover:bg-[#fde8e3]"
             }`}
           >
-            <span className="wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full bg-wb-coral px-2 py-0.5 text-[10px] font-extrabold leading-tight text-white shadow-sm md:absolute md:-top-4 md:left-1/2 md:inline-flex md:-translate-x-1/2">
+            <span className="wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full bg-wb-coral px-2 py-0.5 text-[10px] font-extrabold leading-tight text-white shadow-sm md:absolute md:-top-5 md:left-1/2 md:inline-flex md:-translate-x-1/2">
               첫 런칭 팩 20% 할인
             </span>
             <span>AI 런칭 스튜디오</span>
@@ -102,13 +102,13 @@ function SiteHeader({ hero = false }: { hero?: boolean }) {
             href="/builder-benefits"
             onClick={closeMenu}
             aria-current={pathname === "/builder-benefits" ? "page" : undefined}
-            className={`group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-extrabold transition ${
+            className={`wb-nav-pill group relative inline-flex items-center gap-1.5 rounded-full font-extrabold transition ${
               hero
                 ? "border border-[#f6c967]/50 bg-[#f6c967]/20 text-[#ffe6a8] backdrop-blur-md hover:bg-[#f6c967]/30"
                 : "border border-[#ebd4a0] bg-[#fef8eb] text-[#9a6a1a] hover:bg-[#fcf0d5]"
             }`}
           >
-            <span className="wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full bg-wb-forest px-2 py-0.5 text-[10px] font-extrabold leading-tight text-[#f6c967] shadow-sm md:absolute md:-top-4 md:left-1/2 md:inline-flex md:-translate-x-1/2">
+            <span className="wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full bg-wb-forest px-2 py-0.5 text-[10px] font-extrabold leading-tight text-[#f6c967] shadow-sm md:absolute md:-top-5 md:left-1/2 md:inline-flex md:-translate-x-1/2">
               50% 페이백
             </span>
             <span>빌더 혜택</span>
