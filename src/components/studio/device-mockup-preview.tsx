@@ -26,7 +26,7 @@ const WEB_SLIDES = [
     url: "workbridge.kr",
     badge: "홈 · 첫 창업 히어로",
     title: "머릿속에만 있던 그거, 이제 진짜 꺼내 볼까요?",
-    subtitle: "한 줄 아이디어를 입력하면 AI 기획서와 2-빌더 릴레이로 바로 연결돼요.",
+    subtitle: "한 줄 아이디어를 입력하면 AI 기획서와 듀오 릴레이로 바로 연결돼요.",
     accentTag: "AI 런칭 스튜디오",
     chips: ["아이디어 정리", "웹사이트 만들기", "앱 만들기", "브랜드·디자인"],
     metrics: [
@@ -38,7 +38,7 @@ const WEB_SLIDES = [
   {
     id: "relay",
     url: "workbridge.kr/studio",
-    badge: "2-빌더 릴레이 보드",
+    badge: "듀오 릴레이 보드",
     title: "디자인 30% 확정 → 개발 70% 자동 바통 터치",
     subtitle: "체크포인트 보드에서 버튼 한 번으로 방향을 확정하고 안전하게 정산해요.",
     accentTag: "진행률 78%",
@@ -626,7 +626,7 @@ function AdminSplitMockup() {
           </div>
 
           <div className="rounded-2xl border border-wb-line bg-white p-4 shadow-xs">
-            <p className="text-xs font-extrabold text-wb-ink">AI 기획서 · 2-빌더 릴레이</p>
+            <p className="text-xs font-extrabold text-wb-ink">AI 기획서 · 듀오 릴레이</p>
             <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-wb-cream">
               <div className="h-full w-4/5 rounded-full bg-wb-coral" />
             </div>

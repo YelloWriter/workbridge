@@ -126,6 +126,8 @@
   body {
     background-color: var(--wb-ivory);
     color: var(--wb-ink);
+    word-break: keep-all;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -181,6 +183,80 @@
 
 .wb-btn-pop:active {
   transform: translateY(0px) scale(0.97);
+}
+
+/* Tactile Premium Button Presets (Zero Arrow Clutter) */
+.wb-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #eb6e5d 0%, #df5e4c 100%);
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: 0 8px 20px rgba(226, 99, 82, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.18s ease;
+}
+
+.wb-btn-primary:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 12px 26px rgba(226, 99, 82, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+  filter: brightness(1.03);
+}
+
+.wb-btn-primary:active {
+  transform: translateY(0px) scale(0.975);
+}
+
+.wb-btn-dark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  background: linear-gradient(180deg, #323a33 0%, #242a25 100%);
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  box-shadow: 0 8px 20px rgba(39, 45, 40, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
+}
+
+.wb-btn-dark:hover {
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 12px 26px rgba(39, 45, 40, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+}
+
+.wb-btn-dark:active {
+  transform: translateY(0px) scale(0.975);
+}
+
+.wb-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 9999px;
+  border: 1.5px solid #dfe2d5;
+  background: #ffffff;
+  color: var(--wb-ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  box-shadow: 0 4px 12px rgba(44, 50, 44, 0.06);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.wb-btn-secondary:hover {
+  transform: translateY(-2px);
+  border-color: #e9b5a9;
+  background: #fff9f7;
+  box-shadow: 0 8px 18px rgba(226, 99, 82, 0.12);
+}
+
+.wb-btn-secondary:active {
+  transform: translateY(0px) scale(0.98);
 }
 
 .wb-chip-lift {

@@ -199,7 +199,7 @@ async function WorkspaceContent({ params }: { params: Promise<{ id: string }> })
 
       {packStage === "development" && designHandoff && (
         <section className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5">
-          <p className="text-xs font-semibold text-indigo-800">2-빌더 릴레이 · 확정된 디자인 산출물</p>
+          <p className="text-xs font-semibold text-indigo-800">듀오 릴레이 · 확정된 디자인 산출물</p>
           <p className="mt-1 text-sm text-indigo-950">
             창업가가 확정한 디자인이에요. 이 시안을 기준으로 개발을 시작해 주세요.
           </p>

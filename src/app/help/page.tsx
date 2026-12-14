@@ -4,7 +4,7 @@ import { InteractiveJourneyDiagram } from "@/components/help/interactive-journey
 
 export const metadata: Metadata = {
   title: "이용방법 · WorkBridge",
-  description: "창업가와 빌더가 AI 스튜디오부터 2-빌더 릴레이·체크포인트 보드·출시까지 즐겁게 협업하는 4단계 여정.",
+  description: "창업가와 빌더가 AI 스튜디오부터 듀오 릴레이·체크포인트 보드·출시까지 즐겁게 협업하는 4단계 여정.",
 };
 
 export default function HelpPage() {

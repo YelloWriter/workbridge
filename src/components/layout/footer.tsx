@@ -8,8 +8,8 @@ const GROUPS = [
     { href: "/partners", label: "빌더 찾기" }, { href: "/projects/similar", label: "비슷한 사례 찾기" },
   ] },
   { title: "빌더", links: [
-    { href: "/projects", label: "프로젝트 찾기" }, { href: "/me/applications", label: "내 지원 현황" },
-    { href: "/me/requests", label: "받은 지원 요청" },
+    { href: "/projects", label: "프로젝트 찾기" }, { href: "/builder-benefits", label: "빌더 전용 혜택" },
+    { href: "/me/applications", label: "내 지원 현황" }, { href: "/me/requests", label: "받은 지원 요청" },
   ] },
   { title: "WorkBridge", links: [
     { href: "/help", label: "이용방법" }, { href: "/pricing", label: "요금표" },
