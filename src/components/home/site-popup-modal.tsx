@@ -9,9 +9,18 @@ export interface SitePopupData {
   id: string;
   title: string;
   subtitle: string | null;
-  image_url: string;
+  image_url: string | null;
+  html_content?: string | null;
   link_url: string | null;
   cta_label: string;
+}
+
+function sanitizePopupHtml(raw: string): string {
+  return raw
+    .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+    .replace(/\son\w+="[^"]*"/gi, "")
+    .replace(/\son\w+='[^']*'/gi, "")
+    .replace(/javascript:/gi, "");
 }
 
 function todayKey() {
@@ -99,7 +108,25 @@ export function SitePopupModal({ popups }: { popups: SitePopupData[] }) {
                 <X size={16} />
               </button>
 
-              {isHolidayCard ? (
+              {popup.html_content ? (
+                <div className="flex flex-1 flex-col justify-between overflow-y-auto">
+                  <div
+                    className="w-full"
+                    dangerouslySetInnerHTML={{ __html: sanitizePopupHtml(popup.html_content) }}
+                  />
+                  {popup.cta_label && popup.link_url && (
+                    <div className="bg-white px-5 pb-4 pt-3">
+                      <Link
+                        href={popup.link_url}
+                        onClick={() => setVisibleIds([])}
+                        className="wb-btn-primary w-full px-5 py-3 text-sm"
+                      >
+                        <span>{popup.cta_label}</span>
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              ) : isHolidayCard ? (
                 <div className="flex flex-1 flex-col justify-between">
                   <div className="relative overflow-hidden bg-gradient-to-br from-[#1f2e24] via-[#27382c] to-[#342321] px-6 pb-6 pt-7 text-center text-white">
                     <div aria-hidden="true" className="pointer-events-none absolute -left-8 -top-8 h-28 w-28 rounded-full bg-[#f6c967]/20 blur-2xl" />
@@ -155,16 +182,18 @@ export function SitePopupModal({ popups }: { popups: SitePopupData[] }) {
                 </div>
               ) : (
                 <div className="flex flex-1 flex-col justify-between">
-                  <Link href={popup.link_url || "/studio"} onClick={() => setVisibleIds([])} className="block">
-                    <div className="aspect-square w-full overflow-hidden bg-wb-ivory">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={popup.image_url}
-                        alt={popup.title}
-                        className="h-full w-full object-cover transition duration-500 hover:scale-[1.02]"
-                      />
-                    </div>
-                  </Link>
+                  {popup.image_url && (
+                    <Link href={popup.link_url || "/studio"} onClick={() => setVisibleIds([])} className="block">
+                      <div className="aspect-square w-full overflow-hidden bg-wb-ivory">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={popup.image_url}
+                          alt={popup.title}
+                          className="h-full w-full object-cover transition duration-500 hover:scale-[1.02]"
+                        />
+                      </div>
+                    </Link>
+                  )}
 
                   <div className="space-y-3 bg-white px-5 pb-5 pt-4">
                     {popup.subtitle && (

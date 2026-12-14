@@ -317,7 +317,7 @@ async function HomeActivePopup() {
     const supabase = await createClient();
     const { data } = await supabase
       .from("site_popups")
-      .select("id, title, subtitle, image_url, link_url, cta_label")
+      .select("id, title, subtitle, image_url, html_content, link_url, cta_label")
       .eq("is_active", true)
       .is("deleted_at", null)
       .order("created_at", { ascending: true })
