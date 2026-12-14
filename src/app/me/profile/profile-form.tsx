@@ -1,6 +1,7 @@
 "use client";
 
-import { useActionState, useEffect, useState, useTransition, type FormEvent } from "react";
+import { useActionState, useEffect, useState, useTransition, type ChangeEvent, type FormEvent } from "react";
+import { Camera } from "lucide-react";
 import { CATEGORIES, ROLES, SKILLS, type UserRole } from "@/lib/constants";
 import { createClient } from "@/lib/supabase/client";
 import { updateProfile, type ProfileState } from "@/app/me/profile/actions";
@@ -8,11 +9,10 @@ import { isApplicationReturnPath, type Profile } from "@/lib/supabase/profile";
 
 export function ProfileForm({
   profile,
-  email,
   next,
 }: {
   profile: Profile;
-  email: string;
+  email?: string;
   next: string;
 }) {
   const [state, formAction] = useActionState(updateProfile, null as ProfileState);
@@ -20,6 +20,27 @@ export function ProfileForm({
   const [role, setRole] = useState<UserRole>(profile.role ?? "client");
   const applying = role === "freelancer" && isApplicationReturnPath(next);
   const [uploadError, setUploadError] = useState("");
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (previewUrl) URL.revokeObjectURL(previewUrl);
+    };
+  }, [previewUrl]);
+
+  function onAvatarChange(event: ChangeEvent<HTMLInputElement>) {
+    setUploadError("");
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError("이미지는 jpg, png, webp 파일이며 5MB 이하여야 합니다.");
+      return;
+    }
+    setPreviewUrl((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(file);
+    });
+  }
 
   useEffect(() => {
     // A fresh document avoids reusing the previously visited incomplete-profile redirect.
@@ -57,11 +78,49 @@ export function ProfileForm({
     });
   }
 
+  const currentAvatar = previewUrl || profile.avatar_url || "/images/default-avatar.png";
+
   return (
-    <form onSubmit={onSubmit} className="mt-8 space-y-5">
+    <form onSubmit={onSubmit} className="mt-7 space-y-6">
       <input type="hidden" name="next" value={next} />
       <input type="hidden" name="avatar_url" defaultValue={profile.avatar_url ?? ""} />
-      <p className="text-sm text-slate-600">이메일 {email} · 여기서는 바꿀 수 없습니다.</p>
+
+      {/* Top Clickable Profile Avatar Uploader */}
+      <div className="flex flex-col items-center gap-3 rounded-3xl border border-wb-line bg-wb-cream/60 py-6 sm:flex-row sm:px-6">
+        <label className="group relative cursor-pointer">
+          <div className="relative h-24 w-24 overflow-hidden rounded-full border-2 border-white bg-white shadow-md transition group-hover:scale-[1.03]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={currentAvatar}
+              alt="프로필 사진"
+              className="h-full w-full object-cover"
+            />
+            <div className="absolute inset-0 flex items-center justify-center bg-black/35 opacity-0 transition group-hover:opacity-100">
+              <span className="text-[11px] font-bold text-white">사진 변경</span>
+            </div>
+          </div>
+          <span
+            aria-hidden="true"
+            className="absolute -bottom-0.5 -right-0.5 inline-flex h-8 w-8 items-center justify-center rounded-full border-2 border-white bg-wb-coral text-white shadow-sm transition group-hover:scale-110"
+          >
+            <Camera size={14} />
+          </span>
+          <input
+            name="avatar"
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            onChange={onAvatarChange}
+            className="sr-only"
+          />
+        </label>
+        <div className="text-center sm:text-left">
+          <p className="text-sm font-extrabold text-wb-ink">프로필 사진</p>
+          <p className="mt-0.5 text-xs text-wb-muted">
+            프로필 사진을 눌러 원하는 이미지로 변경할 수 있어요. (JPG · PNG · WEBP, 5MB 이하)
+          </p>
+        </div>
+      </div>
+
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium text-slate-800">역할</legend>
         <div className="flex gap-4">
@@ -90,14 +149,6 @@ export function ProfileForm({
           className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
         />
       </label>
-      <label className="block text-sm font-medium text-slate-800">
-        프로필 이미지
-        <input name="avatar" type="file" accept="image/jpeg,image/png,image/webp" className="mt-1 block w-full text-sm" />
-      </label>
-      {profile.avatar_url && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={profile.avatar_url} alt="" className="h-16 w-16 rounded-full object-cover" />
-      )}
       {role === "client" ? (
         <>
           <Field label="회사 이름" name="company_name" defaultValue={profile.company_name ?? ""} />
@@ -143,9 +194,9 @@ export function ProfileForm({
       <button
         type="submit"
         disabled={pending}
-        className="rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white disabled:opacity-60"
+        className="wb-btn-primary px-7 py-3 text-sm disabled:opacity-60"
       >
-        {pending ? "저장 중…" : applying ? "저장하고 지원서 작성" : "저장"}
+        {pending ? "저장 중…" : applying ? "저장하고 지원서 작성" : "프로필 저장"}
       </button>
     </form>
   );

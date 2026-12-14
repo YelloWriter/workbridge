@@ -6,6 +6,7 @@ import { ProfileEntries } from "@/app/me/profile/entries";
 import { ProfileForm } from "@/app/me/profile/profile-form";
 import { createClient } from "@/lib/supabase/client";
 import { PUBLIC_PROFILE_COLUMNS, isApplicationReturnPath, type Profile } from "@/lib/supabase/profile";
+import { DetailCardSkeleton } from "@/components/ui/skeleton";
 
 export function ProfileLoader({ next }: { next: string }) {
   const router = useRouter();
@@ -36,16 +37,16 @@ export function ProfileLoader({ next }: { next: string }) {
   }, [next, router]);
 
   if (message) return <p className="mx-auto max-w-2xl p-8">{message}</p>;
-  if (!profile) return <p className="p-8 text-center text-slate-500">프로필을 준비하고 있습니다.</p>;
+  if (!profile) return <section className="mx-auto w-full max-w-2xl px-4 py-12"><DetailCardSkeleton /></section>;
 
   return (
     <section className="mx-auto w-full max-w-2xl px-4 py-12">
-      <h1 className="text-2xl font-semibold text-slate-900">내 프로필</h1>
-      <p className="mt-2 text-sm leading-6 text-slate-600">
-        {profile.role === "freelancer" && isApplicationReturnPath(next)
-          ? "첫 지원 전에 활동 카테고리, 기술 스택, 경력과 시간당 금액을 알려 주세요. 포트폴리오는 선택 사항입니다. 저장하면 지원하던 프로젝트로 돌아갑니다."
-          : "내 소개와 경험을 관리하세요. 저장 후 원래 하던 화면이 있으면 그곳으로 돌아갑니다."}
-      </p>
+      <h1 className="text-2xl font-bold tracking-tight text-wb-ink">내 프로필</h1>
+      {profile.role === "freelancer" && isApplicationReturnPath(next) && (
+        <p className="mt-2 text-sm leading-6 text-wb-muted">
+          첫 지원 전에 활동 카테고리, 기술 스택, 경력과 시간당 금액을 알려 주세요. 포트폴리오는 선택 사항입니다. 저장하면 지원하던 프로젝트로 돌아갑니다.
+        </p>
+      )}
       <ProfileForm profile={profile} email={email} next={next} />
       <ProfileEntries userId={profile.id} freelancer={profile.role === "freelancer"} />
     </section>

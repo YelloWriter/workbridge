@@ -15,8 +15,7 @@ type HeaderRole = UserRole | "admin";
 type SessionState = { status: "out" } | { status: "in"; role: HeaderRole | null };
 const GUIDE = [
   { href: "/help", label: "이용방법" }, { href: "/pricing", label: "요금표" },
-  { href: "/builder-benefits", label: "빌더 혜택" }, { href: "/reviews", label: "이용후기" },
-  { href: "/support", label: "고객센터" },
+  { href: "/reviews", label: "이용후기" }, { href: "/support", label: "고객센터" },
 ];
 
 export function Header() {
@@ -82,6 +81,7 @@ function SiteHeader({ hero = false }: { hero?: boolean }) {
           <Link href="/studio" onClick={closeMenu} aria-current={pathname.startsWith("/studio") ? "page" : undefined}>AI 런칭 스튜디오</Link>
           <Link href="/projects" onClick={closeMenu} aria-current={pathname === "/projects" ? "page" : undefined}>프로젝트 찾기</Link>
           <Link href="/partners" onClick={closeMenu} aria-current={pathname === "/partners" ? "page" : undefined}>빌더 찾기</Link>
+          <Link href="/builder-benefits" onClick={closeMenu} aria-current={pathname === "/builder-benefits" ? "page" : undefined}>빌더 혜택</Link>
           <details className="wb-shell-dropdown" key={`guide:${pathname}`}>
             <summary>이용 안내 <ChevronDown size={14} aria-hidden="true" /></summary>
             <div className="wb-shell-dropdownPanel">

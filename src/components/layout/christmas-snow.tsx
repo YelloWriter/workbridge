@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Snowflake, Sparkles, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Gift, Snowflake, Sparkles, X } from "lucide-react";
 
 type Flake = {
   id: number;
@@ -39,45 +40,166 @@ const SNOWFLAKES: Flake[] = [
 
 export function ChristmasTopRibbon() {
   const [visible, setVisible] = useState(true);
+  const [modalOpen, setModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (!modalOpen) return;
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "Escape") setModalOpen(false);
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modalOpen]);
+
   if (!visible) return null;
 
   return (
-    <div className="relative z-40 overflow-hidden bg-gradient-to-r from-[#1f2922] via-[#27362b] to-[#1f2922] text-white">
-      {/* Subtle twinkling fairy lights along top edge */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 flex justify-around px-6 opacity-80"
-      >
-        {Array.from({ length: 12 }).map((_, i) => (
-          <span
-            key={i}
-            className="wb-twinkle h-1.5 w-1.5 rounded-full"
-            style={{
-              backgroundColor: i % 3 === 0 ? "#f6c967" : i % 3 === 1 ? "#f18a77" : "#ffffff",
-              animationDelay: `${(i % 4) * 0.45}s`,
-            }}
-          />
-        ))}
+    <>
+      <div className="relative z-40 overflow-hidden border-b border-white/10 bg-gradient-to-r from-[#1d2b22] via-[#283b2e] to-[#2e201f] text-white shadow-sm">
+        {/* Twinkling fairy lights along top edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0.5 flex justify-around px-6 opacity-90"
+        >
+          {Array.from({ length: 16 }).map((_, i) => (
+            <span
+              key={i}
+              className="wb-twinkle h-2 w-2 rounded-full"
+              style={{
+                backgroundColor: i % 3 === 0 ? "#f6c967" : i % 3 === 1 ? "#f18a77" : "#ffffff",
+                animationDelay: `${(i % 4) * 0.4}s`,
+              }}
+            />
+          ))}
+        </div>
+
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-2.5 px-12 py-3 text-center text-xs font-semibold sm:gap-3.5 sm:py-3.5 sm:text-sm">
+          <span className="inline-flex items-center gap-1 rounded-full bg-wb-coral px-3 py-1 text-[11px] font-extrabold text-white shadow-xs">
+            <Sparkles size={11} aria-hidden="true" />
+            CHRISTMAS EVENT
+          </span>
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="cursor-pointer font-bold text-white transition hover:text-[#f6c967]"
+          >
+            Merry WorkBridge 🎄 1인 창업가 첫 런칭 팩{" "}
+            <strong className="text-[#f6c967]">20% 할인</strong> + 빌더 첫 완료{" "}
+            <strong className="text-[#f6c967]">50% 페이백</strong>
+          </button>
+          <button
+            type="button"
+            onClick={() => setModalOpen(true)}
+            className="wb-btn-pop inline-flex items-center gap-1 rounded-full border border-white/25 bg-white/15 px-3.5 py-1 text-[11px] font-extrabold text-white backdrop-blur-xs hover:bg-white/25"
+          >
+            <Gift size={12} aria-hidden="true" />
+            이벤트 자세히 보기
+          </button>
+          <button
+            type="button"
+            onClick={() => setVisible(false)}
+            aria-label="크리스마스 배너 닫기"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-white/65 transition hover:bg-white/15 hover:text-white"
+          >
+            <X size={15} />
+          </button>
+        </div>
       </div>
 
-      <div className="mx-auto flex max-w-6xl items-center justify-center gap-3 px-10 py-2 text-center text-[11px] font-semibold sm:text-xs">
-        <span className="inline-flex items-center gap-1 rounded-full bg-wb-coral px-2 py-0.5 text-[10px] font-extrabold text-white">
-          <Sparkles size={10} aria-hidden="true" />
-          HOLIDAY
-        </span>
-        <Link href="/studio" className="transition hover:text-[#f6c967] hover:underline">
-          Merry WorkBridge 🎄 1인 창업가 첫 런칭 팩 <strong>20% 크리스마스 할인</strong> 진행 중
-        </Link>
-        <button
-          type="button"
-          onClick={() => setVisible(false)}
-          aria-label="크리스마스 안내 닫기"
-          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1 text-white/60 transition hover:bg-white/10 hover:text-white"
-        >
-          <X size={13} />
-        </button>
-      </div>
-    </div>
+      {/* Top Banner Linked Holiday Promotion Modal */}
+      {modalOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="WorkBridge 크리스마스 홀리데이 이벤트 안내"
+            className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-black/55 px-4 pb-8 pt-6 backdrop-blur-[2px] sm:pt-12"
+            onClick={() => setModalOpen(false)}
+          >
+            <div
+              className="wb-animate-pop relative w-full max-w-[460px] overflow-hidden rounded-[28px] border border-wb-line bg-white shadow-[0_28px_70px_rgba(0,0,0,0.3)]"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Festive Pine Header */}
+              <div className="relative overflow-hidden bg-gradient-to-br from-[#1f2e24] via-[#27382c] to-[#342321] px-6 pb-7 pt-7 text-center text-white">
+                <div aria-hidden="true" className="pointer-events-none absolute -left-8 -top-8 h-32 w-32 rounded-full bg-[#f6c967]/20 blur-2xl" />
+                <div aria-hidden="true" className="pointer-events-none absolute -bottom-8 -right-8 h-32 w-32 rounded-full bg-wb-coral/25 blur-2xl" />
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  aria-label="이벤트 팝업 닫기"
+                  className="absolute right-3.5 top-3.5 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+                >
+                  <X size={16} />
+                </button>
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-wb-coral px-3 py-1 text-[11px] font-extrabold text-white shadow-xs">
+                  🎄 12월 한정 홀리데이 프로모션
+                </span>
+                <h2 className="mt-3.5 text-2xl font-extrabold leading-snug tracking-tight">
+                  올겨울 첫 런칭,
+                  <br />
+                  WorkBridge가 함께 쏩니다!
+                </h2>
+                <p className="mt-2 text-xs leading-5 text-white/80">
+                  12월 31일까지 AI 기획서를 만들고 첫 프로젝트를 시작하는 창업가와 빌더 모두에게 특별 혜택을 드려요.
+                </p>
+              </div>
+
+              {/* Dual Perk Cards */}
+              <div className="space-y-3 bg-wb-ivory p-5 sm:p-6">
+                <div className="rounded-2xl border border-[#f3c4b9] bg-white p-4 shadow-2xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#fff4f1] px-2.5 py-0.5 text-[11px] font-extrabold text-wb-coral">
+                      창업가 혜택
+                    </span>
+                    <span className="text-sm font-extrabold text-wb-coral">20% 할인</span>
+                  </div>
+                  <p className="mt-2 text-sm font-extrabold text-wb-ink">
+                    1인 창업가 첫 런칭 팩 20% 크리스마스 할인
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-wb-muted">
+                    AI 기획서 무료 생성 후 1주 랜딩·3주 웹 MVP·4주 앱 런칭 팩 첫 발주 시 자동 적용돼요.
+                  </p>
+                </div>
+
+                <div className="rounded-2xl border border-wb-line bg-white p-4 shadow-2xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="rounded-full bg-[#eef7f1] px-2.5 py-0.5 text-[11px] font-extrabold text-[#2f7d4e]">
+                      빌더 혜택
+                    </span>
+                    <span className="text-sm font-extrabold text-[#2f7d4e]">수수료 50% 페이백</span>
+                  </div>
+                  <p className="mt-2 text-sm font-extrabold text-wb-ink">
+                    첫 프로젝트 완료 시 정산 수수료 절반 환급
+                  </p>
+                  <p className="mt-1 text-xs leading-5 text-wb-muted">
+                    기본 수수료 10% 중 5%를 축하 보너스로 돌려드리고, 2주간 빌더 찾기 상단 추천을 지원해요.
+                  </p>
+                </div>
+
+                <div className="grid gap-2.5 pt-2 sm:grid-cols-2">
+                  <Link
+                    href="/studio"
+                    onClick={() => setModalOpen(false)}
+                    className="wb-btn-primary w-full px-4 py-3 text-xs"
+                  >
+                    창업가 20% 할인 시작
+                  </Link>
+                  <Link
+                    href="/builder-benefits"
+                    onClick={() => setModalOpen(false)}
+                    className="wb-btn-dark w-full px-4 py-3 text-xs"
+                  >
+                    빌더 혜택 보러가기
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
+    </>
   );
 }
 

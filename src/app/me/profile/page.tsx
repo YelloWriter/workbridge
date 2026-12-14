@@ -1,10 +1,11 @@
 import { Suspense } from "react";
 import { ProfileLoader } from "@/app/me/profile/profile-loader";
 import { safeNext } from "@/lib/supabase/profile";
+import { DetailCardSkeleton } from "@/components/ui/skeleton";
 
 export default function ProfilePage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   return (
-    <Suspense fallback={<p className="p-8 text-center text-slate-500">프로필을 준비하고 있습니다.</p>}>
+    <Suspense fallback={<section className="mx-auto w-full max-w-2xl px-4 py-12"><DetailCardSkeleton /></section>}>
       <ProfileContent searchParams={searchParams} />
     </Suspense>
   );

@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { Compass, Cpu, Globe, Layers, Palette, Smartphone } from "lucide-react";
 import { ProjectFilters } from "@/components/projects/filters";
 import { getViewer, isSupabaseConfigured, listSavedFilters, searchProjects } from "@/components/projects/server";
+import { createClient } from "@/lib/supabase/server";
 import { listHref, parseListParams, sortLabels, type ListParams, type SortKey } from "@/components/projects/model";
 import { ActionButton } from "@/components/projects/action-button";
 import { SaveFilterForm } from "@/components/projects/saved-filters";
 import { buttonClass, Notice, PageShell, Pagination, PreviewNotice, ProjectCard } from "@/components/projects/ui";
 import { removeSavedFilter, saveFilter } from "@/app/projects/actions";
 import { ProjectsGridSkeleton } from "@/components/ui/skeleton";
+import { ChristmasPromoBanner } from "@/components/layout/christmas-promo-banner";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -19,6 +22,9 @@ export default function ProjectsPage({ searchParams }: { searchParams: SearchPar
       description="모집 중인 프로젝트를 키워드와 조건으로 찾아보세요."
       actions={<Link href="/projects/new" className={buttonClass}>프로젝트 등록</Link>}
     >
+      <div className="mb-6">
+        <ChristmasPromoBanner variant="builder" />
+      </div>
       <Suspense fallback={<ProjectsGridSkeleton />}>
         <ProjectList searchParams={searchParams} />
       </Suspense>
@@ -26,16 +32,88 @@ export default function ProjectsPage({ searchParams }: { searchParams: SearchPar
   );
 }
 
+const PROJECT_CATEGORY_CARDS = [
+  { id: "", label: "전체 프로젝트", sub: "모든 모집 분야", icon: Layers, tint: "bg-[#fff4f1] text-wb-coral" },
+  { id: "웹 개발", label: "웹 개발", sub: "Next · SaaS · 커머스", icon: Globe, tint: "bg-[#eef7f1] text-[#2f7d4e]" },
+  { id: "앱 개발", label: "앱 개발", sub: "Flutter · iOS · Android", icon: Smartphone, tint: "bg-[#fef2f2] text-[#d9534f]" },
+  { id: "디자인", label: "디자인", sub: "UI/UX · 브랜딩", icon: Palette, tint: "bg-[#fff4f1] text-wb-coral" },
+  { id: "데이터·AI", label: "데이터·AI", sub: "LLM · 챗봇 · 분석", icon: Cpu, tint: "bg-[#fef8eb] text-[#b87918]" },
+  { id: "기획", label: "기획", sub: "PRD · 정책 설계", icon: Compass, tint: "bg-[#eef2ff] text-[#4355c4]" },
+] as const;
+
 async function ProjectList({ searchParams }: { searchParams: SearchParams }) {
   await connection();
   const params = parseListParams(await searchParams);
-  const [{ items, total }, viewer] = await Promise.all([searchProjects(params), getViewer()]);
+  const [{ items, total }, viewer, categoryRows] = await Promise.all([
+    searchProjects(params),
+    getViewer(),
+    isSupabaseConfigured()
+      ? createClient().then((sb) =>
+          sb.from("projects").select("category").eq("status", "recruiting").is("deleted_at", null)
+        )
+      : Promise.resolve({ data: [] }),
+  ]);
   const saved = await listSavedFilters(viewer.id);
   const last = Math.max(1, Math.ceil(total / 10));
+
+  const catCounts = new Map<string, number>();
+  let allRecruitingCount = 0;
+  for (const row of categoryRows.data ?? []) {
+    const cat = String((row as { category?: string }).category ?? "");
+    allRecruitingCount += 1;
+    catCounts.set(cat, (catCounts.get(cat) ?? 0) + 1);
+  }
 
   return (
     <>
       {!isSupabaseConfigured() && <PreviewNotice />}
+
+      {/* Category Icon Tile Dock (Matching /partners style) */}
+      <section aria-label="프로젝트 분야 선택" className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+        {PROJECT_CATEGORY_CARDS.map((card) => {
+          const Icon = card.icon;
+          const active = (params.category ?? "") === card.id;
+          const count = card.id === "" ? allRecruitingCount : (catCounts.get(card.id) ?? 0);
+          return (
+            <Link
+              key={card.label}
+              href={listHref(params, { category: card.id, page: 1 })}
+              aria-current={active ? "page" : undefined}
+              className={`wb-btn-pop group flex flex-col justify-between rounded-[22px] border p-4 text-left transition-all ${
+                active
+                  ? "border-wb-forest bg-wb-forest text-white shadow-[0_14px_30px_rgba(39,45,40,0.18)]"
+                  : "border-wb-line bg-white text-wb-ink hover:border-wb-coral/50 hover:shadow-[0_10px_24px_rgba(226,99,82,0.08)]"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 ${
+                    active ? "bg-wb-coral text-white" : card.tint
+                  }`}
+                >
+                  <Icon size={18} aria-hidden="true" />
+                </span>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums ${
+                    active ? "bg-white/15 text-white" : "bg-wb-cream text-wb-muted"
+                  }`}
+                >
+                  {count}건
+                </span>
+              </div>
+              <div className="mt-3.5">
+                <p className={`text-sm font-extrabold tracking-tight ${active ? "text-white" : "text-wb-ink"}`}>
+                  {card.label}
+                </p>
+                <p className={`mt-0.5 text-[11px] ${active ? "text-white/70" : "text-wb-muted"}`}>
+                  {card.sub}
+                </p>
+              </div>
+            </Link>
+          );
+        })}
+      </section>
+
       <ProjectFilters params={params} />
       {saved && <SavedFilters params={params} saved={saved} />}
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

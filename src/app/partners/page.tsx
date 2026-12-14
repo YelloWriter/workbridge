@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { PartnersBrowser, type PartnerProfile } from "@/components/partners/partners-browser";
 import { PartnersGridSkeleton } from "@/components/ui/skeleton";
+import { ChristmasPromoBanner } from "@/components/layout/christmas-promo-banner";
 
 export default function PartnersPage() {
   return (
@@ -31,6 +32,9 @@ export default function PartnersPage() {
       <Suspense fallback={<PartnersGridSkeleton />}>
         <Partners />
       </Suspense>
+      <div className="mt-12">
+        <ChristmasPromoBanner variant="founder" />
+      </div>
     </main>
   );
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import {
+  ChevronDown,
   ClipboardCheck,
   Cpu,
   FileText,
@@ -15,6 +16,8 @@ import { HeroHeader } from "@/components/layout/header";
 import { HeroVideo } from "@/components/home/hero-video";
 import { LiveRelayBanner, type LiveRelayItem } from "@/components/home/live-relay-banner";
 import { SitePopupModal, type SitePopupData } from "@/components/home/site-popup-modal";
+import { ChristmasPromoBanner } from "@/components/layout/christmas-promo-banner";
+import { ProjectPortfolioMarquee } from "@/components/projects/portfolio-marquee";
 import { ProjectsGridSkeleton, RelayBannerSkeleton } from "@/components/ui/skeleton";
 import { isSupabaseConfigured, searchProjects } from "@/components/projects/server";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +25,17 @@ import { BASE_LIST_PARAMS, money, remainingText, type ListParams, type Project }
 import "@/components/home/home.css";
 
 const LATEST: ListParams = { ...BASE_LIST_PARAMS, status: "recruiting" };
+
+const HERO_TICKER_ITEMS = [
+  "AI 기획서 1분 자동 완성",
+  "디자인 30% · 개발 70% 듀오 릴레이",
+  "웹 MVP 3주 빠른 출시",
+  "모바일 앱 4주 스토어 런칭",
+  "체크포인트 보드 방향 확정",
+  "착수 전 100% 에스크로 대금 보호",
+  "원본 소스코드 · 도메인 100% 소유",
+  "크리스마스 첫 런칭 팩 20% 할인",
+];
 
 const QUICK_CHIPS = [
   { label: "아이디어부터 정리하기", href: "/studio", icon: Sparkles, accent: true },
@@ -138,7 +152,7 @@ export default function Home() {
               </label>
               <button
                 type="submit"
-                className="wb-btn-pop inline-flex shrink-0 items-center justify-center rounded-full bg-wb-coral px-6 py-3 text-sm font-bold text-white shadow-xs hover:bg-wb-coral-hover"
+                className="wb-btn-primary shrink-0 px-6 py-3 text-sm"
               >
                 내 아이디어 정리해 보기
               </button>
@@ -163,10 +177,36 @@ export default function Home() {
             </div>
           </div>
         </div>
+
+        {/* Gentle Floating Scroll Cue */}
+        <a
+          href="#home-relay"
+          aria-label="아래로 내려서 살펴보기"
+          className="wb-animate-float absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-3.5 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur-md transition hover:bg-black/40 sm:inline-flex"
+        >
+          <span>아래로 내려서 살펴보기</span>
+          <ChevronDown size={13} aria-hidden="true" />
+        </a>
       </section>
 
-      {/* Live Animated 2-Builder Relay Board (Real User Status when Logged In, Animated Preview otherwise) */}
+      {/* Imweb-Style Infinite Gliding Ticker Strip */}
+      <div className="wb-marquee-wrap overflow-hidden border-b border-wb-line bg-wb-cream/90 py-3.5">
+        <div className="wb-marquee-row wb-marquee-left items-center">
+          {[...HERO_TICKER_ITEMS, ...HERO_TICKER_ITEMS].map((item, idx) => (
+            <span
+              key={`${item}-${idx}`}
+              className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-wb-line bg-white px-4 py-1.5 text-xs font-bold text-wb-ink shadow-2xs"
+            >
+              <span className="h-2 w-2 rounded-full bg-wb-coral" aria-hidden="true" />
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* Live Animated Duo Relay Board (Real User Status when Logged In, Animated Preview otherwise) */}
       <section
+        id="home-relay"
         data-wb-reveal
         className="mx-auto w-full max-w-6xl px-5 pt-12 sm:pt-16"
         aria-label="실시간 듀오 릴레이 현황"
@@ -235,6 +275,11 @@ export default function Home() {
             </article>
           ))}
         </div>
+      </section>
+
+      {/* Mid-Page Christmas Promotional Banner */}
+      <section className="mx-auto w-full max-w-6xl px-5 pb-16 sm:pb-20" aria-label="크리스마스 프로모션 안내">
+        <ChristmasPromoBanner variant="founder" />
       </section>
 
       {/* Latest Recruiting Projects */}
@@ -417,7 +462,7 @@ async function LatestProjects() {
   await connection();
   let result: { items: Project[] } | null = null;
   try {
-    result = await searchProjects(LATEST, 3);
+    result = await searchProjects(LATEST, 12);
   } catch {
     /* Keep home usable when project query fails */
   }
@@ -425,7 +470,7 @@ async function LatestProjects() {
     return (
       <div className="wb-surface p-8 text-center" role="status">
         <p className="text-sm text-wb-muted">잠시 프로젝트 목록을 불러오지 못했어요.</p>
-        <Link href="/projects" className="mt-4 inline-flex rounded-full bg-wb-coral px-5 py-2.5 text-xs font-bold text-white">
+        <Link href="/projects" className="wb-btn-primary mt-4 px-5 py-2.5 text-xs">
           프로젝트 목록에서 확인하기
         </Link>
       </div>
@@ -441,7 +486,7 @@ async function LatestProjects() {
         </p>
         <Link
           href="/studio"
-          className="mt-5 inline-flex rounded-full bg-wb-coral px-6 py-3 text-xs font-bold text-white hover:bg-wb-coral-hover"
+          className="wb-btn-primary mt-5 px-6 py-3 text-xs"
         >
           첫 아이디어 정리하러 가기
         </Link>
@@ -454,10 +499,11 @@ async function LatestProjects() {
         <p className="mb-4 text-xs text-wb-muted">미리보기용 프로젝트입니다. 서비스 연결 후 실제 모집 정보를 보여드려요.</p>
       )}
       <div className="grid gap-5 md:grid-cols-3">
-        {items.map((project) => (
+        {items.slice(0, 3).map((project) => (
           <HomeProjectCard key={project.id} project={project} />
         ))}
       </div>
+      {items.length > 3 && <ProjectPortfolioMarquee projects={items} />}
     </>
   );
 }
