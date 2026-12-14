@@ -17,7 +17,8 @@ type PopupRow = {
   id: string;
   title: string;
   subtitle: string | null;
-  image_url: string;
+  image_url: string | null;
+  html_content: string | null;
   link_url: string | null;
   cta_label: string;
   is_active: boolean;
@@ -34,7 +35,7 @@ async function AdminPopupsContent() {
   const { data } = db
     ? await db
         .from("site_popups")
-        .select("id, title, subtitle, image_url, link_url, cta_label, is_active, created_at")
+        .select("id, title, subtitle, image_url, html_content, link_url, cta_label, is_active, created_at")
         .is("deleted_at", null)
         .order("created_at", { ascending: false })
         .limit(20)
@@ -80,13 +81,23 @@ async function AdminPopupsContent() {
           </label>
 
           <label className="block text-xs font-semibold text-slate-700 sm:col-span-2">
-            팝업 이미지 URL *
+            팝업 이미지 URL (HTML 입력 시 비워도 됩니다)
             <input
               name="image_url"
-              required
               defaultValue="/images/popups/first-bridge-20off.png"
               placeholder="/images/popups/first-bridge-20off.png 또는 https://..."
               className="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-normal text-slate-900"
+            />
+          </label>
+
+          <label className="block text-xs font-semibold text-slate-700 sm:col-span-2">
+            커스텀 HTML 본문 (선택 · 입력 시 이미지 대신 HTML로 팝업이 렌더링됩니다)
+            <textarea
+              name="html_content"
+              rows={6}
+              maxLength={20000}
+              placeholder={'<div style="padding:28px;text-align:center;background:#1f2e24;color:#fff;">\n  <h2 style="font-size:20px;font-weight:800;">🎄 크리스마스 특별 이벤트</h2>\n  <p style="margin-top:8px;font-size:13px;">원하는 HTML 디자인을 자유롭게 넣어 보세요.</p>\n</div>'}
+              className="mt-1.5 w-full rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2.5 font-mono text-xs font-normal text-slate-900 focus:bg-white"
             />
           </label>
 
@@ -150,21 +161,33 @@ async function AdminPopupsContent() {
               >
                 <div>
                   <div className="relative aspect-square w-full overflow-hidden bg-wb-cream">
-                    {popup.image_url === "holiday-event" ? (
+                    {popup.html_content ? (
+                      <div className="h-full w-full overflow-auto bg-white">
+                        <div
+                          className="h-full w-full"
+                          dangerouslySetInnerHTML={{
+                            __html: popup.html_content
+                              .replace(/<script[\s\S]*?>[\s\S]*?<\/script>/gi, "")
+                              .replace(/\son\w+="[^"]*"/gi, "")
+                              .replace(/\son\w+='[^']*'/gi, ""),
+                          }}
+                        />
+                      </div>
+                    ) : popup.image_url === "holiday-event" ? (
                       <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#1f2e24] via-[#27382c] to-[#342321] p-6 text-center text-white">
                         <span className="rounded-full bg-wb-coral px-3 py-1 text-xs font-extrabold">
                           🎄 12월 한정 홀리데이 이벤트
                         </span>
                         <p className="mt-3 text-lg font-extrabold">창업가 20% 할인 · 빌더 50% 페이백</p>
                       </div>
-                    ) : (
+                    ) : popup.image_url ? (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={popup.image_url}
                         alt={popup.title}
                         className="h-full w-full object-cover"
                       />
-                    )}
+                    ) : null}
                     <span
                       className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold shadow-xs ${
                         popup.is_active

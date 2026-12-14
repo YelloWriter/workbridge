@@ -11,17 +11,19 @@ export async function createPopupAction(formData: FormData) {
 
   const title = String(formData.get("title") ?? "").trim().slice(0, 120);
   const subtitle = String(formData.get("subtitle") ?? "").trim().slice(0, 300) || null;
-  const imageUrl = String(formData.get("image_url") ?? "").trim().slice(0, 500);
+  const imageUrl = String(formData.get("image_url") ?? "").trim().slice(0, 500) || null;
+  const htmlContent = String(formData.get("html_content") ?? "").trim().slice(0, 20000) || null;
   const linkUrl = String(formData.get("link_url") ?? "/studio").trim().slice(0, 300) || "/studio";
   const ctaLabel = String(formData.get("cta_label") ?? "자세히 보기").trim().slice(0, 60) || "자세히 보기";
   const isActive = formData.get("is_active") === "on";
 
-  if (title.length < 2 || !imageUrl) return;
+  if (title.length < 2 || (!imageUrl && !htmlContent)) return;
 
   await db.from("site_popups").insert({
     title,
     subtitle,
     image_url: imageUrl,
+    html_content: htmlContent,
     link_url: linkUrl,
     cta_label: ctaLabel,
     is_active: isActive,
