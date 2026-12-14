@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import {
   ArrowUpRight,
   Briefcase,
@@ -315,7 +315,15 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
                 />
               ))}
             </div>
-            <div className="partners-range-inputs">
+            <div
+              className="partners-range-inputs"
+              style={
+                {
+                  "--rate-min": `${((minRate ?? 0) / rateCeiling) * 100}%`,
+                  "--rate-max": `${(Math.min(maxRate ?? rateCeiling, rateCeiling) / rateCeiling) * 100}%`,
+                } as CSSProperties
+              }
+            >
               <label>
                 <span>최소 금액 슬라이더</span>
                 <input
