@@ -112,12 +112,12 @@
 .wb-home-audienceBar a:first-child { background:#e5e3dd; font-weight:600; }
 .wb-home-audienceBar a:hover { background:#dbd9d1; }
 .wb-home-audienceBar > span { margin-left:auto; color:#787a72; font-size:11px; }
-.wb-home-hero { position:relative; isolation:isolate; margin:0 12px; min-height:740px; border-radius:25px; background:#333d37; overflow:clip; color:#fff; }
+.wb-home-hero { position:relative; isolation:isolate; margin:0; width:100%; min-height:720px; border-radius:0; background:#333d37; overflow:clip; color:#fff; }
 .wb-home-heroImage, .wb-home-heroVideo { object-fit:cover; object-position:center; }
 .wb-home-heroVideo { position:absolute; inset:0; width:100%; height:100%; }
 .wb-home-heroShade { position:absolute; inset:0; background:linear-gradient(90deg,#0d1719b8,#15202582 58%,#19272b42); pointer-events:none; }
-.wb-home-headerPlaceholder { height:110px; }
-.wb-home-heroContent { position:relative; z-index:1; max-width:1440px; margin:auto; padding:70px 64px 78px; color:#fff; }
+.wb-home-headerPlaceholder { height:78px; }
+.wb-home-heroContent { position:relative; z-index:1; max-width:1280px; margin:auto; padding:74px 32px 78px; color:#fff; }
 .wb-home-hero h1 { margin:0; max-width:1000px; font-size:clamp(42px,4.2vw,66px); font-weight:650; line-height:1.2; letter-spacing:-2.5px; word-break:keep-all; }
 .wb-home-heroDescription { font-size:17px; line-height:1.8; margin:25px 0 30px; color:#fff; word-break:keep-all; }
 .wb-home-searchWrap { position:relative; max-width:740px; width:100%; margin:0; padding:0; }
@@ -151,7 +151,7 @@
 @media (max-width:850px) { .wb-home-audienceBar { padding:7px 34px; } .wb-home-audienceBar > span { display:none; } .wb-home-heroContent { padding:80px 32px 80px; } .wb-home-hero { min-height:760px; } .wb-home-hero h1 { font-size:45px; } .wb-home-heroDescription { font-size:15px; } .wb-home-searchBox [role="tabpanel"] { padding:21px; } }
 @media (max-width:600px) {
  .wb-home-audienceBar { padding:7px 18px; font-size:10px; gap:6px; min-height:43px; } .wb-home-audienceBar a { padding:7px 12px; }
- .wb-home-hero { margin:0 8px; border-radius:19px; min-height:800px; }
+ .wb-home-hero { margin:0; border-radius:0; min-height:760px; }
  .wb-home-heroContent { padding:65px 24px 90px; } .wb-home-hero h1 { font-size:38px; line-height:1.25; letter-spacing:-1.7px; } .wb-home-heroDescription { font-size:13px; line-height:1.9; margin:24px 0 28px; } .wb-home-heroShade { background:linear-gradient(90deg,#102022c4,#10202278); } .wb-home-heroImage, .wb-home-heroVideo { object-position:60% center; }
  .wb-home-searchTabs { gap:5px; } .wb-home-searchTabs button { padding:12px 11px; gap:6px; font-size:11px; min-height:44px; } .wb-home-searchTabs button[aria-selected="true"] { padding-top:15px; } .wb-home-searchTabs svg { width:13px; } .wb-home-newLabel { display:none; }
  .wb-home-searchBox [role="tabpanel"] { padding:14px; border-radius:0 13px 13px 13px; } .wb-home-searchForm { flex-wrap:wrap; border-radius:17px; padding:14px; gap:14px; }
