@@ -53,7 +53,7 @@ function visualMeta(category: string) {
   };
 }
 
-export function ProjectPortfolioMarquee({ projects }: { projects: Project[] }) {
+export function ProjectPortfolioMarquee({ projects, className = "mt-14" }: { projects: Project[]; className?: string }) {
   const [category, setCategory] = useState<(typeof FILTER_TABS)[number]>("전체");
   const [paused, setPaused] = useState(false);
 
@@ -74,7 +74,7 @@ export function ProjectPortfolioMarquee({ projects }: { projects: Project[] }) {
   const bottomLoop = [...bottomRow, ...bottomRow];
 
   return (
-    <section className="mt-14 space-y-6" aria-label="등록된 프로젝트 포트폴리오 쇼케이스">
+    <section className={`${className} space-y-6`} aria-label="등록된 프로젝트 포트폴리오 쇼케이스">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4f1] px-3 py-1 text-[11px] font-extrabold text-wb-coral">

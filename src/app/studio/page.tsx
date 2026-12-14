@@ -6,19 +6,31 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { StudioForm } from "@/components/studio/studio-form";
 import { StudioIntroduction } from "@/components/studio/studio-introduction";
-import { LAUNCH_PACK_LABELS, type LaunchPack } from "@/components/studio/blueprint-schema";
+import {
+  LAUNCH_PACK_LABELS,
+  type LaunchPack,
+} from "@/components/studio/blueprint-schema";
 
 export const maxDuration = 60;
 
 export const metadata: Metadata = {
   title: "AI 런칭 스튜디오",
-  description: "아이디어 한 줄만 말하면 AI가 무료 기획서·기능 우선순위·예상 견적을 1분 만에 정리하고 듀오 릴레이 빌더와 연결해 드립니다.",
+  description:
+    "아이디어 한 줄만 말하면 AI가 무료 기획서·기능 우선순위·예상 견적을 1분 만에 정리하고 듀오 릴레이 빌더와 연결해 드립니다.",
   alternates: { canonical: "/studio" },
   openGraph: {
     title: "AI 런칭 스튜디오 | 빌드업",
-    description: "아이디어 한 줄만 말하면 AI가 무료 기획서·기능 우선순위·예상 견적을 1분 만에 정리해 드립니다.",
+    description:
+      "아이디어 한 줄만 말하면 AI가 무료 기획서·기능 우선순위·예상 견적을 1분 만에 정리해 드립니다.",
     url: "/studio",
-    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "빌드업 AI 런칭 스튜디오" }],
+    images: [
+      {
+        url: "/images/home/hero-poster.jpg",
+        width: 1280,
+        height: 720,
+        alt: "빌드업 AI 런칭 스튜디오",
+      },
+    ],
   },
 };
 
@@ -28,21 +40,38 @@ export default function StudioPage({
   searchParams: Promise<{ idea?: string | string[] }>;
 }) {
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-16">
+    <main className="studio-page">
       <StudioIntroduction />
-      <section id="studio-start" aria-labelledby="studio-start-title" tabIndex={-1} className="scroll-mt-40">
-        <div className="mb-6 max-w-2xl">
-          <p className="text-xs font-bold tracking-widest text-wb-coral">START YOUR IDEA</p>
-          <h2 id="studio-start-title" className="mt-3 text-2xl font-bold tracking-tight text-wb-ink sm:text-3xl">
-            이제, 내 아이디어로 시작해 볼까요?
-          </h2>
-          <p className="mt-3 text-sm leading-6 text-wb-muted">
-            아이디어를 적고, 사용할 기기와 런칭 팩을 선택하면 준비 끝이에요. AI가 정리한 기획서를 확인한 뒤 프로젝트 진행을 결정해 주세요.
-          </p>
+      <section
+        id="studio-start"
+        aria-labelledby="studio-start-title"
+        tabIndex={-1}
+        className="studio-application"
+      >
+        <div className="studio-application-inner">
+          <div className="studio-application-heading">
+            <p className="studio-section-label">Start your idea</p>
+            <h2 id="studio-start-title" className="studio-application-title">
+              이제, 내 아이디어로 시작해 볼까요?
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-wb-muted">
+              아이디어를 적고, 사용할 기기와 런칭 팩을 선택하면 준비 끝이에요.
+              AI가 정리한 기획서를 확인한 뒤 프로젝트 진행을 결정해 주세요.
+            </p>
+          </div>
+          <Suspense
+            fallback={
+              <p
+                className="rounded-2xl border border-wb-line p-6 text-sm text-wb-muted"
+                role="status"
+              >
+                아이디어 입력란을 준비하고 있어요…
+              </p>
+            }
+          >
+            <StudioContent searchParams={searchParams} />
+          </Suspense>
         </div>
-        <Suspense fallback={<p className="rounded-2xl border border-wb-line p-6 text-sm text-wb-muted" role="status">아이디어 입력란을 준비하고 있어요…</p>}>
-          <StudioContent searchParams={searchParams} />
-        </Suspense>
       </section>
     </main>
   );
@@ -55,7 +84,9 @@ async function StudioContent({
 }) {
   await connection();
   const params = await searchParams;
-  const initialIdea = Array.isArray(params.idea) ? params.idea[0] ?? "" : params.idea ?? "";
+  const initialIdea = Array.isArray(params.idea)
+    ? (params.idea[0] ?? "")
+    : (params.idea ?? "");
 
   let recent: {
     id: string;
@@ -74,7 +105,9 @@ async function StudioContent({
     if (user) {
       const { data } = await supabase
         .from("project_blueprints")
-        .select("id, title, launch_pack, total_amount, estimated_days, created_at")
+        .select(
+          "id, title, launch_pack, total_amount, estimated_days, created_at",
+        )
         .eq("author_id", user.id)
         .is("deleted_at", null)
         .order("created_at", { ascending: false })
@@ -90,7 +123,9 @@ async function StudioContent({
       {recent.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold tracking-tight text-wb-ink">내가 만든 최근 AI 기획서</h2>
+            <h2 className="text-lg font-bold tracking-tight text-wb-ink">
+              내가 만든 최근 AI 기획서
+            </h2>
             <span className="text-xs text-wb-muted">총 {recent.length}건</span>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -104,10 +139,16 @@ async function StudioContent({
                   <span className="inline-flex rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-semibold text-wb-coral">
                     {LAUNCH_PACK_LABELS[item.launch_pack] ?? "맞춤 프로젝트"}
                   </span>
-                  <h3 className="mt-3 line-clamp-2 text-base font-bold leading-snug text-wb-ink">{item.title}</h3>
+                  <h3 className="mt-3 line-clamp-2 text-base font-bold leading-snug text-wb-ink">
+                    {item.title}
+                  </h3>
                 </div>
                 <p className="mt-4 border-t border-wb-line pt-3 text-xs font-medium text-wb-muted">
-                  예상 <strong className="text-wb-ink">{Number(item.total_amount).toLocaleString("ko-KR")}원</strong> · 약 {item.estimated_days}일
+                  예상{" "}
+                  <strong className="text-wb-ink">
+                    {Number(item.total_amount).toLocaleString("ko-KR")}원
+                  </strong>{" "}
+                  · 약 {item.estimated_days}일
                 </p>
               </Link>
             ))}
