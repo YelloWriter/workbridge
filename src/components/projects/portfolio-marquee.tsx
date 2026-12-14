@@ -181,6 +181,10 @@ function PortfolioSlideCard({ project }: { project: Project }) {
           <img
             src={thumb}
             alt={project.title}
+            width={340}
+            height={176}
+            loading="lazy"
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
           <figcaption className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
@@ -7,6 +8,18 @@ import { StudioForm } from "@/components/studio/studio-form";
 import { LAUNCH_PACK_LABELS, type LaunchPack } from "@/components/studio/blueprint-schema";
 
 export const maxDuration = 60;
+
+export const metadata: Metadata = {
+  title: "AI 런칭 스튜디오",
+  description: "아이디어 한 줄만 말하면 AI가 무료 기획서·기능 우선순위·예상 견적을 1분 만에 정리하고 듀오 릴레이 빌더와 연결해 드립니다.",
+  alternates: { canonical: "/studio" },
+  openGraph: {
+    title: "AI 런칭 스튜디오 | WorkBridge",
+    description: "아이디어 한 줄만 말하면 AI가 무료 기획서·기능 우선순위·예상 견적을 1분 만에 정리해 드립니다.",
+    url: "/studio",
+    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "WorkBridge AI 런칭 스튜디오" }],
+  },
+};
 
 export default function StudioPage({
   searchParams,

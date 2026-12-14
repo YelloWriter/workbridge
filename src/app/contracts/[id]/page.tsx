@@ -44,7 +44,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
   if (!profile.name?.trim()) redirect(`/me/profile?next=${encodeURIComponent(next)}`);
 
   const { data: contract, error } = await supabase.from("contracts")
-    .select("id, project_id, client_id, freelancer_id, agreed_amount, status, client_signed_at, freelancer_signed_at, start_date, end_date")
+    .select("id, project_id, client_id, freelancer_id, agreed_amount, status, client_signed_at, freelancer_signed_at, client_stamp_url, freelancer_stamp_url, start_date, end_date")
     .eq("id", id)
     .is("deleted_at", null)
     .maybeSingle();
@@ -145,7 +145,10 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
             </div>
           </div>
         )}
-        <StampForm contractId={contract.id} />
+        <StampForm
+          contractId={contract.id}
+          existingStampUrl={mineIsClient ? contract.client_stamp_url : contract.freelancer_stamp_url}
+        />
         {signed && !mineIsClient && <FreelancerProgress contractId={contract.id} projectStatus={project?.status ?? ""} payment={payment} />}
         <DeliveryActions
           contractId={contract.id}

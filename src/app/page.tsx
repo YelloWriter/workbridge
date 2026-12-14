@@ -10,7 +10,7 @@ import {
   Smartphone,
   Sparkles,
 } from "lucide-react";
-import { HeroHeader } from "@/components/layout/header";
+import { ServerHeroHeader } from "@/components/layout/server-header";
 import { HeroVideo } from "@/components/home/hero-video";
 import { LiveRelayBanner, type LiveRelayItem } from "@/components/home/live-relay-banner";
 import { SitePopupModal, type SitePopupData } from "@/components/home/site-popup-modal";
@@ -73,7 +73,7 @@ export default function Home() {
         <HeroVideo />
         <div className="wb-home-heroShade" />
         <Suspense fallback={<div className="wb-home-headerPlaceholder" />}>
-          <HeroHeader />
+          <ServerHeroHeader />
         </Suspense>
 
         <div className="wb-home-heroContent">
@@ -117,13 +117,13 @@ export default function Home() {
               </button>
             </form>
 
-            {/* Tactile Frosted Glass Pill Buttons — Single Horizontal Row */}
-            <div className="mt-5 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:overflow-visible">
+            {/* Tactile Frosted Glass Pill Buttons — Zero Scrollbar */}
+            <div className="mt-5 flex flex-wrap items-center gap-2">
               {QUICK_CHIPS.map(({ label, href, icon: Icon, accent }) => (
                 <Link
                   key={label}
                   href={href}
-                  className={`wb-btn-pop inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold backdrop-blur-md ${
+                  className={`wb-btn-pop inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold backdrop-blur-md ${
                     accent
                       ? "bg-wb-coral text-white shadow-sm hover:bg-wb-coral-hover"
                       : "border border-white/25 bg-white/15 text-white hover:bg-white/25"
@@ -195,6 +195,9 @@ export default function Home() {
                 <img
                   src="/images/home/holiday-banner-art.png"
                   alt="크리스마스 3D 브릿지·노트북·선물 아트워크"
+                  width={192}
+                  height={144}
+                  decoding="async"
                   className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                 />
               </figure>
@@ -233,6 +236,10 @@ export default function Home() {
                 <img
                   src={stat.image}
                   alt={stat.alt}
+                  width={176}
+                  height={176}
+                  loading="lazy"
+                  decoding="async"
                   className="h-44 w-44 object-contain transition-transform duration-500 ease-out group-hover:scale-110 group-hover:-translate-y-1.5"
                 />
               </figure>
