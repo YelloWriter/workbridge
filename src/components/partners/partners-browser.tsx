@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import {
-  ArrowRight,
   Briefcase,
   Code2,
   Compass,
   Cpu,
+  FolderKanban,
   Maximize2,
   Palette,
   Search,
@@ -18,6 +18,13 @@ import {
 } from "lucide-react";
 import { DetailModal } from "@/components/ui/detail-modal";
 
+export type PartnerPortfolioItem = {
+  id: string;
+  title: string;
+  detail: string;
+  year: number | null;
+};
+
 export type PartnerProfile = {
   id: string;
   name: string;
@@ -25,6 +32,8 @@ export type PartnerProfile = {
   skills: string[];
   careerYears: number | null;
   bio: string;
+  portfolioUrl: string | null;
+  portfolios: PartnerPortfolioItem[];
   reviewCount: number;
   averageRating: number;
   grade: "최우수" | "우수" | "활동" | "기본";
@@ -149,11 +158,10 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
 
             <Link
               href="/studio"
-              className="wb-btn-pop inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-wb-coral px-5 py-3 text-xs font-extrabold text-white shadow-[0_8px_20px_rgba(226,99,82,0.28)] hover:bg-wb-coral-hover"
+              className="wb-btn-primary shrink-0 px-5 py-3 text-xs"
             >
               <Sparkles size={15} aria-hidden="true" />
               <span>AI 기획서로 릴레이 매칭</span>
-              <ArrowRight size={14} aria-hidden="true" />
             </Link>
           </div>
 
@@ -265,19 +273,20 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
                 )}
               </div>
 
-              <div className="mt-5 flex items-center justify-between gap-2 border-t border-wb-line pt-3.5">
+              <div className="mt-5 flex items-center justify-between gap-2 border-t border-wb-line pt-4">
                 <Link
                   href={`/users/${person.id}`}
-                  className="text-xs font-semibold text-wb-muted hover:text-wb-ink"
+                  className="wb-btn-secondary px-3.5 py-2 text-xs"
                 >
-                  전체 프로필 →
+                  전체 프로필
                 </Link>
                 <button
                   type="button"
                   onClick={() => setSelected(person)}
-                  className="inline-flex items-center gap-1 rounded-full bg-wb-cream px-3 py-1.5 text-xs font-semibold text-wb-ink transition hover:bg-wb-coral hover:text-white"
+                  className="wb-btn-dark px-4 py-2 text-xs"
                 >
-                  상세 보기 <Maximize2 size={11} aria-hidden="true" />
+                  <Maximize2 size={12} aria-hidden="true" />
+                  <span>상세 · 포트폴리오</span>
                 </button>
               </div>
             </article>
@@ -300,31 +309,88 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
         }
         footer={
           selected ? (
-            <>
+            <div className="flex w-full flex-wrap items-center justify-end gap-2.5">
               <Link
                 href={`/users/${selected.id}`}
-                className="inline-flex items-center gap-1 rounded-full border border-wb-line bg-white px-4 py-2 text-xs font-semibold text-wb-ink hover:bg-wb-cream"
+                className="wb-btn-secondary px-5 py-2.5 text-xs"
               >
-                프로필 · 지원 요청 페이지 열기
+                프로필 · 지원 요청 열기
               </Link>
               <Link
                 href="/studio"
-                className="inline-flex items-center gap-1.5 rounded-full bg-wb-coral px-5 py-2 text-xs font-semibold text-white hover:bg-wb-coral-hover"
+                className="wb-btn-primary px-6 py-2.5 text-xs"
               >
-                이 빌더와 함께할 프로젝트 기획하기 <ArrowRight size={13} aria-hidden="true" />
+                <Sparkles size={14} aria-hidden="true" />
+                <span>이 빌더와 함께할 프로젝트 기획하기</span>
               </Link>
-            </>
+            </div>
           ) : undefined
         }
       >
         {selected && (
           <div className="space-y-4">
-            <div className="wb-card p-4">
+            <div className="wb-card p-5">
               <p className="text-xs font-bold text-wb-muted">빌더 소개</p>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-wb-ink">
                 {selected.bio || "아직 상세 소개가 등록되지 않았습니다."}
               </p>
             </div>
+
+            {/* Featured Portfolio Showcase Window */}
+            <div className="rounded-2xl border border-wb-line bg-wb-ivory p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#fff4f1] text-wb-coral">
+                    <FolderKanban size={15} aria-hidden="true" />
+                  </span>
+                  <p className="text-sm font-extrabold text-wb-ink">대표 포트폴리오</p>
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-wb-coral border border-wb-line">
+                    {selected.portfolios.length}건
+                  </span>
+                </div>
+                <Link
+                  href="/me/profile"
+                  className="text-[11px] font-bold text-wb-muted underline-offset-2 hover:text-wb-coral hover:underline"
+                >
+                  내 포트폴리오 등록·관리
+                </Link>
+              </div>
+
+              {selected.portfolios.length > 0 ? (
+                <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+                  {selected.portfolios.map((pf) => (
+                    <div
+                      key={pf.id}
+                      className="flex flex-col justify-between rounded-2xl border border-wb-line bg-white p-4 shadow-2xs transition hover:border-wb-coral/50"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="inline-flex rounded-full bg-wb-cream px-2.5 py-0.5 text-[10px] font-bold text-wb-coral">
+                            대표 프로젝트
+                          </span>
+                          {pf.year && (
+                            <span className="text-[11px] font-bold tabular-nums text-wb-muted">
+                              {pf.year}년
+                            </span>
+                          )}
+                        </div>
+                        <h4 className="mt-2.5 text-sm font-extrabold leading-snug text-wb-ink">
+                          {pf.title}
+                        </h4>
+                        {pf.detail && (
+                          <p className="mt-1.5 text-xs leading-5 text-wb-muted">{pf.detail}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="mt-3 rounded-xl border border-dashed border-wb-line bg-white p-4 text-center text-xs text-wb-muted">
+                  아직 등록된 대표 포트폴리오가 없어요. 프로필 관리에서 대표 작품을 추가할 수 있어요.
+                </div>
+              )}
+            </div>
+
             {selected.skills.length > 0 && (
               <div className="wb-surface p-4">
                 <p className="text-xs font-bold text-wb-ink">보유 기술 스택</p>

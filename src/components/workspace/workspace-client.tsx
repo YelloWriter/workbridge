@@ -584,7 +584,7 @@ export function DesignHandoffForm({
       }}
       className="space-y-3 rounded-2xl border border-teal-200 bg-teal-50/50 p-5"
     >
-      <p className="text-sm font-semibold text-teal-950">2-빌더 릴레이 · 디자인 확정 및 개발자 전달</p>
+      <p className="text-sm font-semibold text-teal-950">듀오 릴레이 · 디자인 확정 및 개발자 전달</p>
       <p className="text-xs text-teal-900">
         디자이너 빌더의 결과물을 확인했다면 확정 시안 링크(Figma 등)를 적어 개발자 빌더에게 바로 넘겨주세요.
       </p>

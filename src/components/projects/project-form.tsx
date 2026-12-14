@@ -125,7 +125,7 @@ export function ProjectForm({
             <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-700">
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
                 <input type="radio" name="relay_mode" value="relay" checked={relayMode === "relay"} onChange={() => setRelayMode("relay")} />
-                <span><strong>2-빌더 릴레이</strong> (1단계 디자인 30% → 창업가 확정 → 2단계 개발 70%)</span>
+                <span><strong>듀오 릴레이</strong> (1단계 디자인 30% → 창업가 확정 → 2단계 개발 70%)</span>
               </label>
               <label className="inline-flex items-center gap-1.5 cursor-pointer">
                 <input type="radio" name="relay_mode" value="single" checked={relayMode === "single"} onChange={() => setRelayMode("single")} />

@@ -3,7 +3,6 @@
 import { useActionState, useState, type ChangeEvent, type ReactNode } from "react";
 import {
   Sparkles,
-  ArrowRight,
   Shuffle,
   FileUp,
   ListChecks,
@@ -464,7 +463,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
                   }`}
                 >
                   <div className="bg-wb-coral px-4 py-2 text-center text-[11px] font-bold text-white">
-                    1인 창업가 가장 많이 선택 · 2-빌더 릴레이
+                    1인 창업가 가장 많이 선택 · 듀오 릴레이
                   </div>
                   <div className="flex flex-1 flex-col justify-between p-6">
                     <div>
@@ -575,7 +574,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
                     <ul className="mt-5 space-y-3 text-xs text-wb-ink">
                       <PackFeature icon={<Palette size={14} />} text="모바일 UX 플로우 · 인터랙티브 시안" />
                       <PackFeature icon={<Rocket size={14} />} text="Flutter / React Native 크로스플랫폼" />
-                      <PackFeature icon={<Layers size={14} />} text="디자인 30% → 개발 70% 2-빌더 릴레이" />
+                      <PackFeature icon={<Layers size={14} />} text="디자인 30% → 개발 70% 듀오 릴레이" />
                       <PackFeature icon={<ClipboardCheck size={14} />} text="푸시 · 로그인 · 결제 검수 체크리스트" />
                       <PackFeature icon={<ShieldCheck size={14} />} text="에스크로 보호 및 스토어 배포 가이드" />
                     </ul>
@@ -685,7 +684,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
                   }`}
                 >
                   <div className="bg-wb-coral px-5 py-2 text-center text-xs font-bold text-white">
-                    신규 사업 · 사내 MVP 팀을 위한 2-빌더 릴레이
+                    신규 사업 · 사내 MVP 팀을 위한 듀오 릴레이
                   </div>
                   <div className="flex flex-1 flex-col justify-between p-7">
                     <div>
@@ -741,7 +740,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
                     </div>
 
                     <p className="mt-8 border-t border-wb-line pt-4 text-[11px] leading-5 text-wb-muted">
-                      기획서 생성 후 바로 2-빌더 릴레이 프로젝트로 전환할 수 있어요.
+                      기획서 생성 후 바로 듀오 릴레이 프로젝트로 전환할 수 있어요.
                     </p>
                   </div>
                 </div>
@@ -764,11 +763,10 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex items-center gap-2 rounded-full bg-wb-coral px-6 py-3.5 text-sm font-bold text-white shadow-xs transition hover:bg-wb-coral-hover disabled:cursor-wait disabled:opacity-60"
+          className="wb-btn-primary px-7 py-3.5 text-sm disabled:cursor-wait disabled:opacity-60"
         >
           <Sparkles size={16} aria-hidden="true" />
           {pending ? "열심히 기획서를 쓰고 있어요… 곧 화면 구성까지 보여드릴게요." : "내 기획서 만들어 보기"}
-          {!pending && <ArrowRight size={16} aria-hidden="true" />}
         </button>
       </div>
     </form>

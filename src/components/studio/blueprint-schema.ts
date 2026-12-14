@@ -30,7 +30,7 @@ export const LAUNCH_PACKS: {
   {
     id: "web_mvp_3w",
     label: "3주 웹 MVP 팩",
-    badge: "21일 · 2-빌더 릴레이",
+    badge: "21일 · 듀오 릴레이",
     days: 21,
     defaultRelay: true,
     summary: "디자이너 → 개발자 릴레이로 핵심 기능 웹 서비스를 21일 안에 런칭해요.",
@@ -38,7 +38,7 @@ export const LAUNCH_PACKS: {
   {
     id: "app_launch_4w",
     label: "4주 앱 런칭 팩",
-    badge: "28일 · 2-빌더 릴레이",
+    badge: "28일 · 듀오 릴레이",
     days: 28,
     defaultRelay: true,
     summary: "UI/UX 디자인부터 모바일 앱 출시까지 28일 안에 스토어에 올려요.",

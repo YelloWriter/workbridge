@@ -15,7 +15,8 @@ type HeaderRole = UserRole | "admin";
 type SessionState = { status: "out" } | { status: "in"; role: HeaderRole | null };
 const GUIDE = [
   { href: "/help", label: "이용방법" }, { href: "/pricing", label: "요금표" },
-  { href: "/reviews", label: "이용후기" }, { href: "/support", label: "고객센터" },
+  { href: "/builder-benefits", label: "빌더 혜택" }, { href: "/reviews", label: "이용후기" },
+  { href: "/support", label: "고객센터" },
 ];
 
 export function Header() {

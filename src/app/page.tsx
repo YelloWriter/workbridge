@@ -42,7 +42,7 @@ const BENTO_FEATURES = [
     icon: Sparkles,
   },
   {
-    step: "02 · 2-빌더 릴레이",
+    step: "02 · 듀오 릴레이",
     title: "디자인 끝나면, 개발이 바통 터치",
     body: "디자이너 따로, 개발자 따로 설명하느라 지치지 마세요. 마음에 드는 시안을 고르면 개발자가 그대로 이어서 만들어요.",
     href: "/partners",
@@ -60,9 +60,33 @@ const BENTO_FEATURES = [
 ];
 
 const TRUST_STATS = [
-  { value: "3주", label: "막막한 아이디어가 진짜 주소로 열리기까지" },
-  { value: "100%", label: "만든 코드도, 디자인도, 도메인도 온전히 내 것" },
-  { value: "0원", label: "기획서 만들고 견적 받아보는 데 드는 비용" },
+  {
+    value: "3주",
+    tag: "FAST LAUNCH",
+    label: "막막한 아이디어가 진짜 주소로 열리기까지",
+    image: "/images/home/stat-3weeks.png",
+    alt: "웹 브라우저에서 로켓이 발사되는 3D 일러스트",
+    accent: "from-[#fff6ef] via-[#fff2ea] to-[#fdeae1]",
+    badgeClass: "bg-wb-coral text-white",
+  },
+  {
+    value: "100%",
+    tag: "FULL OWNERSHIP",
+    label: "만든 코드도, 디자인도, 도메인도 온전히 내 것",
+    image: "/images/home/stat-100percent.png",
+    alt: "황금 열쇠와 유리 방패가 코드와 디자인을 보호하는 3D 일러스트",
+    accent: "from-[#fff7f0] via-[#fdf3ea] to-[#f9eee4]",
+    badgeClass: "bg-wb-forest text-white",
+  },
+  {
+    value: "0원",
+    tag: "FREE AI STUDIO",
+    label: "기획서 만들고 견적 받아보는 데 드는 비용",
+    image: "/images/home/stat-0won.png",
+    alt: "리본이 묶인 빛나는 AI 기획서 설계도 3D 일러스트",
+    accent: "from-[#fff8f0] via-[#fef4e7] to-[#fceddc]",
+    badgeClass: "bg-[#c88a22] text-white",
+  },
 ];
 
 export default function Home() {
@@ -145,7 +169,7 @@ export default function Home() {
       <section
         data-wb-reveal
         className="mx-auto w-full max-w-6xl px-5 pt-12 sm:pt-16"
-        aria-label="실시간 2-빌더 릴레이 현황"
+        aria-label="실시간 듀오 릴레이 현황"
       >
         <Suspense fallback={<RelayBannerSkeleton />}>
           <HomeLiveRelay />
@@ -181,14 +205,34 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Clean 3-Stat Trust Strip */}
+      {/* Radiant 3D Generative AI Promise Cards */}
       <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pb-16 sm:pb-24" aria-label="핵심 약속">
-        <div className="wb-surface grid gap-6 p-7 sm:grid-cols-3 sm:p-10">
+        <div className="grid gap-5 md:grid-cols-3">
           {TRUST_STATS.map((stat) => (
-            <div key={stat.value} className="flex flex-col justify-between">
-              <p className="text-3xl font-extrabold tracking-tight text-wb-ink sm:text-4xl">{stat.value}</p>
-              <p className="mt-2 text-sm leading-6 text-wb-muted">{stat.label}</p>
-            </div>
+            <article
+              key={stat.value}
+              className="wb-card-interactive group relative overflow-hidden rounded-[28px] border border-wb-line bg-white"
+            >
+              <div className={`relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br ${stat.accent} p-4`}>
+                <span
+                  className={`absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-[10px] font-extrabold tracking-wider shadow-xs ${stat.badgeClass}`}
+                >
+                  {stat.tag}
+                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={stat.image}
+                  alt={stat.alt}
+                  className="h-44 w-44 object-contain transition-transform duration-500 ease-out group-hover:scale-110 group-hover:-translate-y-1.5"
+                />
+              </div>
+              <div className="p-6 sm:p-7">
+                <p className="bg-gradient-to-r from-wb-ink via-wb-ink to-wb-coral bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-[42px]">
+                  {stat.value}
+                </p>
+                <p className="mt-2.5 text-sm font-medium leading-6 text-wb-muted">{stat.label}</p>
+              </div>
+            </article>
           ))}
         </div>
       </section>
@@ -275,7 +319,7 @@ async function HomeLiveRelay() {
 
   const defaultPreview: LiveRelayItem = {
     mode: "preview",
-    badgeLabel: "AI 기획서 · 2-빌더 릴레이",
+    badgeLabel: "AI 기획서 · 듀오 릴레이",
     title: "기획서 초안 정리 완료 · 바통 터치 미리보기",
     budgetLabel: "예상 예산 380만원",
     durationLabel: "예상 기간 3주",
@@ -283,7 +327,7 @@ async function HomeLiveRelay() {
     progressPercent: 55,
     href: "/studio",
     ctaLabel: "내 아이디어로 시작하기",
-    statusNote: "단계를 눌러 2-빌더 릴레이 흐름을 미리 체험해 보세요.",
+    statusNote: "단계를 눌러 듀오 릴레이 흐름을 미리 체험해 보세요.",
   };
 
   if (!isSupabaseConfigured()) {
@@ -321,7 +365,7 @@ async function HomeLiveRelay() {
             : 3;
       const liveItem: LiveRelayItem = {
         mode: "live",
-        badgeLabel: "내 진행 중 프로젝트 · 2-빌더 릴레이",
+        badgeLabel: "내 진행 중 프로젝트 · 듀오 릴레이",
         title: myProject.title,
         budgetLabel: `예산 ${money(Number(amount))}`,
         durationLabel: `예상 기간 ${weeks}주`,
@@ -350,7 +394,7 @@ async function HomeLiveRelay() {
       const days = myBlueprint.estimated_days ?? 21;
       const liveItem: LiveRelayItem = {
         mode: "live",
-        badgeLabel: "내 AI 기획서 · 2-빌더 릴레이",
+        badgeLabel: "내 AI 기획서 · 듀오 릴레이",
         title: `${myBlueprint.title} · 기획서 정리 완료`,
         budgetLabel: `예상 예산 ${money(Number(myBlueprint.total_amount ?? 0))}`,
         durationLabel: `예상 기간 ${Math.max(1, Math.round(days / 7))}주`,

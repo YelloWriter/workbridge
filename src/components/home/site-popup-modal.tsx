@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowRight, X } from "lucide-react";
+import { X } from "lucide-react";
 
 export interface SitePopupData {
   id: string;
@@ -92,10 +92,9 @@ export function SitePopupModal({ popup }: { popup: SitePopupData }) {
           <Link
             href={popup.link_url || "/studio"}
             onClick={() => setOpen(false)}
-            className="wb-btn-pop flex w-full items-center justify-center gap-1.5 rounded-full bg-wb-coral px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-wb-coral-hover"
+            className="wb-btn-primary w-full px-5 py-3.5 text-sm"
           >
             <span>{popup.cta_label}</span>
-            <ArrowRight size={15} aria-hidden="true" />
           </Link>
         </div>
 

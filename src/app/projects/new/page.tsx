@@ -15,7 +15,7 @@ import {
 } from "@/components/studio/blueprint-schema";
 
 const TITLE = "프로젝트 등록";
-const DESCRIPTION = "세 단계로 간단하게 등록해요. AI 런칭 스튜디오 기획안이 있으면 바로 채워지고 2-빌더 릴레이 발주도 가능해요.";
+const DESCRIPTION = "세 단계로 간단하게 등록해요. AI 런칭 스튜디오 기획안이 있으면 바로 채워지고 듀오 릴레이 발주도 가능해요.";
 
 export default function NewProjectPage({
   searchParams,

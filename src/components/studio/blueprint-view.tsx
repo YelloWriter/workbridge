@@ -245,7 +245,7 @@ export function BlueprintView({
           </span>
           {packInfo?.defaultRelay && (
             <span className="rounded-full bg-wb-forest px-3 py-1 text-white">
-              2-빌더 릴레이 지원
+              듀오 릴레이 지원
             </span>
           )}
         </div>
@@ -472,7 +472,7 @@ export function BlueprintView({
         <section className="space-y-5">
           <div className="wb-surface flex flex-wrap items-center justify-between gap-4 p-5">
             <div>
-              <p className="text-sm font-bold text-wb-ink">2-빌더 릴레이 예상 예산 분배 · 합계 {won(totalAmount)}</p>
+              <p className="text-sm font-bold text-wb-ink">듀오 릴레이 예상 예산 분배 · 합계 {won(totalAmount)}</p>
               <p className="mt-1 text-xs text-wb-muted">
                 1단계 디자인(30%): <strong className="text-wb-ink">{won(designBudget)}</strong> → 창업가 확정 후 2단계 개발(70%): <strong className="text-wb-ink">{won(devBudget)}</strong>
               </p>

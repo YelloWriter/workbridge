@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
-  ArrowRight,
   CheckCircle2,
   Code2,
   Palette,
@@ -249,10 +248,9 @@ export function LiveRelayBanner({ item }: { item: LiveRelayItem }) {
           </p>
           <Link
             href={item.href}
-            className="wb-btn-pop inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wb-coral px-4 py-2 text-xs font-bold text-white shadow-xs hover:bg-wb-coral-hover"
+            className="wb-btn-primary shrink-0 px-5 py-2.5 text-xs"
           >
             <span>{item.ctaLabel}</span>
-            <ArrowRight size={13} aria-hidden="true" />
           </Link>
         </div>
       </div>

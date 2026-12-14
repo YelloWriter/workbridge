@@ -100,7 +100,7 @@ export async function createProject(_prev: FormState, form: FormData): Promise<F
       },
     ]);
     if (relayError) {
-      return { error: "2-빌더 릴레이 프로젝트를 등록하지 못했습니다. 0700 SQL이 적용되었는지 확인해 주세요." };
+      return { error: "듀오 릴레이 프로젝트를 등록하지 못했습니다. 0700 SQL이 적용되었는지 확인해 주세요." };
     }
     refresh();
     redirect("/me/projects");

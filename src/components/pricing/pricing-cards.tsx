@@ -106,7 +106,7 @@ export function PricingTierCards() {
           {/* Card 2: 3주 웹 MVP 팩 (Featured Vertical Card with Top Coral Banner) */}
           <article className="relative flex flex-col justify-between overflow-hidden rounded-[26px] border-2 border-wb-coral bg-white shadow-[0_18px_45px_rgba(226,99,82,0.14)]">
             <div className="bg-wb-coral px-5 py-2.5 text-center text-xs font-bold text-white">
-              1인 창업가가 가장 많이 선택 · 2-빌더 릴레이 지원
+              1인 창업가가 가장 많이 선택 · 듀오 릴레이 지원
             </div>
             <div className="flex flex-1 flex-col justify-between p-7">
               <div>
@@ -195,7 +195,7 @@ export function PricingTierCards() {
               <ul className="mt-6 space-y-3.5 text-xs text-wb-ink">
                 <FeatureRow icon={<Palette size={15} />} text="모바일 UX 플로우 · 인터랙티브 시안 디자인" />
                 <FeatureRow icon={<Rocket size={15} />} text="Flutter / React Native 크로스플랫폼 개발" />
-                <FeatureRow icon={<Layers size={15} />} text="디자인 30% → 개발 70% 2-빌더 릴레이" />
+                <FeatureRow icon={<Layers size={15} />} text="디자인 30% → 개발 70% 듀오 릴레이" />
                 <FeatureRow icon={<ClipboardCheck size={15} />} text="푸시 알림 · 로그인 · 결제 검수 체크리스트" />
                 <FeatureRow icon={<ShieldCheck size={15} />} text="에스크로 보호 및 스토어 배포 가이드 포함" />
               </ul>
@@ -254,7 +254,7 @@ export function PricingTierCards() {
           {/* Business Card 2: 성장하는 팀을 위한 릴레이 플랜 (Highlighted) */}
           <article className="relative flex flex-col justify-between overflow-hidden rounded-[26px] border-2 border-wb-coral bg-white shadow-[0_18px_45px_rgba(226,99,82,0.14)]">
             <div className="bg-wb-coral px-5 py-2.5 text-center text-xs font-bold text-white">
-              신규 사업 · 사내 MVP 팀을 위한 2-빌더 릴레이 플랜
+              신규 사업 · 사내 MVP 팀을 위한 듀오 릴레이 플랜
             </div>
             <div className="flex flex-1 flex-col justify-between p-7 sm:p-8">
               <div>
