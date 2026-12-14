@@ -81,8 +81,8 @@ export default function Home() {
 
         <div className="wb-home-heroContent">
           <span className="wb-stagger-1 mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
-            <span className="h-2 w-2 rounded-full bg-wb-coral wb-animate-float" aria-hidden="true" />
-            첫 창업, 혼자 끙끙대지 마세요
+            <span aria-hidden="true">🎄</span>
+            올겨울 첫 창업, 혼자 끙끙대지 마세요
           </span>
 
           <h1 id="home-title" tabIndex={-1} className="wb-stagger-2">
@@ -214,23 +214,28 @@ export default function Home() {
         </Suspense>
       </section>
 
-      {/* Bottom Joyful Launch CTA Banner */}
+      {/* Bottom Joyful Holiday Launch CTA Banner */}
       <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pb-20 sm:pb-24" aria-labelledby="start-title">
-        <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-wb-forest px-7 py-10 text-white sm:flex-row sm:items-center sm:px-12 sm:py-14">
-          <div>
-            <p className="text-xs font-bold text-[#f1a896]">첫 출시, 생각보다 가까워요</p>
+        <div className="relative overflow-hidden flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-br from-[#233127] via-wb-forest to-[#2f2321] px-7 py-10 text-white shadow-[0_20px_50px_rgba(35,49,39,0.22)] sm:flex-row sm:items-center sm:px-12 sm:py-14">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-wb-coral/20 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 left-1/3 h-36 w-36 rounded-full bg-[#f6c967]/15 blur-3xl" />
+          <div className="relative">
+            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f6c967]">
+              <span aria-hidden="true">✨</span>
+              Merry WorkBridge · 첫 출시, 생각보다 가까워요
+            </p>
             <h2 id="start-title" className="mt-2 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">
               다음에 만들자고 미뤄둔 아이디어,
               <br />
-              오늘 시작해 볼까요?
+              올겨울 진짜 시작해 볼까요?
             </h2>
           </div>
-          <div className="flex flex-wrap gap-3">
+          <div className="relative flex flex-wrap gap-3">
             <Link
               href="/studio"
               className="wb-btn-pop inline-flex rounded-full bg-wb-coral px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-wb-coral-hover"
             >
-              무료로 기획서 써보기
+              🎄 20% 할인 받고 기획서 써보기
             </Link>
             <Link
               href="/partners"

@@ -104,53 +104,76 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
 
   return (
     <form action={action} className="wb-card space-y-6 p-6 sm:p-8">
-      {/* Start Input 3-Mode Composer (Manyfast startInput pattern) */}
-      <div>
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
-            <button
-              type="button"
-              onClick={() => setMode("idea")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-                mode === "idea" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
-              }`}
+      {/* Start Input 3-Mode Composer (Unified Cream Segmented Pill Tab) */}
+      <div className="space-y-4">
+        <div className="space-y-3 text-center">
+          <p className="text-base font-extrabold tracking-tight text-wb-ink sm:text-lg">
+            편한 방식으로 아이디어를 들려주세요
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <div
+              role="tablist"
+              aria-label="아이디어 입력 방식 선택"
+              className="inline-flex flex-wrap justify-center rounded-full border border-wb-line bg-wb-cream p-1.5 shadow-xs"
             >
-              <MessageSquare size={13} aria-hidden="true" /> 편하게 한 줄 쓰기
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("questionnaire")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-                mode === "questionnaire" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <ListChecks size={13} aria-hidden="true" /> 질문 4개로 답하기
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode("file")}
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 transition ${
-                mode === "file" ? "bg-white text-slate-900 shadow-xs" : "text-slate-600 hover:text-slate-900"
-              }`}
-            >
-              <FileUp size={13} aria-hidden="true" /> 적어둔 메모 올리기
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "idea"}
+                onClick={() => setMode("idea")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-bold transition ${
+                  mode === "idea"
+                    ? "bg-white text-wb-ink shadow-xs"
+                    : "text-wb-muted hover:text-wb-ink"
+                }`}
+              >
+                <MessageSquare size={14} aria-hidden="true" /> 편하게 한 줄 쓰기
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "questionnaire"}
+                onClick={() => setMode("questionnaire")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-bold transition ${
+                  mode === "questionnaire"
+                    ? "bg-white text-wb-ink shadow-xs"
+                    : "text-wb-muted hover:text-wb-ink"
+                }`}
+              >
+                <ListChecks size={14} aria-hidden="true" /> 질문 4개로 답하기
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "file"}
+                onClick={() => setMode("file")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-5 py-2 text-sm font-bold transition ${
+                  mode === "file"
+                    ? "bg-white text-wb-ink shadow-xs"
+                    : "text-wb-muted hover:text-wb-ink"
+                }`}
+              >
+                <FileUp size={14} aria-hidden="true" /> 적어둔 메모 올리기
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            onClick={suggestRandomTopic}
-            className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50/70 px-3 py-1 text-xs font-semibold text-teal-800 hover:bg-teal-100"
-          >
-            <Shuffle size={12} aria-hidden="true" />
-            아이디어 예시 하나 볼까요?
-          </button>
         </div>
 
         {mode === "idea" && (
           <div className="mt-4">
-            <label htmlFor="studio-idea" className="block text-sm font-semibold text-slate-900">
-              만들고 싶은 서비스를 한 줄로 적어 주세요
-            </label>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label htmlFor="studio-idea" className="block text-sm font-bold text-wb-ink">
+                만들고 싶은 서비스를 한 줄로 적어 주세요
+              </label>
+              <button
+                type="button"
+                onClick={suggestRandomTopic}
+                className="wb-btn-pop inline-flex items-center gap-1.5 rounded-full border border-[#f3c4b9] bg-[#fff4f1] px-3.5 py-1.5 text-xs font-bold text-wb-coral hover:bg-[#fde8e3]"
+              >
+                <Shuffle size={12} aria-hidden="true" />
+                아이디어 예시 하나 볼까요?
+              </button>
+            </div>
             <textarea
               id="studio-idea"
               name="idea"
@@ -161,7 +184,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
               value={idea}
               onChange={(e) => setIdea(e.target.value)}
               placeholder='예: "동네 카페 예약·대기 알림 앱을 만들고 싶어요"'
-              className="mt-2 w-full rounded-xl border border-slate-300 bg-white p-4 text-sm leading-6 text-slate-900 focus:outline-2 focus:outline-teal-700"
+              className="mt-2.5 w-full rounded-2xl border border-wb-line bg-wb-ivory p-4 text-sm leading-6 text-wb-ink placeholder:text-wb-muted/80 transition focus:border-wb-coral focus:bg-white focus:outline-2 focus:outline-wb-coral/20"
             />
             <div className="mt-3 flex flex-wrap gap-2">
               {TOPIC_POOL.slice(0, 3).map((sample) => (
@@ -169,7 +192,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
                   key={sample}
                   type="button"
                   onClick={() => setIdea(sample)}
-                  className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 hover:border-teal-700 hover:text-teal-800"
+                  className="wb-chip-lift rounded-full border border-wb-line bg-wb-cream/80 px-3.5 py-1.5 text-xs font-medium text-wb-ink hover:border-wb-coral/60 hover:bg-[#fff4f1] hover:text-wb-coral"
                 >
                   {sample}
                 </button>

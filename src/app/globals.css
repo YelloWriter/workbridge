@@ -319,6 +319,44 @@
 .wb-stagger-3 { animation: wb-stagger-up 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both; }
 .wb-stagger-4 { animation: wb-stagger-up 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both; }
 
+/* Christmas Holiday Snowfall & Twinkling Fairy Lights */
+@keyframes wb-snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0) rotate(0deg);
+  }
+  50% {
+    transform: translate3d(var(--wb-snow-drift, 16px), 50vh, 0) rotate(180deg);
+  }
+  100% {
+    transform: translate3d(0, 108vh, 0) rotate(360deg);
+  }
+}
+
+@keyframes wb-twinkle {
+  0%, 100% {
+    opacity: 0.3;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.wb-snowflake {
+  position: absolute;
+  top: -12px;
+  color: #ffffff;
+  text-shadow: 0 0 8px rgba(226, 99, 82, 0.32), 0 1px 4px rgba(44, 50, 44, 0.22);
+  user-select: none;
+  will-change: transform;
+  animation: wb-snow-fall 12s linear infinite;
+}
+
+.wb-twinkle {
+  animation: wb-twinkle 2.2s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wb-page-enter,
   .wb-route-gleam,
@@ -331,8 +369,13 @@
   .wb-stagger-1,
   .wb-stagger-2,
   .wb-stagger-3,
-  .wb-stagger-4 {
+  .wb-stagger-4,
+  .wb-snowflake,
+  .wb-twinkle {
     animation: none !important;
+  }
+  .wb-snow-layer {
+    display: none !important;
   }
   [data-wb-reveal] {
     opacity: 1 !important;
