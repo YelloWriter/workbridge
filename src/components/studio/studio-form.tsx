@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useState, type ChangeEvent } from "react";
-import { Sparkles, ArrowRight, Shuffle, FileUp, ListChecks, MessageSquare } from "lucide-react";
+import { Sparkles, ArrowRight, Shuffle, FileUp, ListChecks, MessageSquare, Check } from "lucide-react";
 import { generateBlueprintAction, type StudioActionState } from "@/app/studio/actions";
 import { LAUNCH_PACKS, type LaunchPack } from "./blueprint-schema";
 
@@ -38,6 +38,7 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
   const [fileName, setFileName] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [pack, setPack] = useState<LaunchPack>("web_mvp_3w");
+  const [packTab, setPackTab] = useState<"personal" | "business">("personal");
   const [deviceEnv, setDeviceEnv] = useState(DEVICE_OPTIONS[0].id);
   const [topicIdx, setTopicIdx] = useState(0);
 
@@ -283,39 +284,176 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
         </div>
       </fieldset>
 
-      <fieldset>
-        <legend className="text-sm font-semibold text-slate-900">목적에 맞는 런칭 팩을 고르세요</legend>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
-          {LAUNCH_PACKS.map((item) => {
-            const active = pack === item.id;
-            return (
-              <label
-                key={item.id}
-                className={`cursor-pointer rounded-xl border p-4 transition ${
-                  active
-                    ? "border-teal-800 bg-teal-50/60 ring-1 ring-teal-800"
-                    : "border-slate-200 hover:border-slate-400"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="launch_pack"
-                  value={item.id}
-                  checked={active}
-                  onChange={() => setPack(item.id)}
-                  className="sr-only"
-                />
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-slate-900">{item.label}</span>
-                  <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-medium text-teal-800 border border-teal-200">
-                    {item.badge}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-xs leading-5 text-slate-600">{item.summary}</p>
-              </label>
-            );
-          })}
+      <fieldset className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <legend className="text-sm font-bold text-wb-ink">목적에 맞는 런칭 팩을 고르세요</legend>
+          <div className="inline-flex rounded-full border border-wb-line bg-wb-cream p-1 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => {
+                setPackTab("personal");
+                if (pack === "custom") setPack("web_mvp_3w");
+              }}
+              className={`rounded-full px-4 py-1.5 transition ${
+                packTab === "personal" ? "bg-white text-wb-ink shadow-xs" : "text-wb-muted hover:text-wb-ink"
+              }`}
+            >
+              개인용
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setPackTab("business");
+                if (pack === "landing_1w" || pack === "app_launch_4w") setPack("custom");
+              }}
+              className={`rounded-full px-4 py-1.5 transition ${
+                packTab === "business" ? "bg-white text-wb-ink shadow-xs" : "text-wb-muted hover:text-wb-ink"
+              }`}
+            >
+              비즈니스
+            </button>
+          </div>
         </div>
+
+        <input type="hidden" name="launch_pack" value={pack} />
+
+        {packTab === "personal" ? (
+          <div className="grid gap-4 md:grid-cols-3">
+            {LAUNCH_PACKS.filter((p) => p.id !== "custom").map((item) => {
+              const active = pack === item.id;
+              const featured = item.id === "web_mvp_3w";
+              const priceLabel =
+                item.id === "landing_1w" ? "150만원~" : item.id === "web_mvp_3w" ? "350만원~" : "550만원~";
+              const perks =
+                item.id === "landing_1w"
+                  ? ["브랜드 톤 + 반응형 랜딩", "사전예약·문의 폼 연동", "1인 전문 빌더 집중 진행"]
+                  : item.id === "web_mvp_3w"
+                    ? ["디자인 30% → 개발 70% 릴레이", "체크포인트 보드 & 런칭 검수", "소스코드·도메인 100% 소유"]
+                    : ["iOS/Android 크로스플랫폼", "디자인 30% → 개발 70% 릴레이", "스토어 심사·배포 가이드 포함"];
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setPack(item.id)}
+                  className={`flex flex-col justify-between overflow-hidden rounded-3xl border text-left transition ${
+                    active
+                      ? "border-2 border-wb-coral bg-white shadow-[0_12px_30px_rgba(226,99,82,0.14)]"
+                      : "border-wb-line bg-white hover:border-wb-coral/50"
+                  }`}
+                >
+                  {featured ? (
+                    <div className="w-full bg-wb-coral px-4 py-1.5 text-center text-[11px] font-bold text-white">
+                      가장 많이 선택 · 2-빌더 릴레이
+                    </div>
+                  ) : (
+                    <div className="h-2 w-full bg-wb-cream" />
+                  )}
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-extrabold text-wb-ink">{item.label}</span>
+                        <span className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[10px] font-bold text-wb-coral">
+                          {item.badge}
+                        </span>
+                      </div>
+                      <p className="mt-3 text-xl font-extrabold tracking-tight text-wb-ink">{priceLabel}</p>
+                      <p className="mt-1.5 text-xs leading-5 text-wb-muted">{item.summary}</p>
+                      <ul className="mt-4 space-y-2 border-t border-wb-line pt-3.5 text-[11px] text-wb-ink">
+                        {perks.map((perk) => (
+                          <li key={perk} className="flex items-start gap-1.5">
+                            <Check size={13} className="mt-0.5 shrink-0 text-wb-coral" aria-hidden="true" />
+                            <span>{perk}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div
+                      className={`mt-5 rounded-full py-2 text-center text-xs font-bold transition ${
+                        active ? "bg-wb-coral text-white" : "bg-wb-cream text-wb-ink"
+                      }`}
+                    >
+                      {active ? "선택됨 ✓" : "이 팩 고르기"}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2">
+            {(
+              [
+                {
+                  id: "custom" as LaunchPack,
+                  banner: null,
+                  label: "맞춤 프로젝트",
+                  badge: "외주 · 기간제 자율",
+                  price: "예산 · 기간 자율",
+                  summary: "기존 서비스 고도화나 팀 규모에 맞는 유연한 발주에 적합해요.",
+                  perks: ["외주 단건 · 월 기간제 선택", "전자계약 · 세금계산서 발급", "완료 정산 시 수수료 10%"],
+                },
+                {
+                  id: "web_mvp_3w" as LaunchPack,
+                  banner: "성장하는 팀 · 사내 MVP 릴레이 추천",
+                  label: "비즈니스 릴레이 (3주 MVP)",
+                  badge: "2-빌더 릴레이",
+                  price: "디자인 30% + 개발 70%",
+                  summary: "디자인 확정 후 개발자 자동 핸드오프로 신규 사업을 가장 빠르게 검증해요.",
+                  perks: ["AI PM 코파일럿 & D-01 결정 이력", "체크포인트 보드 & 부분 정산", "로그 7일 · 산출물 30일 안전 백업"],
+                },
+              ]
+            ).map((item) => {
+              const active = pack === item.id;
+              return (
+                <button
+                  key={`${item.id}-${item.label}`}
+                  type="button"
+                  onClick={() => setPack(item.id)}
+                  className={`flex flex-col justify-between overflow-hidden rounded-3xl border text-left transition ${
+                    active
+                      ? "border-2 border-wb-coral bg-white shadow-[0_12px_30px_rgba(226,99,82,0.14)]"
+                      : "border-wb-line bg-white hover:border-wb-coral/50"
+                  }`}
+                >
+                  {item.banner ? (
+                    <div className="w-full bg-wb-forest px-4 py-1.5 text-center text-[11px] font-bold text-white">
+                      {item.banner}
+                    </div>
+                  ) : (
+                    <div className="h-2 w-full bg-wb-cream" />
+                  )}
+                  <div className="flex flex-1 flex-col justify-between p-6">
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-base font-extrabold text-wb-ink">{item.label}</span>
+                        <span className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[10px] font-bold text-wb-coral">
+                          {item.badge}
+                        </span>
+                      </div>
+                      <p className="mt-3 text-xl font-extrabold tracking-tight text-wb-ink">{item.price}</p>
+                      <p className="mt-1.5 text-xs leading-5 text-wb-muted">{item.summary}</p>
+                      <ul className="mt-4 space-y-2 border-t border-wb-line pt-3.5 text-xs text-wb-ink">
+                        {item.perks.map((perk) => (
+                          <li key={perk} className="flex items-start gap-1.5">
+                            <Check size={14} className="mt-0.5 shrink-0 text-wb-coral" aria-hidden="true" />
+                            <span>{perk}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div
+                      className={`mt-5 rounded-full py-2.5 text-center text-xs font-bold transition ${
+                        active ? "bg-wb-coral text-white" : "bg-wb-cream text-wb-ink"
+                      }`}
+                    >
+                      {active ? "선택됨 ✓" : "이 플랜 고르기"}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        )}
       </fieldset>
 
       {state.error && (

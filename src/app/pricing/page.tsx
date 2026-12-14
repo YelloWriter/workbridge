@@ -1,62 +1,29 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
-import { LAUNCH_PACKS } from "@/components/studio/blueprint-schema";
+import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { PricingTierCards } from "@/components/pricing/pricing-cards";
 
 export const metadata: Metadata = {
   title: "요금표 · WorkBridge",
-  description: "목적형 런칭 팩과 투명한 10% 정산 수수료, 에스크로 대금 보호 안내.",
+  description: "개인용 1인 창업가 런칭 팩과 비즈니스 팀 플랜, 투명한 10% 정산 수수료 안내.",
 };
 
 export default function PricingPage() {
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-14 space-y-10">
-      <header className="rounded-3xl border border-wb-line bg-wb-cream px-6 py-8 sm:px-10 sm:py-10">
-        <p className="inline-flex rounded-full border border-wb-line bg-white px-3 py-1 text-xs font-semibold text-wb-coral">
+    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-14 space-y-12">
+      <header className="text-center">
+        <p className="inline-flex rounded-full border border-wb-line bg-wb-cream px-3.5 py-1 text-xs font-bold text-wb-coral">
           WorkBridge · 투명한 요금표
         </p>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-wb-ink sm:text-4xl">
-          AI 기획서는 무료, 정산 수수료는 딱 10%.
+        <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-wb-ink sm:text-4xl">
+          AI 기획서는 0원, 정산 수수료는 딱 10%.
         </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-wb-muted sm:text-base">
-          회원가입, AI 런칭 스튜디오 기획서 생성, 프로젝트 등록과 지원에는 별도 요금이 들지 않습니다. 계약이 완료되어 정산할 때만 10%의 플랫폼 수수료가 적용됩니다.
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-wb-muted sm:text-base">
+          회원가입과 AI 기획서 작성, 프로젝트 등록은 무료예요. 내 상황에 맞는 플랜을 골라 가볍게 시작해 보세요.
         </p>
       </header>
 
-      {/* Launch Packs Grid */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <h2 className="text-xl font-bold text-wb-ink">목적형 런칭 팩 구성</h2>
-            <p className="mt-1 text-sm text-wb-muted">AI가 아이디어 규모에 맞춰 정확한 기능별 견적 근거를 자동 산정해 드려요.</p>
-          </div>
-          <Link
-            href="/studio"
-            className="inline-flex items-center gap-1.5 rounded-full bg-wb-coral px-5 py-2.5 text-xs font-semibold text-white hover:bg-wb-coral-hover"
-          >
-            내 아이디어 예상 견적 1분 만에 보기 <ArrowRight size={14} aria-hidden="true" />
-          </Link>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {LAUNCH_PACKS.map((pack) => (
-            <article key={pack.id} className="wb-card flex flex-col justify-between p-6">
-              <div>
-                <span className="inline-flex rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-semibold text-wb-coral">
-                  {pack.badge}
-                </span>
-                <h3 className="mt-3 text-lg font-bold text-wb-ink">{pack.label}</h3>
-                <p className="mt-2 text-xs leading-6 text-wb-muted">{pack.summary}</p>
-              </div>
-              <div className="mt-5 border-t border-wb-line pt-4 text-xs text-wb-ink">
-                <p className="font-semibold">
-                  {pack.defaultRelay ? "디자인(30%) → 개발(70%) 2-빌더 릴레이" : "1인 전문 빌더 집중 진행"}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
+      <PricingTierCards />
 
       {/* Settlement Example + Escrow Protection */}
       <section className="grid gap-6 lg:grid-cols-2">
@@ -74,7 +41,7 @@ export default function PricingPage() {
 
         <div className="wb-surface flex flex-col justify-between p-6 sm:p-8">
           <div>
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-semibold text-wb-ink border border-wb-line">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-wb-line bg-white px-3 py-1 text-xs font-semibold text-wb-ink">
               <ShieldCheck size={14} className="text-wb-coral" aria-hidden="true" />
               에스크로 안전 보호 &amp; 체크포인트 정산
             </div>
@@ -86,16 +53,16 @@ export default function PricingPage() {
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-wb-coral" aria-hidden="true" />
-                <span>체크포인트 보드에서 진행 보고를 확인하고, AI 런칭 체크리스트를 점검한 뒤 완료 승인합니다.</span>
+                <span>체크포인트 보드에서 진행 보고를 확인하고, 출시 체크리스트를 점검한 뒤 완료 승인합니다.</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 size={16} className="mt-0.5 shrink-0 text-wb-coral" aria-hidden="true" />
-                <span>작업 완료 후 작업 로그는 7일, 최종 작업물은 30일간 안전하게 백업할 수 있습니다.</span>
+                <span>작업 완료 후 작업 로그는 7일, 최종 작업물은 30일간 언제든 백업할 수 있습니다.</span>
               </li>
             </ul>
           </div>
           <p className="mt-6 text-xs text-wb-muted">
-            자세한 진행 순서는 <Link href="/help" className="font-semibold text-wb-coral underline">이용방법</Link>에서 확인하세요.
+            자세한 진행 순서는 <Link href="/help" className="font-semibold text-wb-coral underline">이용방법</Link>에서 그림으로 확인해 보세요.
           </p>
         </div>
       </section>
