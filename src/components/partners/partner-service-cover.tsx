@@ -11,122 +11,175 @@ const artwork = {
 const covers = {
   web: [
     {
-      kicker: "WEB DEVELOPMENT",
-      lines: ["아이디어에 맞춘", "웹 서비스 개발"],
+      lines: ["웹 서비스", "MVP 개발"],
       image: artwork.web,
-      tone: "peach",
-      layout: "window",
+      tone: "cobalt",
+      layout: "flow",
     },
     {
-      kicker: "WEB APPLICATION",
-      lines: ["사용하기 편한", "웹 경험을 만들어요"],
+      lines: ["맞춤형 웹", "플랫폼 개발"],
       image: artwork.data,
-      tone: "sage",
-      layout: "tilt",
+      tone: "navy",
+      layout: "glass",
     },
     {
-      kicker: "RESPONSIVE WEB",
-      lines: ["모든 화면에서", "자연스럽게"],
+      lines: ["반응형 웹", "사이트 제작"],
       image: artwork.web,
-      tone: "sky",
-      layout: "tilt",
+      tone: "teal",
+      layout: "glass",
+    },
+  ],
+  landing: [
+    {
+      lines: ["반응형 웹", "랜딩페이지"],
+      image: artwork.web,
+      tone: "teal",
+      layout: "glass",
+    },
+  ],
+  backend: [
+    {
+      lines: ["백엔드·API", "시스템 개발"],
+      image: artwork.data,
+      tone: "slate",
+      layout: "flow",
     },
   ],
   app: [
     {
-      kicker: "MOBILE APPLICATION",
-      lines: ["손안에서 시작되는", "새로운 서비스"],
+      lines: ["모바일 앱", "맞춤 개발"],
       image: artwork.app,
-      tone: "mint",
-      layout: "tilt",
+      tone: "indigo",
+      layout: "glass",
     },
     {
-      kicker: "APP DEVELOPMENT",
-      lines: ["아이디어를 담은", "나만의 앱 만들기"],
+      lines: ["앱 서비스", "설계·개발"],
       image: artwork.app,
-      tone: "lavender",
-      layout: "window",
+      tone: "teal",
+      layout: "flow",
+    },
+  ],
+  ios: [
+    {
+      lines: ["iOS 앱", "네이티브 개발"],
+      image: artwork.app,
+      tone: "navy",
+      layout: "glass",
+    },
+  ],
+  android: [
+    {
+      lines: ["Android 앱", "서비스 개발"],
+      image: artwork.app,
+      tone: "teal",
+      layout: "flow",
     },
   ],
   design: [
     {
-      kicker: "UI / UX DESIGN",
-      lines: ["좋은 경험을 위한", "인터페이스 디자인"],
+      lines: ["UI·UX", "화면 디자인"],
       image: artwork.design,
-      tone: "sand",
-      layout: "window",
+      tone: "violet",
+      layout: "glass",
     },
     {
-      kicker: "BRAND & DIGITAL",
-      lines: ["브랜드의 개성을", "화면에 담아요"],
+      lines: ["서비스 UI", "제품 디자인"],
       image: artwork.design,
-      tone: "peach",
-      layout: "tilt",
+      tone: "indigo",
+      layout: "flow",
     },
+  ],
+  brand: [
     {
-      kicker: "PRODUCT DESIGN",
-      lines: ["취향을 넘어", "경험을 디자인해요"],
-      image: artwork.app,
-      tone: "lavender",
-      layout: "tilt",
+      lines: ["브랜드·웹", "디자인"],
+      image: artwork.design,
+      tone: "violet",
+      layout: "flow",
+    },
+  ],
+  appDesign: [
+    {
+      lines: ["앱 UI·UX", "디자인"],
+      image: artwork.design,
+      tone: "violet",
+      layout: "glass",
     },
   ],
   ai: [
     {
-      kicker: "AI & DATA",
-      lines: ["데이터가 만드는", "새로운 가능성"],
+      lines: ["AI 서비스", "맞춤 구축"],
       image: artwork.data,
-      tone: "sky",
-      layout: "window",
+      tone: "cobalt",
+      layout: "flow",
     },
+  ],
+  llm: [
     {
-      kicker: "AI SOLUTIONS",
-      lines: ["복잡한 업무를", "더 간결하게"],
+      lines: ["LLM 기반", "AI 서비스 개발"],
       image: artwork.data,
-      tone: "mint",
-      layout: "tilt",
+      tone: "navy",
+      layout: "glass",
+    },
+  ],
+  data: [
+    {
+      lines: ["데이터 분석", "대시보드 구축"],
+      image: artwork.data,
+      tone: "teal",
+      layout: "flow",
     },
   ],
   planning: [
     {
-      kicker: "SERVICE PLANNING",
-      lines: ["막연한 아이디어를", "실행 가능한 계획으로"],
+      lines: ["서비스 기획", "MVP 설계"],
       image: artwork.data,
-      tone: "sand",
-      layout: "tilt",
+      tone: "slate",
+      layout: "glass",
     },
+  ],
+  marketing: [
     {
-      kicker: "STRATEGY & GROWTH",
-      lines: ["서비스의 다음을", "함께 설계해요"],
-      image: artwork.web,
-      tone: "peach",
-      layout: "window",
+      lines: ["마케팅 전략", "콘텐츠 기획"],
+      image: artwork.design,
+      tone: "violet",
+      layout: "flow",
     },
   ],
   general: [
     {
-      kicker: "BUILD YOUR NEXT",
-      lines: ["생각을 구체적으로", "가능성을 현실로"],
+      lines: ["빌더 서비스", "프로필 확인"],
       image: artwork.design,
-      tone: "sage",
-      layout: "window",
+      tone: "slate",
+      layout: "glass",
     },
   ],
 };
 
-type CoverPartner = Pick<PartnerProfile, "id" | "category" | "skills">;
+type CoverPartner = Pick<PartnerProfile, "id" | "category" | "skills" | "bio">;
 
 function coverFamily(person: CoverPartner): keyof typeof covers {
-  const text = `${person.category} ${person.skills.join(" ")}`;
-  if (/디자인|UI|UX|브랜딩/i.test(person.category)) return "design";
-  if (/AI|데이터/i.test(person.category)) return "ai";
-  if (
-    /앱|모바일/.test(person.category) ||
-    /Flutter|React Native|Swift|Kotlin/i.test(text)
-  )
+  const skills = person.skills.join(" ");
+  const text = `${person.category} ${skills} ${person.bio}`;
+  if (/디자인|UI|UX|브랜딩/i.test(person.category)) {
+    if (/브랜딩|브랜드/.test(skills)) return "brand";
+    if (/앱|모바일/.test(skills)) return "appDesign";
+    return "design";
+  }
+  if (/AI|데이터/i.test(person.category)) {
+    if (/LangChain|LLM|RAG/i.test(text)) return "llm";
+    return /OpenAI|챗봇/i.test(text) ? "ai" : "data";
+  }
+  if (/Swift|SwiftUI/i.test(skills)) return "ios";
+  if (/Kotlin|Android/i.test(skills)) return "android";
+  if (/앱|모바일/.test(person.category) || /Flutter|React Native/i.test(skills))
     return "app";
-  if (/웹|개발|프론트|백엔드/i.test(person.category)) return "web";
-  if (/기획|마케팅|사업|전략/.test(person.category)) return "planning";
+  if (/웹|개발|프론트|백엔드/i.test(person.category)) {
+    if (/Spring|백엔드|API/.test(skills)) return "backend";
+    if (/랜딩|Framer Motion/i.test(text)) return "landing";
+    return "web";
+  }
+  if (/마케팅/.test(person.category)) return "marketing";
+  if (/기획|사업|전략/.test(person.category)) return "planning";
   return "general";
 }
 
@@ -147,12 +200,16 @@ export function PartnerServiceCover({
 }) {
   const family = covers[coverFamily(person)];
   const cover = family[identityVariant(person.id) % family.length];
+  const skills = person.skills.slice(0, 3);
   return (
     <div
       className={`partner-service-cover partner-cover-${cover.tone} partner-cover-${cover.layout}`}
     >
+      <span className="partner-cover-decoration" aria-hidden="true" />
       <div className="partner-cover-copy">
-        <span className="partner-cover-kicker">{cover.kicker}</span>
+        <span className="partner-cover-kicker">
+          {person.skills.slice(0, 2).join(" · ") || "BUILDUP PARTNER"}
+        </span>
         <span className="partner-cover-title">
           {cover.lines.map((line) => (
             <span key={line}>{line}</span>
@@ -165,11 +222,17 @@ export function PartnerServiceCover({
           alt={`${person.category} 서비스 화면 목업 예시`}
           width={672}
           height={378}
-          sizes="(max-width: 539px) 90vw, (max-width: 1199px) 40vw, 25vw"
+          sizes="(max-width: 539px) 35vw, (max-width: 1199px) 18vw, 12vw"
           preload={priority}
         />
       </div>
-      <span className="partner-cover-decoration" aria-hidden="true" />
+      {skills.length > 0 && (
+        <div className="partner-cover-skills">
+          {skills.map((skill) => (
+            <span key={skill}>{skill}</span>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
