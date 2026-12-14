@@ -24,7 +24,7 @@ export default function NewProjectPage({
 }) {
   return (
     <PageShell title={TITLE} description={DESCRIPTION}>
-      <Suspense fallback={<Notice>불러오고 있어요…</Notice>}>
+      <Suspense fallback={null}>
         <NewProjectContent searchParams={searchParams} />
       </Suspense>
     </PageShell>

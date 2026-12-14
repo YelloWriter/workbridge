@@ -4,7 +4,6 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { StudioForm } from "@/components/studio/studio-form";
-import { StudioFormSkeleton } from "@/components/ui/skeleton";
 import { LAUNCH_PACK_LABELS, type LaunchPack } from "@/components/studio/blueprint-schema";
 
 export const maxDuration = 60;
@@ -27,7 +26,7 @@ export default function StudioPage({
           머릿속에 떠오른 대로 편하게 적어 주세요. 빌더들이 바로 알아듣는 기획서와 적정 예산, 화면 구상까지 보기 좋게 다듬어 놓을게요.
         </p>
       </header>
-      <Suspense fallback={<StudioFormSkeleton />}>
+      <Suspense fallback={null}>
         <StudioContent searchParams={searchParams} />
       </Suspense>
     </main>

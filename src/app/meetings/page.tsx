@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { CalendarClock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
-import { ListRowsSkeleton } from "@/components/ui/skeleton";
 import { MeetingForm } from "./meeting-form";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -16,7 +15,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default function MeetingsPage() {
   return (
-    <Suspense fallback={<main className="wb-page py-14"><ListRowsSkeleton count={3} /></main>}>
+    <Suspense fallback={null}>
       <MeetingsContent />
     </Suspense>
   );

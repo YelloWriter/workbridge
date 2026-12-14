@@ -7,11 +7,10 @@ import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { AgreementActions } from "@/components/contracts/agreement-actions";
 import { workPhase } from "@/components/contracts/phase";
 import { PhaseBadge } from "@/components/projects/ui";
-import { ListRowsSkeleton } from "@/components/ui/skeleton";
 
 export default function ContractsPage() {
   return (
-    <Suspense fallback={<Shell title="계약 목록"><ListRowsSkeleton count={4} /></Shell>}>
+    <Suspense fallback={null}>
       <ContractsContent />
     </Suspense>
   );

@@ -6,7 +6,7 @@ import { safeNext } from "@/lib/supabase/profile";
 
 export default function SignupPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   return (
-    <Suspense fallback={<p className="p-8 text-center text-slate-500">회원가입 화면을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <SignupContent searchParams={searchParams} />
     </Suspense>
   );

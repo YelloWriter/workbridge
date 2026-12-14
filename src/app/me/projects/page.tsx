@@ -9,7 +9,6 @@ import { buttonClass, dangerButtonClass, Notice, PageShell, PreviewNotice, Proje
 import { closeProject, deleteProject } from "@/app/projects/actions";
 import { cancelDeal, terminateUnpaidContract } from "@/app/contracts/deal-actions";
 import { createClient } from "@/lib/supabase/server";
-import { ProjectsGridSkeleton } from "@/components/ui/skeleton";
 
 export default function MyProjectsPage() {
   return (
@@ -18,7 +17,7 @@ export default function MyProjectsPage() {
       description="내가 등록한 프로젝트와 거래 단계를 한눈에 확인해요."
       actions={<Link href="/projects/new" className={buttonClass}>프로젝트 등록</Link>}
     >
-      <Suspense fallback={<ProjectsGridSkeleton showFilter={false} />}>
+      <Suspense fallback={null}>
         <MyProjects />
       </Suspense>
     </PageShell>

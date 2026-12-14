@@ -6,7 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/profile";
 
 export default function RequestsPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-center">지원 요청을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <Requests />
     </Suspense>
   );

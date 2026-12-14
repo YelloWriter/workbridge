@@ -10,7 +10,6 @@ import { ActionButton } from "@/components/projects/action-button";
 import { SaveFilterForm } from "@/components/projects/saved-filters";
 import { buttonClass, Notice, PageShell, Pagination, PreviewNotice, ProjectCard } from "@/components/projects/ui";
 import { removeSavedFilter, saveFilter } from "@/app/projects/actions";
-import { ProjectsGridSkeleton } from "@/components/ui/skeleton";
 import { ChristmasPromoBanner } from "@/components/layout/christmas-promo-banner";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -25,7 +24,7 @@ export default function ProjectsPage({ searchParams }: { searchParams: SearchPar
       <div className="mb-6">
         <ChristmasPromoBanner variant="builder" />
       </div>
-      <Suspense fallback={<ProjectsGridSkeleton />}>
+      <Suspense fallback={null}>
         <ProjectList searchParams={searchParams} />
       </Suspense>
     </PageShell>

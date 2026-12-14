@@ -5,7 +5,6 @@ import { findSimilarProjects, isSupabaseConfigured, searchProjects } from "@/com
 import { BASE_LIST_PARAMS } from "@/components/projects/model";
 import { buttonClass, inputClass, Notice, PageShell, PreviewNotice, ProjectCard } from "@/components/projects/ui";
 import { ProjectPortfolioMarquee } from "@/components/projects/portfolio-marquee";
-import { ProjectsGridSkeleton } from "@/components/ui/skeleton";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -16,7 +15,7 @@ export default function SimilarProjectsPage({ searchParams }: { searchParams: Se
       title="비슷한 프로젝트 찾기"
       description="만들고 싶은 것을 문장으로 적으면, 제목·기술·설명이 비슷한 프로젝트를 먼저 보여 드려요."
     >
-      <Suspense fallback={<ProjectsGridSkeleton showFilter={false} />}>
+      <Suspense fallback={null}>
         <SimilarList searchParams={searchParams} />
       </Suspense>
     </PageShell>

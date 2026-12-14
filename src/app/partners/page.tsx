@@ -4,7 +4,6 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { PartnersBrowser, type PartnerProfile } from "@/components/partners/partners-browser";
-import { PartnersGridSkeleton } from "@/components/ui/skeleton";
 import { ChristmasPromoBanner } from "@/components/layout/christmas-promo-banner";
 
 export default function PartnersPage() {
@@ -29,7 +28,7 @@ export default function PartnersPage() {
           🎁 빌더 전용 혜택 보기
         </Link>
       </header>
-      <Suspense fallback={<PartnersGridSkeleton />}>
+      <Suspense fallback={null}>
         <Partners />
       </Suspense>
       <div className="mt-12">

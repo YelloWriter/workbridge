@@ -5,13 +5,12 @@ import { connection } from "next/server";
 import { AccountForms } from "@/app/me/account/account-forms";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
-import { DetailCardSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "계정 설정 · WorkBridge" };
 
 export default function AccountPage() {
   return (
-    <Suspense fallback={<main className="wb-page py-14"><DetailCardSkeleton /></main>}>
+    <Suspense fallback={null}>
       <AccountContent />
     </Suspense>
   );

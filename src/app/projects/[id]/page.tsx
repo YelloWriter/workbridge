@@ -14,7 +14,6 @@ import {
 import { closeProject, toggleBookmark } from "@/app/projects/actions";
 import { createClient } from "@/lib/supabase/server";
 import { ProjectDescriptionCard, ProjectFeaturesGrid } from "@/components/projects/project-detail-cards";
-import { DetailCardSkeleton } from "@/components/ui/skeleton";
 import {
   LAUNCH_PACK_LABELS,
   PACK_STAGE_LABELS,
@@ -25,7 +24,7 @@ import {
 
 export default function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<PageShell title="프로젝트"><DetailCardSkeleton /></PageShell>}>
+    <Suspense fallback={null}>
       <ProjectDetail params={params} />
     </Suspense>
   );

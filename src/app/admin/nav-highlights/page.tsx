@@ -12,7 +12,7 @@ import { NavHighlightsEditor } from "./editor";
 
 export default function AdminNavHighlightsPage() {
   return (
-    <Suspense fallback={<p className="wb-admin-wait">상단 메뉴 강조 설정을 불러오고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <AdminNavHighlightsContent />
     </Suspense>
   );
