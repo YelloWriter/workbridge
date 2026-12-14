@@ -225,7 +225,7 @@ export function BlueprintView({
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `workbridge-prd-${blueprint.id.slice(0, 8)}.md`;
+    a.download = `buildup-prd-${blueprint.id.slice(0, 8)}.md`;
     a.click();
     URL.revokeObjectURL(url);
   }
