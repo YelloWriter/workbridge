@@ -8,7 +8,7 @@ import {
   PartnersBrowser,
   type PartnerProfile,
 } from "@/components/partners/partners-browser";
-import { demoPortrait } from "@/components/partners/demo-portraits";
+import { isDemoBuilder } from "@/components/partners/demo-builders";
 import "@/components/partners/partners.css";
 import { ChristmasPromoBanner } from "@/components/layout/christmas-promo-banner";
 
@@ -69,7 +69,7 @@ async function Partners() {
   const { data: people } = await supabase
     .from("profiles")
     .select(
-      "id, name, category, skills, career_years, bio, portfolio_url, avatar_url, hourly_rate",
+      "id, name, category, skills, career_years, bio, portfolio_url, hourly_rate",
     )
     .eq("role", "freelancer")
     .order("name");
@@ -114,8 +114,7 @@ async function Partners() {
       careerYears: person.career_years ?? null,
       bio: person.bio || "",
       portfolioUrl: person.portfolio_url || null,
-      avatarUrl: person.avatar_url || demoPortrait(person.id),
-      isDemoPortrait: !person.avatar_url && Boolean(demoPortrait(person.id)),
+      isDemoProfile: isDemoBuilder(person.id),
       hourlyRate: person.hourly_rate ?? null,
       portfolios: portfoliosByUser.get(person.id) ?? [],
       reviewCount,
