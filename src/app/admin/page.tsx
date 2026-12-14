@@ -24,7 +24,7 @@ async function AdminHome() {
   const groups = [...new Set(ADMIN_TABLES.map((table) => table.group))];
   return (
     <main className="wb-admin-page">
-      <p className="wb-admin-kicker">WorkBridge</p>
+      <p className="wb-admin-kicker">빌드업</p>
       <h1>관리</h1>
       <p className="wb-admin-lede">
         회원, 프로젝트, 지원, 계약, 결제를 나누어 보여 줍니다. 한 목록은 최근 50건까지이고, 지운 항목은 흐리게 남습니다. 비밀번호와 비밀 키는 여기 없습니다.

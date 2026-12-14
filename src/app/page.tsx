@@ -35,7 +35,7 @@ export default function Home() {
       <Suspense fallback={<div className="wb-home-headerPlaceholder" />}><HeroHeader /></Suspense>
       <div className="wb-home-heroContent">
         <h1 id="home-title" tabIndex={-1}>좋은 연결에서,<br />더 나은 일이 시작됩니다.</h1>
-        <p className="wb-home-heroDescription">당신의 아이디어에 꼭 맞는 전문성을 만나세요.<br />프로젝트의 시작부터 완성까지, WorkBridge와 함께하세요.</p>
+        <p className="wb-home-heroDescription">당신의 아이디어에 꼭 맞는 전문성을 만나세요.<br />프로젝트의 시작부터 완성까지, 빌드업과 함께하세요.</p>
         <div className="wb-home-searchWrap">
           <HeroSearch />
           <div className="wb-home-quickSearch"><span>관심 있는 분야</span>{CATEGORIES.map(category => <Link key={category} href={`/projects?category=${encodeURIComponent(category)}`}>{category}<ArrowUpRight size={11} aria-hidden="true" /></Link>)}</div>
@@ -43,7 +43,7 @@ export default function Home() {
       </div>
     </section>
 
-    <section className="wb-home-trustStrip" aria-label="WorkBridge에서 이어지는 경험">
+    <section className="wb-home-trustStrip" aria-label="빌드업에서 이어지는 경험">
       <div><BadgeCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>전문성을 발견하는 연결</strong><span>프로필과 포트폴리오로 알아가세요</span></p></div>
       <div><FileCheck2 size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>같은 이해에서 시작하는 계약</strong><span>금액을 합의하고 전자 서명으로 약속해요</span></p></div>
       <div><ShieldCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>완료까지 이어지는 과정</strong><span>작업 완료 보고부터 승인, 리뷰까지 한곳에서</span></p></div>
@@ -77,7 +77,7 @@ export default function Home() {
 
     <section className="wb-home-similarSection" aria-labelledby="similar-title"><div className="wb-home-similarIcon"><Sparkles size={26} strokeWidth={1.4} aria-hidden="true" /></div><div><p className="wb-home-eyebrow">A LITTLE INSPIRATION</p><h2 id="similar-title">막연한 아이디어도, 좋은 시작이 될 수 있어요.</h2><p>만들고 싶은 것을 적으면 비슷한 프로젝트를 찾아드려요.</p></div><form action="/projects/similar" method="get" className="wb-home-similarForm"><label><span className="sr-only">만들고 싶은 것</span><input name="text" required maxLength={500} placeholder="예: 상품을 추천하는 쇼핑몰" /></label><button type="submit" aria-label="비슷한 프로젝트 찾기"><Search size={19} aria-hidden="true" /></button></form></section>
 
-    <section className="wb-home-finalCta" aria-labelledby="start-title"><div><p>LET’S BUILD WHAT’S NEXT.</p><h2 id="start-title">당신의 다음 가능성,<br />여기서 시작하세요.</h2></div><Link href="/signup">WorkBridge 시작하기 <ArrowUpRight size={22} aria-hidden="true" /></Link><span className="wb-home-ctaDecoration" aria-hidden="true">↗</span></section>
+    <section className="wb-home-finalCta" aria-labelledby="start-title"><div><p>LET’S BUILD WHAT’S NEXT.</p><h2 id="start-title">당신의 다음 가능성,<br />여기서 시작하세요.</h2></div><Link href="/signup">빌드업 시작하기 <ArrowUpRight size={22} aria-hidden="true" /></Link><span className="wb-home-ctaDecoration" aria-hidden="true">↗</span></section>
   </main>;
 }
 

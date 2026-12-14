@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "이용방법 · WorkBridge" };
+export const metadata: Metadata = { title: "이용방법 · 빌드업" };
 
 const CLIENT_STEPS = [
   { title: "가입하고 의뢰인을 고릅니다", body: "이메일로 가입한 뒤 역할 화면에서 의뢰인을 고릅니다. 이름은 프로필에 적습니다." },
