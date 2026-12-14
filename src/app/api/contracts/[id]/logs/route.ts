@@ -76,7 +76,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": "application/json; charset=utf-8",
-        "Content-Disposition": `attachment; filename="workbridge-logs-${contract.id.slice(0, 8)}.json"`,
+        "Content-Disposition": `attachment; filename="buildup-logs-${contract.id.slice(0, 8)}.json"`,
       },
     });
   }
@@ -110,7 +110,7 @@ export async function GET(
     status: 200,
     headers: {
       "Content-Type": "text/markdown; charset=utf-8",
-      "Content-Disposition": `attachment; filename="workbridge-logs-${contract.id.slice(0, 8)}.md"`,
+      "Content-Disposition": `attachment; filename="buildup-logs-${contract.id.slice(0, 8)}.md"`,
     },
   });
 }

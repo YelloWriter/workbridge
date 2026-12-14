@@ -20,12 +20,12 @@ export function RelayStepDemo({ stageIndex }: { stageIndex: number }) {
 
   const url =
     stageIndex === 0
-      ? "workbridge.kr/studio"
+      ? "buildup.kr/studio"
       : stageIndex === 1
-        ? "workbridge.kr/partners"
+        ? "buildup.kr/partners"
         : stageIndex === 2
-          ? "workbridge.kr/workspace/checkpoint"
-          : "workbridge.kr/workspace/launch";
+          ? "buildup.kr/workspace/checkpoint"
+          : "buildup.kr/workspace/launch";
 
   const label =
     stageIndex === 0
