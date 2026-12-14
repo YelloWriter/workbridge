@@ -10,6 +10,7 @@
 .wb-shell-navigation { display:flex; align-items:center; justify-content:space-between; flex:1; gap:20px; }
 .wb-shell-primaryNav, .wb-shell-accountNav { display:flex; align-items:center; gap:27px; font-size:13px; font-weight:550; }
 .wb-shell-primaryNav > a { padding:27px 0; }
+.wb-shell-primaryNav > a.wb-nav-pill { padding:7px 14px; line-height:1.25; }
 .wb-shell-primaryNav > a:hover, .wb-shell-primaryNav > a[aria-current], .wb-shell-login:hover { color:var(--shell-coral); }
 .wb-shell-accountNav { gap:20px; }
 .wb-shell-login { font-size:13px; }
