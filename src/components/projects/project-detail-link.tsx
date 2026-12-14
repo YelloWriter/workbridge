@@ -13,5 +13,6 @@ export function ProjectDetailLink({ id, title }: { id: string; title: string }) 
 
 function NavigationStatus() {
   const { pending } = useLinkStatus();
-  return <span role="status" className="ml-2 inline-block text-xs font-medium text-teal-800">{pending ? "상세 여는 중…" : "상세 보기 →"}</span>;
+  if (!pending) return null;
+  return <span role="status" className="ml-2 inline-block text-xs font-medium text-wb-coral">여는 중…</span>;
 }

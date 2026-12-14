@@ -433,6 +433,37 @@
   animation: wb-twinkle 2.2s ease-in-out infinite;
 }
 
+/* Imweb-style Smooth Infinite Portfolio Marquee */
+@keyframes wb-marquee-left {
+  0% { transform: translate3d(0, 0, 0); }
+  100% { transform: translate3d(-50%, 0, 0); }
+}
+
+@keyframes wb-marquee-right {
+  0% { transform: translate3d(-50%, 0, 0); }
+  100% { transform: translate3d(0, 0, 0); }
+}
+
+.wb-marquee-row {
+  display: flex;
+  width: max-content;
+  gap: 1.25rem;
+  will-change: transform;
+}
+
+.wb-marquee-left {
+  animation: wb-marquee-left 44s linear infinite;
+}
+
+.wb-marquee-right {
+  animation: wb-marquee-right 48s linear infinite;
+}
+
+.wb-marquee-wrap:hover .wb-marquee-row,
+.wb-marquee-row.is-paused {
+  animation-play-state: paused;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .wb-page-enter,
   .wb-route-gleam,
