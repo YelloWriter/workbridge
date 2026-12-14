@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowRight, X } from "lucide-react";
 
 export interface SitePopupData {
@@ -41,7 +42,7 @@ export function SitePopupModal({ popup }: { popup: SitePopupData }) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
   function dismissToday() {
     try {
@@ -52,12 +53,12 @@ export function SitePopupModal({ popup }: { popup: SitePopupData }) {
     setOpen(false);
   }
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={popup.title}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-black/55 px-4 pb-8 pt-6 backdrop-blur-[2px] sm:pt-12"
       onClick={() => setOpen(false)}
     >
       <div
@@ -115,6 +116,7 @@ export function SitePopupModal({ popup }: { popup: SitePopupData }) {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
