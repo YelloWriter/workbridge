@@ -103,10 +103,10 @@ function AnimatedCursor({
 function Step01StudioDemo({ beat }: { beat: number }) {
   const cursorPos =
     beat === 0
-      ? { left: "32%", top: "36%", clicking: false }
+      ? { left: "36%", top: "28%", clicking: false }
       : beat === 1
-        ? { left: "78%", top: "42%", clicking: true }
-        : { left: "66%", top: "74%", clicking: false };
+        ? { left: "89%", top: "28%", clicking: true }
+        : { left: "78%", top: "76%", clicking: false };
 
   return (
     <div className="relative space-y-3.5">

@@ -3,11 +3,9 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import {
   ChevronDown,
-  ClipboardCheck,
   Cpu,
   FileText,
   Globe,
-  Layers,
   Palette,
   Smartphone,
   Sparkles,
@@ -33,33 +31,6 @@ const QUICK_CHIPS = [
   { label: "브랜드·디자인", href: "/projects?category=%EB%94%94%EC%9E%90%EC%9D%B8", icon: Palette, accent: false },
   { label: "서비스 기획", href: "/projects?category=%EA%B8%B0%ED%9A%8D", icon: FileText, accent: false },
   { label: "AI 기능 붙이기", href: "/projects?category=%EB%8D%B0%EC%9D%B4%ED%84%B0%C2%B7AI", icon: Cpu, accent: false },
-];
-
-const BENTO_FEATURES = [
-  {
-    step: "01 · AI 스튜디오",
-    title: "말만 해도 기획서가 돼요",
-    body: "“이런 거 만들고 싶어요” 한마디면 충분해요. 꼭 필요한 기능과 적정 예산, 화면 구상까지 보기 좋게 정리해 드려요.",
-    href: "/studio",
-    cta: "기획서 써보기",
-    icon: Sparkles,
-  },
-  {
-    step: "02 · 듀오 릴레이",
-    title: "디자인 끝나면, 개발이 바통 터치",
-    body: "디자이너 따로, 개발자 따로 설명하느라 지치지 마세요. 마음에 드는 시안을 고르면 개발자가 그대로 이어서 만들어요.",
-    href: "/partners",
-    cta: "빌더 둘러보기",
-    icon: Layers,
-  },
-  {
-    step: "03 · 체크포인트 보드",
-    title: "중간중간 보고, 맘에 들면 고!",
-    body: "카톡·메일 뒤적일 필요 없어요. 한 화면에서 진행 상황을 보고, 버튼 한 번 눌러 방향을 정해요.",
-    href: "/help",
-    cta: "진행 방식 보기",
-    icon: ClipboardCheck,
-  },
 ];
 
 const TRUST_STATS = [
@@ -124,11 +95,11 @@ export default function Home() {
             계획부터 디자인, 개발, 출시까지 딱 맞는 팀이 이어서 완성해요.
           </p>
 
-          <div className="wb-stagger-4 mt-7 w-full max-w-[680px]">
+          <div className="wb-stagger-4 mt-7 w-full max-w-[780px]">
             <form
               action="/studio"
               method="get"
-              className="flex flex-col gap-2 rounded-[24px] bg-white p-2 shadow-[0_14px_40px_rgba(0,0,0,0.22)] transition-shadow duration-300 focus-within:shadow-[0_18px_48px_rgba(226,99,82,0.32)] sm:flex-row sm:items-center sm:rounded-full"
+              className="flex max-w-[680px] flex-col gap-2 rounded-[24px] bg-white p-2 shadow-[0_14px_40px_rgba(0,0,0,0.22)] transition-shadow duration-300 focus-within:shadow-[0_18px_48px_rgba(226,99,82,0.32)] sm:flex-row sm:items-center sm:rounded-full"
             >
               <label className="flex-1">
                 <span className="sr-only">만들고 싶은 서비스</span>
@@ -147,13 +118,13 @@ export default function Home() {
               </button>
             </form>
 
-            {/* Tactile Frosted Glass Pill Buttons (Zero ↗ arrows!) */}
-            <div className="mt-5 flex flex-wrap items-center gap-2">
+            {/* Tactile Frosted Glass Pill Buttons — Single Horizontal Row */}
+            <div className="mt-5 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:overflow-visible">
               {QUICK_CHIPS.map(({ label, href, icon: Icon, accent }) => (
                 <Link
                   key={label}
                   href={href}
-                  className={`wb-btn-pop inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold backdrop-blur-md ${
+                  className={`wb-btn-pop inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-2 text-xs font-semibold backdrop-blur-md ${
                     accent
                       ? "bg-wb-coral text-white shadow-sm hover:bg-wb-coral-hover"
                       : "border border-white/25 bg-white/15 text-white hover:bg-white/25"
@@ -167,14 +138,14 @@ export default function Home() {
           </div>
         </div>
 
-        {/* Gentle Floating Scroll Cue */}
+        {/* Prominent Floating Scroll Cue */}
         <a
           href="#home-relay"
           aria-label="아래로 내려서 살펴보기"
-          className="wb-animate-float absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-1.5 rounded-full border border-white/25 bg-black/25 px-3.5 py-1.5 text-[11px] font-semibold text-white/90 backdrop-blur-md transition hover:bg-black/40 sm:inline-flex"
+          className="wb-animate-float absolute bottom-7 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 rounded-full border border-white/35 bg-black/35 px-6 py-3 text-sm font-bold text-white shadow-[0_10px_28px_rgba(0,0,0,0.28)] backdrop-blur-md transition hover:bg-black/50 sm:inline-flex"
         >
           <span>아래로 내려서 살펴보기</span>
-          <ChevronDown size={13} aria-hidden="true" />
+          <ChevronDown size={16} aria-hidden="true" />
         </a>
       </section>
 
@@ -237,41 +208,12 @@ export default function Home() {
       <section
         id="home-relay"
         data-wb-reveal
-        className="mx-auto w-full max-w-6xl px-5 pt-12 sm:pt-16"
+        className="mx-auto w-full max-w-6xl px-5 pb-14 pt-12 sm:pb-20 sm:pt-16"
         aria-label="실시간 듀오 릴레이 현황"
       >
         <Suspense fallback={<RelayBannerSkeleton />}>
           <HomeLiveRelay />
         </Suspense>
-      </section>
-
-      {/* Toss-Style 3-Column Bento Value Cards */}
-      <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pb-14 pt-12 sm:pb-20 sm:pt-16" aria-label="WorkBridge 핵심 경험">
-        <div className="grid gap-5 md:grid-cols-3">
-          {BENTO_FEATURES.map(({ step, title, body, href, cta, icon: Icon }) => (
-            <Link
-              key={step}
-              href={href}
-              className="wb-card-interactive group flex flex-col justify-between p-7"
-            >
-              <div>
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-wb-cream px-3 py-1 text-[11px] font-bold text-wb-coral">
-                    {step}
-                  </span>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#fff4f1] text-wb-coral transition duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-wb-coral group-hover:text-white">
-                    <Icon size={18} aria-hidden="true" />
-                  </span>
-                </div>
-                <h2 className="mt-5 text-xl font-bold tracking-tight text-wb-ink">{title}</h2>
-                <p className="mt-2.5 text-sm leading-6 text-wb-muted">{body}</p>
-              </div>
-              <span className="mt-6 inline-flex w-fit rounded-full bg-wb-cream px-4 py-2 text-xs font-bold text-wb-ink transition group-hover:bg-wb-forest group-hover:text-white">
-                {cta}
-              </span>
-            </Link>
-          ))}
-        </div>
       </section>
 
       {/* Radiant 3D Generative AI Promise Cards */}
