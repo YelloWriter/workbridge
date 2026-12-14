@@ -36,7 +36,7 @@ async function ReviewsContent() {
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-14 space-y-8">
       <header className="rounded-3xl border border-wb-line bg-wb-cream px-6 py-8 sm:px-10">
         <p className="inline-flex rounded-full border border-wb-line bg-white px-3 py-1 text-xs font-semibold text-wb-coral">
-          WorkBridge · 이용후기
+          빌드업 · 이용후기
         </p>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-wb-ink sm:text-3xl">
           실제 완료된 계약에서 남긴 솔직한 협업 후기

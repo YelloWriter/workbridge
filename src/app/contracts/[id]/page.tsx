@@ -247,7 +247,7 @@ function Fact({ label, value }: { label: string; value: string }) {
 function Shell({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
     <main className="mx-auto w-full max-w-4xl px-5 py-10 sm:py-14">
-      <p className="mb-2 text-sm font-semibold text-teal-700">WorkBridge</p>
+      <p className="mb-2 text-sm font-semibold text-teal-700">빌드업</p>
       <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
       {description && <p className="mt-3 text-slate-600">{description}</p>}
       <div className="mt-8">{children}</div>

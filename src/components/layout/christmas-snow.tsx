@@ -83,7 +83,7 @@ export function ChristmasTopRibbon() {
             onClick={() => setModalOpen(true)}
             className="cursor-pointer font-bold text-white transition hover:text-[#f6c967]"
           >
-            Merry WorkBridge 🎄 1인 창업가 첫 런칭 팩{" "}
+            Merry 빌드업 🎄 1인 창업가 첫 런칭 팩{" "}
             <strong className="text-[#f6c967]">20% 할인</strong> + 빌더 첫 완료{" "}
             <strong className="text-[#f6c967]">50% 페이백</strong>
           </button>
@@ -113,7 +113,7 @@ export function ChristmasTopRibbon() {
           <div
             role="dialog"
             aria-modal="true"
-            aria-label="WorkBridge 크리스마스 홀리데이 이벤트 안내"
+            aria-label="빌드업 크리스마스 홀리데이 이벤트 안내"
             className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/55 p-4 backdrop-blur-[2px] sm:p-6"
             onClick={() => setModalOpen(false)}
           >
@@ -139,7 +139,7 @@ export function ChristmasTopRibbon() {
                 <h2 className="mt-3.5 text-2xl font-extrabold leading-snug tracking-tight">
                   올겨울 첫 런칭,
                   <br />
-                  WorkBridge가 함께 쏩니다!
+                  빌드업이 함께 쏩니다!
                 </h2>
                 <p className="mt-2 text-xs leading-5 text-white/80">
                   12월 31일까지 AI 기획서를 만들고 첫 프로젝트를 시작하는 창업가와 빌더 모두에게 특별 혜택을 드려요.

@@ -28,7 +28,7 @@ export function AuthForm({
     <section className="mx-auto w-full max-w-md px-5 py-14 sm:py-20">
       <div className="wb-card p-7 sm:p-9">
         <p className="inline-flex rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-coral">
-          WorkBridge
+          빌드업
         </p>
         <h1 className="mt-3 text-2xl font-bold tracking-tight text-wb-ink">{title}</h1>
         <p className="mt-2 text-sm leading-6 text-wb-muted">{description}</p>

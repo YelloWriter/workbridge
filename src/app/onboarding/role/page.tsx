@@ -40,7 +40,7 @@ async function RoleContent({
 
   return (
     <section className="mx-auto w-full max-w-2xl px-4 py-16">
-      <h1 className="text-2xl font-semibold text-slate-900">WorkBridge에서 어떤 역할로 시작할까요?</h1>
+      <h1 className="text-2xl font-semibold text-slate-900">빌드업에서 어떤 역할로 시작할까요?</h1>
       <p className="mt-2 text-sm leading-6 text-slate-600">
         창업가는 AI 런칭 스튜디오로 프로젝트를 열고, 빌더는 정리된 기획안으로 서비스를 완성해요. 처음 선택한 역할은 가입 후 변경할 수 없으니 신중하게 골라 주세요.
       </p>

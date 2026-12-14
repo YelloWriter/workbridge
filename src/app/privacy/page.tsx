@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "개인정보처리방침 · WorkBridge",
-  description: "WorkBridge 개인정보 수집·이용·보관 및 파기 방침.",
+  title: "개인정보처리방침 · 빌드업",
+  description: "빌드업 개인정보 수집·이용·보관 및 파기 방침.",
 };
 
 export default function PrivacyPage() {
   return (
     <main className="mx-auto w-full max-w-4xl px-5 py-10 sm:py-14 space-y-6">
       <header className="border-b border-wb-line pb-6">
-        <p className="inline-flex rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-coral">WorkBridge 정책</p>
+        <p className="inline-flex rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-coral">빌드업 정책</p>
         <h1 className="mt-3 text-2xl font-bold text-wb-ink sm:text-3xl">개인정보처리방침</h1>
         <p className="mt-2 text-xs text-wb-muted">시행일: 2026년 12월 1일</p>
       </header>

@@ -6,7 +6,7 @@ import { AccountForms } from "@/app/me/account/account-forms";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 
-export const metadata: Metadata = { title: "계정 설정 · WorkBridge" };
+export const metadata: Metadata = { title: "계정 설정 · 빌드업" };
 
 export default function AccountPage() {
   return (
@@ -38,7 +38,7 @@ async function AccountContent() {
 
   return (
     <main className="mx-auto w-full max-w-3xl px-5 py-12 sm:py-16">
-      <p className="text-xs font-bold text-wb-coral">WorkBridge · 계정 설정</p>
+      <p className="text-xs font-bold text-wb-coral">빌드업 · 계정 설정</p>
       <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-wb-ink">계정 · 보안 · 알림 설정</h1>
       <p className="mt-2 text-sm text-wb-muted">
         비밀번호와 이메일, 마케팅·이메일·SMS 알림 수신 동의를 한 곳에서 편하게 관리할 수 있어요.

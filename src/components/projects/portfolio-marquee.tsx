@@ -82,7 +82,7 @@ export function ProjectPortfolioMarquee({ projects }: { projects: Project[] }) {
             LIVE PORTFOLIO SHOWCASE
           </span>
           <h2 className="mt-2.5 text-2xl font-extrabold tracking-tight text-wb-ink sm:text-3xl">
-            지금 WorkBridge에서 만들어지고 있는 프로젝트들
+            지금 빌드업에서 만들어지고 있는 프로젝트들
           </h2>
           <p className="mt-1.5 text-sm text-wb-muted">
             마우스를 올리면 슬라이드가 잠시 멈춰요. 마음에 드는 사례를 눌러 상세 구성을 바로 확인해 보세요.

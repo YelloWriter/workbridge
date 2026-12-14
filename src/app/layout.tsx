@@ -30,14 +30,13 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "WorkBridge — 머릿속에만 있던 그거, 이제 진짜 꺼내 볼까요?",
-    template: "%s | WorkBridge",
+    default: "빌드업 — 머릿속에만 있던 그거, 이제 진짜 꺼내 볼까요?",
+    template: "%s | 빌드업",
   },
   description:
     "1인 창업가를 위한 AI 런칭 스튜디오 & 스타트업 빌더 매칭. 아이디어만 말하면 AI가 기획서와 견적을 정리하고, 디자인·개발 듀오 릴레이로 첫 서비스를 완성합니다.",
   keywords: [
-    "WorkBridge",
-    "워크브릿지",
+    "빌드업",
     "1인 창업",
     "스타트업 외주",
     "AI 기획서",
@@ -60,11 +59,11 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "WorkBridge — 머릿속에만 있던 그거, 이제 진짜 꺼내 볼까요?",
+    title: "빌드업 — 머릿속에만 있던 그거, 이제 진짜 꺼내 볼까요?",
     description:
       "기획서 쓰는 법 몰라도 괜찮아요. 말만 해도 기획서가 되고, 디자인과 개발이 바통 터치로 첫 서비스를 완성해요.",
     url: SITE_URL,
-    siteName: "WorkBridge",
+    siteName: "빌드업",
     locale: "ko_KR",
     type: "website",
     images: [
@@ -72,13 +71,13 @@ export const metadata: Metadata = {
         url: "/images/home/hero-poster.jpg",
         width: 1280,
         height: 720,
-        alt: "WorkBridge 첫 창업 런칭 스튜디오",
+        alt: "빌드업 첫 창업 런칭 스튜디오",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "WorkBridge — 머릿속에만 있던 그거, 이제 진짜 꺼내 볼까요?",
+    title: "빌드업 — 머릿속에만 있던 그거, 이제 진짜 꺼내 볼까요?",
     description:
       "1인 창업가를 위한 AI 런칭 스튜디오. 기획부터 디자인, 개발, 출시까지 딱 맞는 팀이 이어서 완성해요.",
     images: ["/images/home/hero-poster.jpg"],
@@ -90,7 +89,7 @@ const SITE_JSON_LD = {
   "@graph": [
     {
       "@type": "Organization",
-      name: "WorkBridge",
+      name: "빌드업",
       url: SITE_URL,
       logo: `${SITE_URL}/images/home/hero-poster.jpg`,
       description:
@@ -98,7 +97,7 @@ const SITE_JSON_LD = {
     },
     {
       "@type": "WebSite",
-      name: "WorkBridge",
+      name: "빌드업",
       url: SITE_URL,
       inLanguage: "ko-KR",
       potentialAction: {

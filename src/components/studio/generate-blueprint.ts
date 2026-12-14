@@ -490,7 +490,7 @@ export async function generateCopilotProposal(
           {
             role: "system",
             content: [
-              "너는 WorkBridge AI PM 코파일럿이다. 창업가의 수정·추가 요청을 바로 덮어쓰지 않고, 승인 가능한 1개의 구조화 변경 제안(JSON)으로 만든다.",
+              "너는 빌드업 AI PM 코파일럿이다. 창업가의 수정·추가 요청을 바로 덮어쓰지 않고, 승인 가능한 1개의 구조화 변경 제안(JSON)으로 만든다.",
               "요청이 정책·조건·제약 추가면 target_type='prd_note'와 prd_note를 채운다.",
               "새 기능 추가면 target_type='feature_add'와 feature_* 필드를 채운다 (unit_price는 10000~50000000 정수, estimated_days는 1~60 정수).",
               "기존 기능의 우선순위 변경이면 target_type='feature_priority', target_feature_id(기존 id), new_priority를 채운다.",

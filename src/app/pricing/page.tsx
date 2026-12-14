@@ -4,7 +4,7 @@ import { CheckCircle2, ShieldCheck } from "lucide-react";
 import { PricingTierCards } from "@/components/pricing/pricing-cards";
 
 export const metadata: Metadata = {
-  title: "요금표 · WorkBridge",
+  title: "요금표 · 빌드업",
   description: "개인용 1인 창업가 런칭 팩과 비즈니스 팀 플랜, 투명한 10% 정산 수수료 안내.",
 };
 
@@ -13,7 +13,7 @@ export default function PricingPage() {
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-14 space-y-12">
       <header className="text-center">
         <p className="inline-flex rounded-full border border-wb-line bg-wb-cream px-3.5 py-1 text-xs font-bold text-wb-coral">
-          WorkBridge · 투명한 요금표
+          빌드업 · 투명한 요금표
         </p>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-wb-ink sm:text-4xl">
           AI 기획서는 0원, 정산 수수료는 딱 10%.

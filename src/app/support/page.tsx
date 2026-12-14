@@ -5,7 +5,7 @@ import { SupportForm } from "@/app/support/support-form";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 
-export const metadata: Metadata = { title: "고객센터 · WorkBridge" };
+export const metadata: Metadata = { title: "고객센터 · 빌드업" };
 
 export default function SupportPage() {
   return (

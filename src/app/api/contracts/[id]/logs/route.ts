@@ -82,7 +82,7 @@ export async function GET(
   }
 
   const lines = [
-    `# WorkBridge 체크포인트 작업 로그`,
+    `# 빌드업 체크포인트 작업 로그`,
     `- 프로젝트: ${project?.title ?? ""}`,
     `- 계약 ID: ${contract.id}`,
     `- 합의 금액: ${Number(contract.agreed_amount).toLocaleString("ko-KR")}원`,

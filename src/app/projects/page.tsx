@@ -18,10 +18,10 @@ export const metadata: Metadata = {
   description: "웹 개발, 앱 개발, 디자인, 데이터·AI, 기획 등 모집 중인 스타트업 프로젝트를 탐색하고 바로 지원하세요.",
   alternates: { canonical: "/projects" },
   openGraph: {
-    title: "프로젝트 찾기 | WorkBridge",
+    title: "프로젝트 찾기 | 빌드업",
     description: "웹 개발, 앱 개발, 디자인, 데이터·AI, 기획 등 모집 중인 스타트업 프로젝트를 탐색하고 바로 지원하세요.",
     url: "/projects",
-    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "WorkBridge 프로젝트 찾기" }],
+    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "빌드업 프로젝트 찾기" }],
   },
 };
 

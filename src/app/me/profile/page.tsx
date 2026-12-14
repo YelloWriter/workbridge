@@ -14,7 +14,7 @@ import {
 
 export const metadata: Metadata = {
   title: "내 프로필",
-  description: "WorkBridge 프로필 사진, 소개, 활동 분야와 포트폴리오를 관리합니다.",
+  description: "빌드업 프로필 사진, 소개, 활동 분야와 포트폴리오를 관리합니다.",
 };
 
 export default function ProfilePage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
