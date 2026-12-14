@@ -178,17 +178,17 @@ export default function Home() {
         </a>
       </section>
 
-      {/* Editorial Holiday Promotional Banner Image (Replaces Hero Ticker) */}
-      <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pt-10 sm:pt-14" aria-label="12월 한정 크리스마스 프로모션 배너">
+      {/* Slim Full-Bleed Edge-to-Edge Holiday Promotional Banner */}
+      <section data-wb-reveal className="w-full" aria-label="12월 한정 크리스마스 프로모션 배너">
         <Link
           href="/studio"
-          className="group relative block overflow-hidden rounded-[28px] border border-wb-line bg-[#1f2b22] shadow-[0_18px_45px_rgba(31,43,34,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_56px_rgba(226,99,82,0.22)]"
+          className="group relative flex w-full items-center justify-center overflow-hidden bg-gradient-to-r from-[#18261e] via-[#222923] to-[#2a1f1e] transition-all duration-300 hover:brightness-105"
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src="/images/home/holiday-launch-banner.png"
             alt="MERRY WORKBRIDGE 12월 한정 · 올겨울, 내 아이디어 첫 출시 20% 할인 · AI 기획서 무료 · 디자인·개발 듀오 릴레이"
-            className="h-[220px] w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03] sm:h-[300px] lg:h-[340px]"
+            className="h-[116px] w-full max-w-5xl object-contain object-center transition-transform duration-500 ease-out group-hover:scale-[1.02] sm:h-[150px] lg:h-[170px]"
           />
         </Link>
       </section>
