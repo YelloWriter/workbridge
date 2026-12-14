@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { PartForm } from "./part-form";
+import { ListRowsSkeleton } from "@/components/ui/skeleton";
 
 const STATUS_LABEL: Record<string, string> = {
   ready: "결제 대기",
@@ -15,7 +16,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default function HistoryPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-center">결제 내역을 준비하고 있습니다.</p>}>
+    <Suspense fallback={<main className="mx-auto max-w-5xl px-5 py-10"><ListRowsSkeleton count={4} /></main>}>
       <HistoryContent />
     </Suspense>
   );

@@ -8,6 +8,7 @@ import { ActionButton } from "@/components/projects/action-button";
 import { SaveFilterForm } from "@/components/projects/saved-filters";
 import { buttonClass, Notice, PageShell, Pagination, PreviewNotice, ProjectCard } from "@/components/projects/ui";
 import { removeSavedFilter, saveFilter } from "@/app/projects/actions";
+import { ProjectsGridSkeleton } from "@/components/ui/skeleton";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
@@ -18,7 +19,7 @@ export default function ProjectsPage({ searchParams }: { searchParams: SearchPar
       description="모집 중인 프로젝트를 키워드와 조건으로 찾아보세요."
       actions={<Link href="/projects/new" className={buttonClass}>프로젝트 등록</Link>}
     >
-      <Suspense fallback={<Notice>프로젝트를 불러오고 있어요…</Notice>}>
+      <Suspense fallback={<ProjectsGridSkeleton />}>
         <ProjectList searchParams={searchParams} />
       </Suspense>
     </PageShell>
