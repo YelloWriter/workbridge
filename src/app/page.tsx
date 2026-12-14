@@ -13,7 +13,11 @@ import {
 } from "lucide-react";
 import { HeroHeader } from "@/components/layout/header";
 import { HeroVideo } from "@/components/home/hero-video";
+import { LiveRelayBanner, type LiveRelayItem } from "@/components/home/live-relay-banner";
+import { SitePopupModal, type SitePopupData } from "@/components/home/site-popup-modal";
+import { ProjectsGridSkeleton, RelayBannerSkeleton } from "@/components/ui/skeleton";
 import { isSupabaseConfigured, searchProjects } from "@/components/projects/server";
+import { createClient } from "@/lib/supabase/server";
 import { BASE_LIST_PARAMS, money, remainingText, type ListParams, type Project } from "@/components/projects/model";
 import "@/components/home/home.css";
 
@@ -64,6 +68,9 @@ const TRUST_STATS = [
 export default function Home() {
   return (
     <main className="wb-home-home bg-wb-ivory text-wb-ink">
+      <Suspense fallback={null}>
+        <HomeActivePopup />
+      </Suspense>
       {/* Full-Bleed Video Hero with Option A Copy + Frosted Glass Pill Chips (Zero ↗) */}
       <section className="wb-home-hero" aria-labelledby="home-title">
         <HeroVideo />
@@ -73,27 +80,28 @@ export default function Home() {
         </Suspense>
 
         <div className="wb-home-heroContent">
-          <span className="mb-4 inline-flex w-fit items-center rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+          <span className="wb-stagger-1 mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+            <span className="h-2 w-2 rounded-full bg-wb-coral wb-animate-float" aria-hidden="true" />
             첫 창업, 혼자 끙끙대지 마세요
           </span>
 
-          <h1 id="home-title" tabIndex={-1}>
+          <h1 id="home-title" tabIndex={-1} className="wb-stagger-2">
             머릿속에만 있던 그거,
             <br />
             이제 진짜 꺼내 볼까요?
           </h1>
 
-          <p className="wb-home-heroDescription">
+          <p className="wb-home-heroDescription wb-stagger-3">
             기획서 쓰는 법 몰라도 괜찮아요. 하고 싶은 얘기를 들려주면
             <br />
             계획부터 디자인, 개발, 출시까지 딱 맞는 팀이 이어서 완성해요.
           </p>
 
-          <div className="mt-7 w-full max-w-[680px]">
+          <div className="wb-stagger-4 mt-7 w-full max-w-[680px]">
             <form
               action="/studio"
               method="get"
-              className="flex flex-col gap-2 rounded-[24px] bg-white p-2 shadow-[0_14px_40px_rgba(0,0,0,0.22)] sm:flex-row sm:items-center sm:rounded-full"
+              className="flex flex-col gap-2 rounded-[24px] bg-white p-2 shadow-[0_14px_40px_rgba(0,0,0,0.22)] transition-shadow duration-300 focus-within:shadow-[0_18px_48px_rgba(226,99,82,0.32)] sm:flex-row sm:items-center sm:rounded-full"
             >
               <label className="flex-1">
                 <span className="sr-only">만들고 싶은 서비스</span>
@@ -106,7 +114,7 @@ export default function Home() {
               </label>
               <button
                 type="submit"
-                className="inline-flex shrink-0 items-center justify-center rounded-full bg-wb-coral px-6 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-wb-coral-hover"
+                className="wb-btn-pop inline-flex shrink-0 items-center justify-center rounded-full bg-wb-coral px-6 py-3 text-sm font-bold text-white shadow-xs hover:bg-wb-coral-hover"
               >
                 내 아이디어 정리해 보기
               </button>
@@ -118,7 +126,7 @@ export default function Home() {
                 <Link
                   key={label}
                   href={href}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold backdrop-blur-md transition ${
+                  className={`wb-btn-pop inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold backdrop-blur-md ${
                     accent
                       ? "bg-wb-coral text-white shadow-sm hover:bg-wb-coral-hover"
                       : "border border-white/25 bg-white/15 text-white hover:bg-white/25"
@@ -133,8 +141,19 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Live Animated 2-Builder Relay Board (Real User Status when Logged In, Animated Preview otherwise) */}
+      <section
+        data-wb-reveal
+        className="mx-auto w-full max-w-6xl px-5 pt-12 sm:pt-16"
+        aria-label="실시간 2-빌더 릴레이 현황"
+      >
+        <Suspense fallback={<RelayBannerSkeleton />}>
+          <HomeLiveRelay />
+        </Suspense>
+      </section>
+
       {/* Toss-Style 3-Column Bento Value Cards */}
-      <section className="mx-auto w-full max-w-6xl px-5 pb-14 pt-14 sm:pb-20 sm:pt-20" aria-label="WorkBridge 핵심 경험">
+      <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pb-14 pt-12 sm:pb-20 sm:pt-16" aria-label="WorkBridge 핵심 경험">
         <div className="grid gap-5 md:grid-cols-3">
           {BENTO_FEATURES.map(({ step, title, body, href, cta, icon: Icon }) => (
             <Link
@@ -147,7 +166,7 @@ export default function Home() {
                   <span className="rounded-full bg-wb-cream px-3 py-1 text-[11px] font-bold text-wb-coral">
                     {step}
                   </span>
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#fff4f1] text-wb-coral transition group-hover:bg-wb-coral group-hover:text-white">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-[#fff4f1] text-wb-coral transition duration-300 group-hover:scale-110 group-hover:-rotate-6 group-hover:bg-wb-coral group-hover:text-white">
                     <Icon size={18} aria-hidden="true" />
                   </span>
                 </div>
@@ -163,7 +182,7 @@ export default function Home() {
       </section>
 
       {/* Clean 3-Stat Trust Strip */}
-      <section className="mx-auto w-full max-w-6xl px-5 pb-16 sm:pb-24" aria-label="핵심 약속">
+      <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pb-16 sm:pb-24" aria-label="핵심 약속">
         <div className="wb-surface grid gap-6 p-7 sm:grid-cols-3 sm:p-10">
           {TRUST_STATS.map((stat) => (
             <div key={stat.value} className="flex flex-col justify-between">
@@ -175,7 +194,7 @@ export default function Home() {
       </section>
 
       {/* Latest Recruiting Projects */}
-      <section className="mx-auto w-full max-w-6xl px-5 pb-16 sm:pb-24" aria-labelledby="latest-title">
+      <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pb-16 sm:pb-24" aria-labelledby="latest-title">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="text-xs font-bold text-wb-coral">지금 함께 만들 팀을 찾고 있어요</p>
@@ -185,26 +204,18 @@ export default function Home() {
           </div>
           <Link
             href="/projects"
-            className="inline-flex rounded-full border border-wb-line bg-white px-4 py-2 text-xs font-bold text-wb-ink transition hover:bg-wb-cream"
+            className="wb-btn-pop inline-flex rounded-full border border-wb-line bg-white px-4 py-2 text-xs font-bold text-wb-ink hover:bg-wb-cream"
           >
             프로젝트 전체 보기
           </Link>
         </div>
-        <Suspense
-          fallback={
-            <div className="grid gap-5 md:grid-cols-3">
-              {[1, 2, 3].map((n) => (
-                <div key={n} className="h-56 animate-pulse rounded-2xl border border-wb-line bg-wb-cream/70" />
-              ))}
-            </div>
-          }
-        >
+        <Suspense fallback={<ProjectsGridSkeleton showFilter={false} />}>
           <LatestProjects />
         </Suspense>
       </section>
 
       {/* Bottom Joyful Launch CTA Banner */}
-      <section className="mx-auto w-full max-w-6xl px-5 pb-20 sm:pb-24" aria-labelledby="start-title">
+      <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pb-20 sm:pb-24" aria-labelledby="start-title">
         <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-wb-forest px-7 py-10 text-white sm:flex-row sm:items-center sm:px-12 sm:py-14">
           <div>
             <p className="text-xs font-bold text-[#f1a896]">첫 출시, 생각보다 가까워요</p>
@@ -217,13 +228,13 @@ export default function Home() {
           <div className="flex flex-wrap gap-3">
             <Link
               href="/studio"
-              className="inline-flex rounded-full bg-wb-coral px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-wb-coral-hover"
+              className="wb-btn-pop inline-flex rounded-full bg-wb-coral px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-wb-coral-hover"
             >
               무료로 기획서 써보기
             </Link>
             <Link
               href="/partners"
-              className="inline-flex rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold text-white transition hover:bg-white/20"
+              className="wb-btn-pop inline-flex rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold text-white hover:bg-white/20"
             >
               빌더 먼저 둘러보기
             </Link>
@@ -232,6 +243,125 @@ export default function Home() {
       </section>
     </main>
   );
+}
+
+async function HomeActivePopup() {
+  await connection();
+  if (!isSupabaseConfigured()) return null;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("site_popups")
+      .select("id, title, subtitle, image_url, link_url, cta_label")
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    if (!data) return null;
+    return <SitePopupModal popup={data as SitePopupData} />;
+  } catch {
+    return null;
+  }
+}
+
+async function HomeLiveRelay() {
+  await connection();
+
+  const defaultPreview: LiveRelayItem = {
+    mode: "preview",
+    badgeLabel: "AI 기획서 · 2-빌더 릴레이",
+    title: "기획서 초안 정리 완료 · 바통 터치 미리보기",
+    budgetLabel: "예상 예산 380만원",
+    durationLabel: "예상 기간 3주",
+    activeStageIndex: 1,
+    progressPercent: 55,
+    href: "/studio",
+    ctaLabel: "내 아이디어로 시작하기",
+    statusNote: "단계를 눌러 2-빌더 릴레이 흐름을 미리 체험해 보세요.",
+  };
+
+  if (!isSupabaseConfigured()) {
+    return <LiveRelayBanner item={defaultPreview} />;
+  }
+
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return <LiveRelayBanner item={defaultPreview} />;
+    }
+
+    // 1. Check signed-in user's most recent active project (as client)
+    const { data: myProject } = await supabase
+      .from("projects")
+      .select("id, title, status, budget, monthly_amount, project_type, launch_pack")
+      .eq("client_id", user.id)
+      .in("status", ["recruiting", "in_progress"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (myProject) {
+      const inProgress = myProject.status === "in_progress";
+      const amount = myProject.project_type === "term" ? myProject.monthly_amount ?? 0 : myProject.budget ?? 0;
+      const weeks =
+        myProject.launch_pack === "landing_1w"
+          ? 1
+          : myProject.launch_pack === "app_launch_4w"
+            ? 4
+            : 3;
+      const liveItem: LiveRelayItem = {
+        mode: "live",
+        badgeLabel: "내 진행 중 프로젝트 · 2-빌더 릴레이",
+        title: myProject.title,
+        budgetLabel: `예산 ${money(Number(amount))}`,
+        durationLabel: `예상 기간 ${weeks}주`,
+        activeStageIndex: inProgress ? 3 : 1,
+        progressPercent: inProgress ? 82 : 45,
+        href: `/projects/${myProject.id}`,
+        ctaLabel: "내 프로젝트 바로 보기",
+        statusNote: inProgress
+          ? "계약이 체결되어 빌더와 릴레이가 활발히 진행 중이에요."
+          : "지원 중인 빌더를 확인하고 바통을 넘길 준비를 해 보세요.",
+      };
+      return <LiveRelayBanner item={liveItem} />;
+    }
+
+    // 2. Check signed-in user's most recent AI blueprint
+    const { data: myBlueprint } = await supabase
+      .from("project_blueprints")
+      .select("id, title, total_amount, estimated_days")
+      .eq("author_id", user.id)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (myBlueprint) {
+      const days = myBlueprint.estimated_days ?? 21;
+      const liveItem: LiveRelayItem = {
+        mode: "live",
+        badgeLabel: "내 AI 기획서 · 2-빌더 릴레이",
+        title: `${myBlueprint.title} · 기획서 정리 완료`,
+        budgetLabel: `예상 예산 ${money(Number(myBlueprint.total_amount ?? 0))}`,
+        durationLabel: `예상 기간 ${Math.max(1, Math.round(days / 7))}주`,
+        activeStageIndex: 0,
+        progressPercent: 25,
+        href: `/studio/${myBlueprint.id}`,
+        ctaLabel: "기획서 이어서 발주하기",
+        statusNote: "AI 기획서가 준비됐어요! 이제 디자인·개발 빌더에게 바통을 넘겨 보세요.",
+      };
+      return <LiveRelayBanner item={liveItem} />;
+    }
+  } catch {
+    /* Fall back gracefully to preview */
+  }
+
+  return <LiveRelayBanner item={defaultPreview} />;
 }
 
 async function LatestProjects() {
@@ -290,7 +420,10 @@ function HomeProjectCard({ project }: { project: Project }) {
       <div>
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4f1] px-2.5 py-0.5 font-bold text-wb-coral">
-            <span className="h-1.5 w-1.5 rounded-full bg-wb-coral" aria-hidden="true" />
+            <span className="relative inline-flex h-2 w-2 items-center justify-center" aria-hidden="true">
+              <span className="wb-pulse-ring absolute inline-flex h-full w-full rounded-full bg-wb-coral/60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-wb-coral" />
+            </span>
             모집 중
           </span>
           <span className="text-wb-muted">

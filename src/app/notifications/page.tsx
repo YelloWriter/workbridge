@@ -7,6 +7,7 @@ import { readAllNotifications, readNotification } from "./actions";
 import { ReadAllButton } from "@/components/notifications/read-all-button";
 import { NotificationLiveUpdates } from "@/components/notifications/notification-live-updates";
 import { needsMyAction } from "@/components/notifications/attention";
+import { ListRowsSkeleton } from "@/components/ui/skeleton";
 
 const GROUPS = [
   { id: "all", label: "전체" },
@@ -41,7 +42,7 @@ type Note = {
 type NoteContext = { projectTitle?: string; projectStatus?: string; detail?: string };
 
 export default function NotificationsPage(props: { searchParams: Promise<{ page?: string; error?: string; group?: string }> }) {
-  return <Suspense fallback={<Section title="알림" description="새 소식을 확인하고 있습니다."><Notice>불러오는 중…</Notice></Section>}><NotificationsContent {...props} /></Suspense>;
+  return <Suspense fallback={<Section title="알림" description="새 소식을 확인하고 있습니다."><ListRowsSkeleton count={5} /></Section>}><NotificationsContent {...props} /></Suspense>;
 }
 
 async function NotificationsContent({ searchParams }: { searchParams: Promise<{ page?: string; error?: string; group?: string }> }) {

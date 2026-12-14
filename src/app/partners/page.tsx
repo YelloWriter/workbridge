@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { PartnersBrowser, type PartnerProfile } from "@/components/partners/partners-browser";
+import { PartnersGridSkeleton } from "@/components/ui/skeleton";
 
 export default function PartnersPage() {
   return (
@@ -18,7 +19,7 @@ export default function PartnersPage() {
           디자인 빌더부터 풀스택·앱 개발 빌더까지, 전문 분야·기술 스택·실제 리뷰 등급으로 바로 비교하고 프로젝트를 제안할 수 있어요.
         </p>
       </header>
-      <Suspense fallback={<p className="p-8 text-center text-sm text-wb-muted">빌더 목록을 불러오고 있어요…</p>}>
+      <Suspense fallback={<PartnersGridSkeleton />}>
         <Partners />
       </Suspense>
     </main>

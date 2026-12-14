@@ -3,10 +3,11 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
+import { ListRowsSkeleton } from "@/components/ui/skeleton";
 
 export default function ReviewsPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-center">이용후기를 준비하고 있습니다.</p>}>
+    <Suspense fallback={<main className="mx-auto max-w-5xl px-5 py-10"><ListRowsSkeleton count={4} /></main>}>
       <ReviewsContent />
     </Suspense>
   );

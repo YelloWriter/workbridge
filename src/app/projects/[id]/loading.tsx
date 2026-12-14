@@ -1,5 +1,10 @@
-import { Notice, PageShell } from "@/components/projects/ui";
+import { PageShell } from "@/components/projects/ui";
+import { DetailCardSkeleton } from "@/components/ui/skeleton";
 
 export default function ProjectLoading() {
-  return <PageShell title="프로젝트 상세"><Notice>프로젝트 상세를 불러오고 있어요…</Notice></PageShell>;
+  return (
+    <PageShell title="프로젝트 상세">
+      <DetailCardSkeleton />
+    </PageShell>
+  );
 }
