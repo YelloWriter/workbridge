@@ -167,3 +167,40 @@
   border: 1px solid var(--wb-line);
   background: var(--wb-cream);
 }
+
+@keyframes wb-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+}
+
+@keyframes wb-pop {
+  0% { transform: scale(0.94); opacity: 0.5; }
+  65% { transform: scale(1.03); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes wb-dash-flow {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+.wb-animate-float {
+  animation: wb-float 2.8s ease-in-out infinite;
+}
+
+.wb-animate-pop {
+  animation: wb-pop 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wb-animate-dash {
+  stroke-dasharray: 7 7;
+  animation: wb-dash-flow 1.1s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wb-animate-float,
+  .wb-animate-pop,
+  .wb-animate-dash {
+    animation: none !important;
+  }
+}
