@@ -292,35 +292,35 @@ export default function Home() {
         </Suspense>
       </section>
 
-      {/* Bottom Joyful Holiday Launch CTA Banner */}
-      <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pb-20 sm:pb-24" aria-labelledby="start-title">
-        <div className="relative overflow-hidden flex flex-col items-start justify-between gap-6 rounded-3xl bg-gradient-to-br from-[#233127] via-wb-forest to-[#2f2321] px-7 py-10 text-white shadow-[0_20px_50px_rgba(35,49,39,0.22)] sm:flex-row sm:items-center sm:px-12 sm:py-14">
+      {/* Bottom Joyful Holiday Launch CTA Banner (Full-Bleed Slim) */}
+      <section data-wb-reveal className="w-full" aria-labelledby="start-title">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#233127] via-wb-forest to-[#2f2321] text-white">
           <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-wb-coral/20 blur-3xl" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 left-1/3 h-36 w-36 rounded-full bg-[#f6c967]/15 blur-3xl" />
-          <div className="relative">
-            <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f6c967]">
-              <span aria-hidden="true">✨</span>
-              Merry WorkBridge · 첫 출시, 생각보다 가까워요
-            </p>
-            <h2 id="start-title" className="mt-2 text-2xl font-bold leading-snug tracking-tight sm:text-3xl">
-              다음에 만들자고 미뤄둔 아이디어,
-              <br />
-              올겨울 진짜 시작해 볼까요?
-            </h2>
-          </div>
-          <div className="relative flex flex-wrap gap-3">
-            <Link
-              href="/studio"
-              className="wb-btn-pop inline-flex rounded-full bg-wb-coral px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-wb-coral-hover"
-            >
-              🎄 20% 할인 받고 기획서 써보기
-            </Link>
-            <Link
-              href="/partners"
-              className="wb-btn-pop inline-flex rounded-full border border-white/20 bg-white/10 px-6 py-3.5 text-sm font-bold text-white hover:bg-white/20"
-            >
-              빌더 먼저 둘러보기
-            </Link>
+          <div className="relative mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-5 px-5 py-7 sm:flex-row sm:items-center sm:py-9">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f6c967]">
+                <span aria-hidden="true">✨</span>
+                Merry WorkBridge · 첫 출시, 생각보다 가까워요
+              </p>
+              <h2 id="start-title" className="mt-1.5 text-xl font-bold leading-snug tracking-tight sm:text-2xl">
+                다음에 만들자고 미뤄둔 아이디어, 올겨울 진짜 시작해 볼까요?
+              </h2>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2.5">
+              <Link
+                href="/studio"
+                className="wb-btn-primary px-5 py-3 text-xs sm:text-sm"
+              >
+                🎄 20% 할인 받고 기획서 써보기
+              </Link>
+              <Link
+                href="/partners"
+                className="wb-btn-pop inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-5 py-3 text-xs font-bold text-white hover:bg-white/20 sm:text-sm"
+              >
+                빌더 먼저 둘러보기
+              </Link>
+            </div>
           </div>
         </div>
       </section>
