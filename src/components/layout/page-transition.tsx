@@ -1,9 +1,9 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 
-export function PageTransition({ children }: { children: ReactNode }) {
+function PageTransitionInner({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [gleaming, setGleaming] = useState(false);
 
@@ -50,5 +50,13 @@ export function PageTransition({ children }: { children: ReactNode }) {
         {children}
       </div>
     </>
+  );
+}
+
+export function PageTransition({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<div className="wb-page-enter">{children}</div>}>
+      <PageTransitionInner>{children}</PageTransitionInner>
+    </Suspense>
   );
 }
