@@ -14,6 +14,7 @@ import {
   Timer,
   UsersRound,
 } from "lucide-react";
+import { RelayStepDemo } from "./relay-step-demo";
 
 export interface LiveRelayItem {
   mode: "live" | "preview";
@@ -83,7 +84,7 @@ export function LiveRelayBanner({ item }: { item: LiveRelayItem }) {
     if (!autoPlay) return;
     const timer = window.setInterval(() => {
       setSelectedStage((prev) => (prev + 1) % RELAY_STAGES.length);
-    }, 2800);
+    }, 5800);
     return () => window.clearInterval(timer);
   }, [autoPlay]);
 
@@ -236,6 +237,9 @@ export function LiveRelayBanner({ item }: { item: LiveRelayItem }) {
             );
           })}
         </div>
+
+        {/* Interactive Cursor-Animated Screen Demo for the Active Step */}
+        <RelayStepDemo stageIndex={selectedStage} />
 
         {/* Active Stage Live Caption */}
         <div
