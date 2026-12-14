@@ -3,7 +3,7 @@
   color: var(--wb-ink);
 }
 .studio-intro-container {
-  width: min(100% - 80px, 1180px);
+  width: min(100% - 80px, 1240px);
   margin-inline: auto;
 }
 .studio-intro-hero {
@@ -12,14 +12,13 @@
   overflow: hidden;
   padding: 100px 0 88px;
 }
-.studio-intro-hero::before {
-  content: "";
+.studio-hero-atmosphere {
   position: absolute;
   z-index: -1;
   inset: -320px -10% 0;
   background:
-    radial-gradient(ellipse at 72% 15%, #e7eee9 0%, transparent 49%),
-    radial-gradient(ellipse at 27% 15%, #fbe5df 0%, transparent 55%);
+    radial-gradient(ellipse at 55% 15%, #dceeff 0%, transparent 65%),
+    radial-gradient(ellipse at 12% 35%, #eef6ff 0%, transparent 58%);
   pointer-events: none;
 }
 .studio-intro-eyebrow {
@@ -772,6 +771,59 @@
     transition: none;
   }
   .studio-intro-primary:hover {
+    transform: none;
+  }
+}
+
+/* Words remain normal server-rendered text; motion is added after hydration. */
+.studio-word {
+  display: inline-block;
+}
+.studio-hero-bloom {
+  position: absolute;
+  z-index: -1;
+  width: min(100vw, 850px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    #badbff70,
+    #dfedff20 45%,
+    transparent 68%
+  );
+}
+.studio-intro-visual {
+  transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.studio-intro-visual:hover {
+  transform: translateY(-8px) scale(1.015);
+}
+.studio-intro-primary svg,
+.studio-intro-secondary svg {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.studio-intro-primary:hover svg {
+  transform: translateX(4px);
+}
+.studio-intro-secondary:hover svg {
+  transform: translateY(4px);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.studio-page) {
+    scroll-behavior: smooth;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .studio-intro-visual,
+  .studio-intro-primary svg,
+  .studio-intro-secondary svg {
+    transition: none;
+  }
+  .studio-intro-visual:hover,
+  .studio-intro-primary:hover svg,
+  .studio-intro-secondary:hover svg {
     transform: none;
   }
 }
