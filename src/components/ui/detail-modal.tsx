@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 
 export function DetailModal({
@@ -36,18 +37,18 @@ export function DetailModal({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === "undefined") return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={title}
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#272d28]/45 p-0 backdrop-blur-[3px] sm:items-center sm:p-5"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-[#272d28]/50 p-4 backdrop-blur-[3px] sm:p-6"
       onClick={onClose}
     >
       <div
-        className={`flex max-h-[90vh] w-full ${maxWidth} flex-col overflow-hidden rounded-t-3xl border border-wb-line bg-wb-ivory shadow-2xl sm:rounded-3xl`}
+        className={`wb-animate-pop flex max-h-[88dvh] w-full ${maxWidth} flex-col overflow-hidden rounded-3xl border border-wb-line bg-wb-ivory shadow-2xl`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-start justify-between gap-4 border-b border-wb-line bg-white px-6 py-5">
@@ -74,6 +75,7 @@ export function DetailModal({
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
