@@ -185,7 +185,7 @@ export default function Home() {
               <span className="wb-btn-primary hidden px-5 py-2.5 text-xs md:inline-flex">
                 할인 받고 시작하기
               </span>
-              <div
+              <figure
                 className="relative h-24 w-28 shrink-0 overflow-hidden sm:h-32 sm:w-40 lg:h-36 lg:w-48"
                 style={{
                   maskImage: "radial-gradient(ellipse 85% 85% at 50% 50%, black 58%, transparent 100%)",
@@ -198,7 +198,7 @@ export default function Home() {
                   alt="크리스마스 3D 브릿지·노트북·선물 아트워크"
                   className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
                 />
-              </div>
+              </figure>
             </div>
           </div>
         </Link>
@@ -224,7 +224,7 @@ export default function Home() {
               key={stat.value}
               className="wb-card-interactive group relative overflow-hidden rounded-[28px] border border-wb-line bg-white"
             >
-              <div className={`relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br ${stat.accent} p-4`}>
+              <figure className={`relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br ${stat.accent} p-4`}>
                 <span
                   className={`absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-[10px] font-extrabold tracking-wider shadow-xs ${stat.badgeClass}`}
                 >
@@ -236,7 +236,7 @@ export default function Home() {
                   alt={stat.alt}
                   className="h-44 w-44 object-contain transition-transform duration-500 ease-out group-hover:scale-110 group-hover:-translate-y-1.5"
                 />
-              </div>
+              </figure>
               <div className="p-6 sm:p-7">
                 <p className="bg-gradient-to-r from-wb-ink via-wb-ink to-wb-coral bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-[42px]">
                   {stat.value}
@@ -481,56 +481,58 @@ async function LatestProjects() {
 function HomeProjectCard({ project }: { project: Project }) {
   const term = project.project_type === "term";
   return (
-    <Link href={`/projects/${project.id}`} className="wb-card-interactive flex flex-col justify-between p-6">
-      <div>
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4f1] px-2.5 py-0.5 font-bold text-wb-coral">
-            <span className="relative inline-flex h-2 w-2 items-center justify-center" aria-hidden="true">
-              <span className="wb-pulse-ring absolute inline-flex h-full w-full rounded-full bg-wb-coral/60" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-wb-coral" />
+    <article className="wb-card-interactive flex flex-col justify-between">
+      <Link href={`/projects/${project.id}`} className="flex flex-1 flex-col justify-between p-6">
+        <div>
+          <header className="flex items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4f1] px-2.5 py-0.5 font-bold text-wb-coral">
+              <span className="relative inline-flex h-2 w-2 items-center justify-center" aria-hidden="true">
+                <span className="wb-pulse-ring absolute inline-flex h-full w-full rounded-full bg-wb-coral/60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-wb-coral" />
+              </span>
+              모집 중
             </span>
-            모집 중
-          </span>
-          <span className="text-wb-muted">
-            {term ? "기간제" : "외주"} · {project.category}
-          </span>
+            <span className="text-wb-muted">
+              {term ? "기간제" : "외주"} · {project.category}
+            </span>
+          </header>
+          <h3 className="mt-3 line-clamp-2 text-base font-bold leading-snug text-wb-ink">{project.title}</h3>
+          <p className="mt-2 line-clamp-2 text-xs leading-5 text-wb-muted">{project.description}</p>
+          {project.skills.length > 0 && (
+            <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label="필요 기술">
+              {project.skills.slice(0, 3).map((skill) => (
+                <li key={skill} className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-medium text-wb-ink">
+                  {skill}
+                </li>
+              ))}
+              {project.skills.length > 3 && (
+                <li className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-medium text-wb-muted">
+                  +{project.skills.length - 3}
+                </li>
+              )}
+            </ul>
+          )}
         </div>
-        <h3 className="mt-3 line-clamp-2 text-base font-bold leading-snug text-wb-ink">{project.title}</h3>
-        <p className="mt-2 line-clamp-2 text-xs leading-5 text-wb-muted">{project.description}</p>
-        {project.skills.length > 0 && (
-          <div className="mt-3.5 flex flex-wrap gap-1.5">
-            {project.skills.slice(0, 3).map((skill) => (
-              <span key={skill} className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-medium text-wb-ink">
-                {skill}
-              </span>
-            ))}
-            {project.skills.length > 3 && (
-              <span className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-medium text-wb-muted">
-                +{project.skills.length - 3}
-              </span>
-            )}
-          </div>
-        )}
-      </div>
 
-      <div className="mt-5 border-t border-wb-line pt-4">
-        <div className="flex items-end justify-between gap-2">
-          <div>
-            <span className="block text-[11px] text-wb-muted">{term ? "월 금액" : "프로젝트 예산"}</span>
-            <strong className="text-base font-extrabold text-wb-ink">
-              {money(term ? project.monthly_amount ?? 0 : project.budget)}
-              {term && <small className="font-semibold text-wb-muted"> / 월</small>}
-            </strong>
+        <footer className="mt-5 border-t border-wb-line pt-4">
+          <div className="flex items-end justify-between gap-2">
+            <div>
+              <span className="block text-[11px] text-wb-muted">{term ? "월 금액" : "프로젝트 예산"}</span>
+              <strong className="text-base font-extrabold text-wb-ink">
+                {money(term ? project.monthly_amount ?? 0 : project.budget)}
+                {term && <small className="font-semibold text-wb-muted"> / 월</small>}
+              </strong>
+            </div>
+            <span className="rounded-full bg-wb-cream px-3 py-1 text-[11px] font-semibold text-wb-ink">
+              살펴보기
+            </span>
           </div>
-          <span className="rounded-full bg-wb-cream px-3 py-1 text-[11px] font-semibold text-wb-ink">
-            살펴보기
-          </span>
-        </div>
-        <div className="mt-2.5 flex items-center justify-between text-[11px] text-wb-muted">
-          <span className="font-semibold text-wb-coral">{remainingText(project.recruit_end_at)}</span>
-          <span>지원자 {project.applicant_count}명</span>
-        </div>
-      </div>
-    </Link>
+          <div className="mt-2.5 flex items-center justify-between text-[11px] text-wb-muted">
+            <span className="font-semibold text-wb-coral">{remainingText(project.recruit_end_at)}</span>
+            <span>지원자 {project.applicant_count}명</span>
+          </div>
+        </footer>
+      </Link>
+    </article>
   );
 }
