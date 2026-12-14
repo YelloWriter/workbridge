@@ -168,7 +168,7 @@ export default function Home() {
             {/* Responsive Copy Block */}
             <div className="z-10 min-w-0 flex-1 space-y-1.5 sm:space-y-2">
               <span className="inline-flex items-center rounded-full border border-[#f6c967]/40 bg-gradient-to-r from-[#d8aa54] to-[#c4923b] px-3 py-0.5 text-[10px] font-extrabold tracking-wide text-[#1f261e] shadow-xs sm:text-[11px]">
-                MERRY WORKBRIDGE · 12월 한정
+                MERRY 빌드업 · 12월 한정
               </span>
               <h2 className="text-lg font-extrabold leading-snug tracking-tight text-white sm:text-2xl lg:text-[28px]">
                 올겨울, 내 아이디어{" "}
