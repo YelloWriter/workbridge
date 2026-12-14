@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
+import { StudioMotion } from "@/components/studio/studio-motion";
 import { StudioForm } from "@/components/studio/studio-form";
 import { StudioIntroduction } from "@/components/studio/studio-introduction";
 import {
@@ -41,38 +42,40 @@ export default function StudioPage({
 }) {
   return (
     <main className="studio-page">
-      <StudioIntroduction />
-      <section
-        id="studio-start"
-        aria-labelledby="studio-start-title"
-        tabIndex={-1}
-        className="studio-application"
-      >
-        <div className="studio-application-inner">
-          <div className="studio-application-heading">
-            <p className="studio-section-label">Start your idea</p>
-            <h2 id="studio-start-title" className="studio-application-title">
-              이제, 내 아이디어로 시작해 볼까요?
-            </h2>
-            <p className="mt-3 text-sm leading-6 text-wb-muted">
-              아이디어를 적고, 사용할 기기와 런칭 팩을 선택하면 준비 끝이에요.
-              AI가 정리한 기획서를 확인한 뒤 프로젝트 진행을 결정해 주세요.
-            </p>
-          </div>
-          <Suspense
-            fallback={
-              <p
-                className="rounded-2xl border border-wb-line p-6 text-sm text-wb-muted"
-                role="status"
-              >
-                아이디어 입력란을 준비하고 있어요…
+      <StudioMotion>
+        <StudioIntroduction />
+        <section
+          id="studio-start"
+          aria-labelledby="studio-start-title"
+          tabIndex={-1}
+          className="studio-application"
+        >
+          <div className="studio-application-inner">
+            <div className="studio-application-heading" data-studio-reveal>
+              <p className="studio-section-label">Start your idea</p>
+              <h2 id="studio-start-title" className="studio-application-title">
+                이제, 내 아이디어로 시작해 볼까요?
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-wb-muted">
+                아이디어를 적고, 사용할 기기와 런칭 팩을 선택하면 준비 끝이에요.
+                AI가 정리한 기획서를 확인한 뒤 프로젝트 진행을 결정해 주세요.
               </p>
-            }
-          >
-            <StudioContent searchParams={searchParams} />
-          </Suspense>
-        </div>
-      </section>
+            </div>
+            <Suspense
+              fallback={
+                <p
+                  className="rounded-2xl border border-wb-line p-6 text-sm text-wb-muted"
+                  role="status"
+                >
+                  아이디어 입력란을 준비하고 있어요…
+                </p>
+              }
+            >
+              <StudioContent searchParams={searchParams} />
+            </Suspense>
+          </div>
+        </section>
+      </StudioMotion>
     </main>
   );
 }
