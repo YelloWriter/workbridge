@@ -173,51 +173,50 @@ function PortfolioSlideCard({ project }: { project: Project }) {
   const thumb = pickPortfolioImage(project);
 
   return (
-    <Link
-      href={`/projects/${project.id}`}
-      className="group flex w-[300px] shrink-0 flex-col overflow-hidden rounded-[24px] border border-wb-line bg-white shadow-[0_6px_22px_rgba(44,50,44,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-wb-coral/60 hover:shadow-[0_18px_36px_rgba(226,99,82,0.14)] sm:w-[340px]"
-    >
-      {/* Real Generated Portfolio UI Thumbnail Header */}
-      <div className="relative h-44 overflow-hidden bg-wb-cream">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={thumb}
-          alt={project.title}
-          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-        />
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3">
-          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold shadow-xs backdrop-blur-xs ${meta.pill}`}>
-            <Icon size={11} aria-hidden="true" />
-            {project.category}
-          </span>
-          <span className="rounded-full bg-wb-forest/85 px-2.5 py-1 text-[10px] font-bold text-white shadow-xs backdrop-blur-xs">
-            {money(amount)}
-          </span>
-        </div>
-      </div>
+    <article className="group flex w-[300px] shrink-0 flex-col overflow-hidden rounded-[24px] border border-wb-line bg-white shadow-[0_6px_22px_rgba(44,50,44,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-wb-coral/60 hover:shadow-[0_18px_36px_rgba(226,99,82,0.14)] sm:w-[340px]">
+      <Link href={`/projects/${project.id}`} className="flex flex-1 flex-col">
+        {/* Real Generated Portfolio UI Thumbnail Header */}
+        <figure className="relative h-44 overflow-hidden bg-wb-cream">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={thumb}
+            alt={project.title}
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+          />
+          <figcaption className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3">
+            <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold shadow-xs backdrop-blur-xs ${meta.pill}`}>
+              <Icon size={11} aria-hidden="true" />
+              {project.category}
+            </span>
+            <span className="rounded-full bg-wb-forest/85 px-2.5 py-1 text-[10px] font-bold text-white shadow-xs backdrop-blur-xs">
+              {money(amount)}
+            </span>
+          </figcaption>
+        </figure>
 
-      {/* Card Body */}
-      <div className="flex flex-1 flex-col justify-between p-5">
-        <div>
-          <h3 className="line-clamp-2 text-sm font-extrabold leading-snug text-wb-ink transition-colors group-hover:text-wb-coral">
-            {project.title}
-          </h3>
-          <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-wb-muted">{project.description}</p>
-        </div>
-
-        {project.skills.length > 0 && (
-          <div className="mt-4 flex flex-wrap gap-1.5 border-t border-wb-line pt-3">
-            {project.skills.slice(0, 3).map((skill) => (
-              <span
-                key={skill}
-                className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[10px] font-semibold text-wb-ink"
-              >
-                {skill}
-              </span>
-            ))}
+        {/* Card Body */}
+        <div className="flex flex-1 flex-col justify-between p-5">
+          <div>
+            <h3 className="line-clamp-2 text-sm font-extrabold leading-snug text-wb-ink transition-colors group-hover:text-wb-coral">
+              {project.title}
+            </h3>
+            <p className="mt-1.5 line-clamp-2 text-xs leading-5 text-wb-muted">{project.description}</p>
           </div>
-        )}
-      </div>
-    </Link>
+
+          {project.skills.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-1.5 border-t border-wb-line pt-3" aria-label="기술 스택">
+              {project.skills.slice(0, 3).map((skill) => (
+                <li
+                  key={skill}
+                  className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[10px] font-semibold text-wb-ink"
+                >
+                  {skill}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </Link>
+    </article>
   );
 }

@@ -135,16 +135,16 @@ export function NavHighlightsEditor({ initialItems }: { initialItems: NavHighlig
 
         <div className="mt-5 divide-y divide-slate-100">
           {items.map((item) => (
-            <div
+            <article
               key={item.menu_key}
               className="grid items-center gap-4 py-4 md:grid-cols-[180px_100px_1fr_170px]"
             >
-              <div>
-                <p className="text-sm font-bold text-slate-900">{item.label}</p>
+              <header>
+                <h3 className="text-sm font-bold text-slate-900">{item.label}</h3>
                 <p className="text-[11px] text-slate-400">
                   {item.is_highlighted ? "강조 표시 중" : "일반 메뉴"}
                 </p>
-              </div>
+              </header>
 
               <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold text-slate-800">
                 <input
@@ -190,7 +190,7 @@ export function NavHighlightsEditor({ initialItems }: { initialItems: NavHighlig
                   ))}
                 </select>
               </div>
-            </div>
+            </article>
           ))}
         </div>
 

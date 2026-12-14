@@ -29,8 +29,8 @@
 .wb-shell-bell a { min-width:36px; height:36px; border-color:#e5e4dc; color:#353a31; }
 .wb-shell-bell [role="status"] { background:#cc5948; }
 .wb-shell-menuToggle { display:none; }
-.wb-shell-skipLink { position:fixed; top:-100px; left:16px; padding:12px 18px; background:#282e29; color:white; border-radius:8px; z-index:100; }
-.wb-shell-skipLink:focus { top:10px; }
+.wb-shell-skipLink { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); clip-path:inset(50%); white-space:nowrap; border:0; }
+.wb-shell-skipLink:focus-visible { position:fixed; top:12px; left:16px; width:auto; height:auto; margin:0; padding:12px 18px; overflow:visible; clip:auto; clip-path:none; white-space:normal; background:#282e29; color:white; border-radius:8px; z-index:200; }
 .wb-shell-header :is(a,button,summary):focus-visible, .wb-shell-footer a:focus-visible { outline:3px solid #e26352; outline-offset:5px; }
 .wb-shell-footer { background:#272d28; color:#fffdf5; }
 .wb-shell-footerInner { max-width:1280px; padding:66px 32px 24px; margin:auto; }
