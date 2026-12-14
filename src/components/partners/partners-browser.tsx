@@ -1,22 +1,32 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import {
+  ArrowUpRight,
   Briefcase,
-  Code2,
-  Compass,
-  Cpu,
+  ChevronDown,
   FolderKanban,
   Maximize2,
-  Palette,
+  RotateCcw,
   Search,
+  SlidersHorizontal,
   Sparkles,
   Star,
-  UsersRound,
+  UserRound,
   X,
 } from "lucide-react";
 import { DetailModal } from "@/components/ui/detail-modal";
+import {
+  EXPERIENCE_FILTERS,
+  ROLE_FILTERS,
+  filterPartners,
+  matchesRole,
+  type ExperienceFilter,
+  type PartnerSort,
+  type RoleFilter,
+} from "./partner-filters";
 
 export type PartnerPortfolioItem = {
   id: string;
@@ -24,7 +34,6 @@ export type PartnerPortfolioItem = {
   detail: string;
   year: number | null;
 };
-
 export type PartnerProfile = {
   id: string;
   name: string;
@@ -37,269 +46,598 @@ export type PartnerProfile = {
   reviewCount: number;
   averageRating: number;
   grade: "최우수" | "우수" | "활동" | "기본";
+  avatarUrl: string | null;
+  isDemoPortrait: boolean;
+  hourlyRate: number | null;
 };
-
-const ROLE_FILTERS = [
-  { id: "all", label: "전체 빌더", sub: "모든 분야", icon: UsersRound, tint: "bg-[#fff4f1] text-wb-coral" },
-  { id: "design", label: "디자인", sub: "UI/UX · 브랜딩", icon: Palette, tint: "bg-[#fef2f2] text-[#d9534f]" },
-  { id: "dev", label: "웹·앱 개발", sub: "Next · Flutter", icon: Code2, tint: "bg-[#eef7f1] text-[#2f7d4e]" },
-  { id: "ai", label: "AI·데이터", sub: "LLM · 자동화", icon: Cpu, tint: "bg-[#fef8eb] text-[#b87918]" },
-  { id: "etc", label: "기획·마케팅", sub: "PRD · 그로스", icon: Compass, tint: "bg-[#eef2ff] text-[#4355c4]" },
-] as const;
-
-const HOT_STACKS = ["Next.js", "Figma", "Flutter", "OpenAI", "Supabase", "React Native"] as const;
-
-function matchesRole(category: string, filter: (typeof ROLE_FILTERS)[number]["id"]) {
-  if (filter === "all") return true;
-  if (filter === "design") return /디자인|UI|UX|브랜딩/i.test(category);
-  if (filter === "dev") return /웹|앱|개발|풀스택|백엔드|프론트/i.test(category);
-  if (filter === "ai") return /AI|데이터/i.test(category);
-  return !/디자인|UI|UX|웹|앱|개발|AI|데이터/i.test(category);
+const HOT_STACKS = ["Next.js", "Figma", "Flutter", "OpenAI", "Supabase"];
+const won = (value: number) => new Intl.NumberFormat("ko-KR").format(value);
+function Portrait({
+  person,
+  priority = false,
+}: {
+  person: PartnerProfile;
+  priority?: boolean;
+}) {
+  const [failed, setFailed] = useState(false);
+  return person.avatarUrl && !failed ? (
+    <Image
+      src={person.avatarUrl}
+      alt={
+        person.isDemoPortrait
+          ? `${person.name} 예시 프로필 — 스튜디오 스타일 이미지`
+          : `${person.name} 프로필 사진`
+      }
+      width={600}
+      height={720}
+      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+      priority={priority}
+      unoptimized={!person.avatarUrl.startsWith("/")}
+      onError={() => setFailed(true)}
+      className="partner-portrait"
+    />
+  ) : (
+    <div className="partner-portrait-placeholder">
+      <UserRound size={64} strokeWidth={1} aria-hidden="true" />
+      <span>프로필 사진 준비 중</span>
+    </div>
+  );
 }
 
 export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
-  const [roleFilter, setRoleFilter] = useState<(typeof ROLE_FILTERS)[number]["id"]>("all");
+  const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   const [query, setQuery] = useState("");
+  const [draftQuery, setDraftQuery] = useState("");
+  const [experience, setExperience] = useState<ExperienceFilter[]>([]);
+  const [minRate, setMinRate] = useState<number | null>(null);
+  const [maxRate, setMaxRate] = useState<number | null>(null);
+  const [sort, setSort] = useState<PartnerSort>("recommended");
+  const [mobileFilters, setMobileFilters] = useState(false);
   const [selected, setSelected] = useState<PartnerProfile | null>(null);
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return partners.filter((p) => {
-      if (!matchesRole(p.category, roleFilter)) return false;
-      if (!q) return true;
-      const hay = `${p.name} ${p.category} ${p.bio} ${p.skills.join(" ")}`.toLowerCase();
-      return hay.includes(q);
+  const rateCeiling = Math.max(
+    200000,
+    ...partners.map((p) => Math.ceil((p.hourlyRate ?? 0) / 10000) * 10000),
+  );
+  const filtered = useMemo(
+    () =>
+      filterPartners(partners, {
+        query,
+        role: roleFilter,
+        experience,
+        minRate,
+        maxRate,
+        sort,
+      }),
+    [partners, query, roleFilter, experience, minRate, maxRate, sort],
+  );
+  const roleCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        ROLE_FILTERS.map((f) => [
+          f.id,
+          partners.filter((p) => matchesRole(p.category, f.id)).length,
+        ]),
+      ),
+    [partners],
+  );
+  const histogram = useMemo(() => {
+    const bins = Array<number>(16).fill(0);
+    partners.forEach((p) => {
+      if (p.hourlyRate && p.hourlyRate > 0)
+        bins[Math.min(15, Math.floor((p.hourlyRate / rateCeiling) * 16))]++;
     });
-  }, [partners, roleFilter, query]);
-
-  const roleCounts = useMemo(() => {
-    return Object.fromEntries(
-      ROLE_FILTERS.map((f) => [f.id, partners.filter((p) => matchesRole(p.category, f.id)).length])
-    ) as Record<(typeof ROLE_FILTERS)[number]["id"], number>;
-  }, [partners]);
-
+    return bins;
+  }, [partners, rateCeiling]);
+  const activeCount =
+    Number(Boolean(query)) +
+    Number(roleFilter !== "all") +
+    experience.length +
+    Number(minRate !== null || maxRate !== null);
+  function reset() {
+    setRoleFilter("all");
+    setQuery("");
+    setDraftQuery("");
+    setExperience([]);
+    setMinRate(null);
+    setMaxRate(null);
+  }
+  function toggleExperience(id: ExperienceFilter) {
+    setExperience((current) =>
+      current.includes(id)
+        ? current.filter((item) => item !== id)
+        : [...current, id],
+    );
+  }
+  function search(value: string) {
+    setQuery(value);
+    setDraftQuery(value);
+  }
+  const costLabel = `${minRate === null ? "0" : won(minRate)}–${maxRate === null ? "제한 없음" : `${won(maxRate)}원`}`;
   return (
-    <div className="space-y-7">
-      {/* Young & Fresh Category Icon Dock + Command Search Bar */}
-      <section className="space-y-4" aria-label="빌더 탐색 필터">
-        {/* 5 Tactile Category Icon Tiles (Airbnb × Toss style) */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {ROLE_FILTERS.map((f) => {
-            const Icon = f.icon;
-            const active = roleFilter === f.id;
-            const count = roleCounts[f.id] ?? 0;
-            return (
+    <div className="partners-browser">
+      <section className="partners-search-panel" aria-label="프리랜서 검색">
+        <form
+          className="partners-search-form"
+          onSubmit={(event) => {
+            event.preventDefault();
+            setQuery(draftQuery);
+          }}
+          role="search"
+        >
+          <div className="partners-search-input">
+            <Search size={21} aria-hidden="true" />
+            <input
+              type="search"
+              aria-label="이름, 전문 분야 또는 기술 검색"
+              placeholder="어떤 전문가를 찾으세요? 이름, 분야, 기술로 검색"
+              value={draftQuery}
+              onChange={(event) => setDraftQuery(event.target.value)}
+            />
+            {draftQuery && (
               <button
-                key={f.id}
                 type="button"
-                onClick={() => setRoleFilter(f.id)}
-                className={`wb-btn-pop group flex flex-col justify-between rounded-[22px] border p-4 text-left transition-all ${
-                  active
-                    ? "border-wb-forest bg-wb-forest text-white shadow-[0_14px_30px_rgba(39,45,40,0.18)]"
-                    : "border-wb-line bg-white text-wb-ink hover:border-wb-coral/50 hover:shadow-[0_10px_24px_rgba(226,99,82,0.08)]"
-                }`}
+                onClick={() => search("")}
+                aria-label="검색어 지우기"
               >
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 ${
-                      active ? "bg-wb-coral text-white" : f.tint
-                    }`}
-                  >
-                    <Icon size={18} aria-hidden="true" />
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums ${
-                      active ? "bg-white/15 text-white" : "bg-wb-cream text-wb-muted"
-                    }`}
-                  >
-                    {count}명
-                  </span>
-                </div>
-                <div className="mt-3.5">
-                  <p className={`text-sm font-extrabold tracking-tight ${active ? "text-white" : "text-wb-ink"}`}>
-                    {f.label}
-                  </p>
-                  <p className={`mt-0.5 text-[11px] ${active ? "text-white/70" : "text-wb-muted"}`}>
-                    {f.sub}
-                  </p>
-                </div>
+                <X size={17} />
               </button>
-            );
-          })}
+            )}
+          </div>
+          <label className="partners-category-select">
+            <span className="sr-only">전문 분야</span>
+            <select
+              value={roleFilter}
+              onChange={(event) =>
+                setRoleFilter(event.target.value as RoleFilter)
+              }
+            >
+              {ROLE_FILTERS.map((role) => (
+                <option key={role.id} value={role.id}>
+                  {role.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={16} aria-hidden="true" />
+          </label>
+          <button type="submit" className="partners-search-button">
+            프리랜서 검색 <ArrowUpRight size={18} aria-hidden="true" />
+          </button>
+          <Link href="/studio" className="partners-ai-link">
+            <Sparkles size={17} aria-hidden="true" /> AI로 매칭하기
+          </Link>
+        </form>
+        <div className="partners-quick-search">
+          <span>많이 찾는 기술</span>
+          {HOT_STACKS.map((stack) => (
+            <button
+              type="button"
+              key={stack}
+              aria-pressed={query.toLowerCase() === stack.toLowerCase()}
+              onClick={() => search(query === stack ? "" : stack)}
+            >
+              {stack}
+            </button>
+          ))}
         </div>
-
-        {/* Elevated Command Search Bar + Quick Stack Chips */}
-        <div className="rounded-[24px] border border-wb-line bg-white p-4 shadow-[0_6px_24px_rgba(44,50,44,0.04)] sm:p-5">
-          <div className="flex flex-col gap-3 md:flex-row md:items-center">
-            <div className="relative flex-1">
-              <Search
-                size={17}
-                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-wb-coral"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="찾고 있는 기술 스택이나 빌더를 검색해 보세요 (예: Next.js, Figma, Flutter)"
-                className="w-full rounded-2xl border border-wb-line bg-wb-ivory py-3 pl-11 pr-10 text-sm font-medium text-wb-ink placeholder:text-wb-muted/80 transition focus:border-wb-coral focus:bg-white focus:outline-2 focus:outline-wb-coral/20"
-              />
+      </section>
+      <div className="partners-layout">
+        <div className="partners-mobile-filter-bar">
+          <button
+            type="button"
+            aria-expanded={mobileFilters}
+            aria-controls="partners-filters"
+            onClick={() => setMobileFilters(!mobileFilters)}
+          >
+            <SlidersHorizontal size={17} aria-hidden="true" /> 검색 필터{" "}
+            {activeCount > 0 && <span>{activeCount}</span>}
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+          <span>{filtered.length}명의 프리랜서</span>
+        </div>
+        <aside
+          id="partners-filters"
+          className={`partners-filters ${mobileFilters ? "is-open" : ""}`}
+          aria-label="프리랜서 검색 필터"
+        >
+          <div className="partners-filter-heading">
+            <h2>
+              <SlidersHorizontal size={18} aria-hidden="true" /> 필터
+            </h2>
+            <button type="button" onClick={reset}>
+              <RotateCcw size={13} aria-hidden="true" /> 초기화
+            </button>
+          </div>
+          {activeCount > 0 && (
+            <div className="partners-selected-filters">
               {query && (
                 <button
                   type="button"
-                  onClick={() => setQuery("")}
-                  aria-label="검색어 지우기"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-wb-cream text-wb-muted hover:text-wb-ink"
+                  onClick={() => search("")}
+                  aria-label={`검색어 ${query} 해제`}
                 >
-                  <X size={13} />
+                  {query}
+                  <X size={12} />
+                </button>
+              )}
+              {roleFilter !== "all" && (
+                <button
+                  type="button"
+                  onClick={() => setRoleFilter("all")}
+                  aria-label="전문 분야 필터 해제"
+                >
+                  {ROLE_FILTERS.find((r) => r.id === roleFilter)?.label}
+                  <X size={12} />
+                </button>
+              )}
+              {experience.map((id) => (
+                <button
+                  type="button"
+                  key={id}
+                  onClick={() => toggleExperience(id)}
+                  aria-label={`경력 ${EXPERIENCE_FILTERS.find((r) => r.id === id)?.label} 해제`}
+                >
+                  {EXPERIENCE_FILTERS.find((r) => r.id === id)?.label}
+                  <X size={12} />
+                </button>
+              ))}
+              {(minRate !== null || maxRate !== null) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMinRate(null);
+                    setMaxRate(null);
+                  }}
+                  aria-label="작업 비용 필터 해제"
+                >
+                  {costLabel}
+                  <X size={12} />
                 </button>
               )}
             </div>
-
-            <Link
-              href="/studio"
-              className="wb-btn-primary shrink-0 px-5 py-3 text-xs"
+          )}
+          <fieldset className="partners-filter-group">
+            <legend>
+              작업 비용 범위 <span>시간당 · 원</span>
+            </legend>
+            <div className="partners-rate-chart" aria-hidden="true">
+              {histogram.map((count, index) => (
+                <i
+                  key={index}
+                  style={{
+                    height: `${Math.max(4, (count / Math.max(1, ...histogram)) * 100)}%`,
+                  }}
+                  className={
+                    (index / 16) * rateCeiling >= (minRate ?? 0) &&
+                    (index / 16) * rateCeiling <= (maxRate ?? rateCeiling)
+                      ? "in-range"
+                      : ""
+                  }
+                />
+              ))}
+            </div>
+            <div
+              className="partners-range-inputs"
+              style={
+                {
+                  "--rate-min": `${((minRate ?? 0) / rateCeiling) * 100}%`,
+                  "--rate-max": `${(Math.min(maxRate ?? rateCeiling, rateCeiling) / rateCeiling) * 100}%`,
+                } as CSSProperties
+              }
             >
-              <Sparkles size={15} aria-hidden="true" />
-              <span>AI 기획서로 릴레이 매칭</span>
+              <label>
+                <span>최소 금액 슬라이더</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={rateCeiling}
+                  step={1000}
+                  value={minRate ?? 0}
+                  onChange={(event) =>
+                    setMinRate(
+                      Math.min(
+                        Number(event.target.value),
+                        maxRate ?? rateCeiling,
+                      ),
+                    )
+                  }
+                  aria-label="최소 시간당 작업 비용"
+                  aria-valuetext={`${won(minRate ?? 0)}원`}
+                />
+              </label>
+              <label>
+                <span>최대 금액 슬라이더</span>
+                <input
+                  type="range"
+                  min={0}
+                  max={rateCeiling}
+                  step={1000}
+                  value={maxRate ?? rateCeiling}
+                  onChange={(event) =>
+                    setMaxRate(
+                      Math.max(Number(event.target.value), minRate ?? 0),
+                    )
+                  }
+                  aria-label="최대 시간당 작업 비용"
+                  aria-valuetext={`${won(maxRate ?? rateCeiling)}원`}
+                />
+              </label>
+            </div>
+            <div className="partners-price-inputs">
+              <label>
+                <span>최소 금액</span>
+                <div>
+                  <input
+                    type="number"
+                    aria-label="최소 작업 비용 직접 입력"
+                    min={0}
+                    step={1000}
+                    placeholder="0"
+                    value={minRate ?? ""}
+                    onChange={(event) =>
+                      setMinRate(
+                        event.target.value === ""
+                          ? null
+                          : Math.min(
+                              Math.max(0, Number(event.target.value)),
+                              maxRate ?? rateCeiling,
+                            ),
+                      )
+                    }
+                  />
+                  <span>원</span>
+                </div>
+              </label>
+              <span aria-hidden="true">–</span>
+              <label>
+                <span>최대 금액</span>
+                <div>
+                  <input
+                    type="number"
+                    aria-label="최대 작업 비용 직접 입력"
+                    min={minRate ?? 0}
+                    step={1000}
+                    placeholder="제한 없음"
+                    value={maxRate ?? ""}
+                    onChange={(event) =>
+                      setMaxRate(
+                        event.target.value === ""
+                          ? null
+                          : Math.max(minRate ?? 0, Number(event.target.value)),
+                      )
+                    }
+                  />
+                  <span>원</span>
+                </div>
+              </label>
+            </div>
+            <p className="partners-filter-note">
+              비용 범위를 지정하면 금액 협의·미등록 프로필은 제외돼요.
+            </p>
+          </fieldset>
+          <fieldset className="partners-filter-group">
+            <legend>전문 분야</legend>
+            {ROLE_FILTERS.map((role) => (
+              <label className="partners-check-row" key={role.id}>
+                <input
+                  type="radio"
+                  name="partner-role"
+                  value={role.id}
+                  checked={roleFilter === role.id}
+                  onChange={() => setRoleFilter(role.id)}
+                />
+                <span>{role.label}</span>
+                <small>{roleCounts[role.id]}</small>
+              </label>
+            ))}
+          </fieldset>
+          <fieldset className="partners-filter-group">
+            <legend>경력</legend>
+            {EXPERIENCE_FILTERS.map((range) => (
+              <label className="partners-check-row" key={range.id}>
+                <input
+                  type="checkbox"
+                  checked={experience.includes(range.id)}
+                  onChange={() => toggleExperience(range.id)}
+                />
+                <span>{range.label}</span>
+                <small>
+                  {
+                    partners.filter(
+                      (p) =>
+                        p.careerYears !== null &&
+                        p.careerYears >= range.min &&
+                        p.careerYears <= range.max,
+                    ).length
+                  }
+                </small>
+              </label>
+            ))}
+          </fieldset>
+          <div className="partners-filter-help">
+            <Sparkles size={19} aria-hidden="true" />
+            <p>
+              어떤 전문가가 필요할지
+              <br />
+              <strong>아직 고민 중이라면?</strong>
+            </p>
+            <Link href="/studio">
+              AI와 프로젝트 정리하기{" "}
+              <ArrowUpRight size={14} aria-hidden="true" />
             </Link>
           </div>
-
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-wb-line/80 pt-3.5">
-            <div className="flex flex-wrap items-center gap-1.5">
-              <span className="mr-1 text-[11px] font-bold text-wb-muted">인기 스택</span>
-              {HOT_STACKS.map((stack) => {
-                const active = query.trim().toLowerCase() === stack.toLowerCase();
-                return (
-                  <button
-                    key={stack}
-                    type="button"
-                    onClick={() => setQuery(active ? "" : stack)}
-                    className={`wb-chip-lift rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                      active
-                        ? "bg-wb-coral text-white shadow-xs"
-                        : "border border-wb-line bg-wb-ivory text-wb-ink hover:border-wb-coral/50 hover:bg-[#fff4f1] hover:text-wb-coral"
-                    }`}
+        </aside>
+        <section className="partners-results" aria-label="프리랜서 검색 결과">
+          <div className="partners-results-heading">
+            <div>
+              <p className="partners-eyebrow">
+                BUILD SOMETHING GREAT, TOGETHER
+              </p>
+              <h2>
+                함께할 프리랜서{" "}
+                <span aria-live="polite" aria-atomic="true">
+                  {filtered.length}
+                  <small>명</small>
+                </span>
+              </h2>
+            </div>
+            <label className="partners-sort">
+              <span className="sr-only">정렬 기준</span>
+              <select
+                value={sort}
+                onChange={(event) => setSort(event.target.value as PartnerSort)}
+              >
+                <option value="recommended">추천순</option>
+                <option value="name">이름순</option>
+                <option value="experience">경력 많은순</option>
+                <option value="rate">비용 낮은순</option>
+              </select>
+              <ChevronDown size={14} aria-hidden="true" />
+            </label>
+          </div>
+          <div className="partners-category-tabs" aria-label="분야 바로 선택">
+            {ROLE_FILTERS.map((role) => (
+              <button
+                type="button"
+                key={role.id}
+                aria-pressed={role.id === roleFilter}
+                onClick={() => setRoleFilter(role.id)}
+              >
+                {role.id === "all" ? "전체" : role.label}
+                <span>{roleCounts[role.id]}</span>
+              </button>
+            ))}
+          </div>
+          {filtered.length === 0 ? (
+            <div className="partners-empty">
+              <Search size={30} strokeWidth={1.5} aria-hidden="true" />
+              <h3>조건에 맞는 프리랜서가 아직 없어요.</h3>
+              <p>검색어나 작업 비용 범위를 조금 넓혀보세요.</p>
+              <button type="button" onClick={reset}>
+                모든 필터 초기화 <RotateCcw size={14} aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <div className="partners-card-grid">
+              {filtered.map((person, index) => (
+                <article key={person.id} className="partner-card">
+                  <Link
+                    href={`/users/${person.id}`}
+                    className="partner-photo-link"
+                    aria-label={`${person.name} 전체 프로필 보기`}
                   >
-                    #{stack}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="inline-flex items-center gap-2 rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-ink">
-              <span className="relative inline-flex h-2 w-2 items-center justify-center" aria-hidden="true">
-                <span className="wb-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-500/60" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600" />
-              </span>
-              <span>
-                매칭 가능 빌더 <strong className="font-extrabold text-wb-coral">{filtered.length}명</strong>
-              </span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3-Column Builder Card Grid */}
-      {filtered.length === 0 ? (
-        <div className="wb-surface p-8 text-center">
-          <p className="text-base font-bold text-wb-ink">조건에 맞는 빌더가 아직 없어요.</p>
-          <p className="mt-1.5 text-sm text-wb-muted">
-            검색어를 비우거나, 먼저 AI 런칭 스튜디오에서 프로젝트를 등록해 빌더의 지원을 받아보세요.
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => { setRoleFilter("all"); setQuery(""); }}
-              className="rounded-full border border-wb-line bg-white px-4 py-2 text-xs font-semibold text-wb-ink hover:bg-wb-cream"
-            >
-              필터 초기화
-            </button>
-            <Link
-              href="/studio"
-              className="rounded-full bg-wb-coral px-5 py-2 text-xs font-semibold text-white hover:bg-wb-coral-hover"
-            >
-              AI 런칭 스튜디오 시작하기
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((person) => (
-            <article key={person.id} className="wb-card-interactive flex flex-col justify-between p-5">
-              <div>
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-wb-cream text-sm font-bold text-wb-coral border border-wb-line">
-                      {(person.name || "빌").slice(0, 1)}
+                    <Portrait person={person} priority={index < 3} />
+                    <span className="partner-photo-category">
+                      {person.category}
                     </span>
-                    <div>
-                      <h2 className="text-base font-bold text-wb-ink">{person.name || "이름 없음"}</h2>
-                      <p className="text-xs text-wb-muted">{person.category || "분야 미정"}</p>
+                    {person.isDemoPortrait && (
+                      <span className="partner-demo-label">예시 프로필</span>
+                    )}
+                    <span className="partner-photo-arrow">
+                      <ArrowUpRight size={20} aria-hidden="true" />
+                    </span>
+                  </Link>
+                  <div className="partner-card-body">
+                    <div className="partner-name-row">
+                      <h3>
+                        <Link href={`/users/${person.id}`}>{person.name}</Link>
+                      </h3>
+                      {person.grade !== "기본" && (
+                        <span className="partner-grade">
+                          {person.grade} 빌더
+                        </span>
+                      )}
+                    </div>
+                    <p className="partner-specialty">
+                      {person.skills.slice(0, 2).join(" · ") || person.category}{" "}
+                      {person.category.includes("디자인")
+                        ? "디자이너"
+                        : /개발|앱|웹/.test(person.category)
+                          ? "개발자"
+                          : "전문가"}
+                    </p>
+                    <p className="partner-card-bio">
+                      {person.bio ||
+                        "스타트업 제품 설계와 출시를 함께하는 프리랜서입니다."}
+                    </p>
+                    <div className="partner-facts">
+                      <span>
+                        <Briefcase size={13} aria-hidden="true" />
+                        {person.careerYears === null
+                          ? "경력 미등록"
+                          : `경력 ${person.careerYears}년`}
+                      </span>
+                      <span>
+                        <Star
+                          size={13}
+                          className={person.reviewCount ? "has-review" : ""}
+                          aria-hidden="true"
+                        />
+                        {person.reviewCount > 0 ? (
+                          <>
+                            <strong>{person.averageRating.toFixed(1)}</strong>
+                            <small>({person.reviewCount})</small>
+                          </>
+                        ) : (
+                          "리뷰 준비 중"
+                        )}
+                      </span>
+                    </div>
+                    <ul className="partner-skills">
+                      {person.skills.slice(0, 3).map((skill) => (
+                        <li key={skill}>{skill}</li>
+                      ))}
+                      {person.skills.length > 3 && (
+                        <li className="partner-extra-skill">
+                          +{person.skills.length - 3}
+                        </li>
+                      )}
+                    </ul>
+                    <div className="partner-card-footer">
+                      <div className="partner-rate">
+                        {person.hourlyRate && person.hourlyRate > 0 ? (
+                          <>
+                            <strong>
+                              {won(person.hourlyRate)}
+                              <small>원</small>
+                            </strong>
+                            <span>/ 시간</span>
+                          </>
+                        ) : (
+                          <strong className="partner-negotiable">
+                            금액 협의
+                          </strong>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelected(person)}
+                        aria-label={`${person.name} 상세 및 포트폴리오 보기`}
+                      >
+                        상세 보기 <Maximize2 size={13} aria-hidden="true" />
+                      </button>
                     </div>
                   </div>
-                  <span className="rounded-full bg-[#fff4f1] px-2.5 py-0.5 text-[11px] font-bold text-wb-coral">
-                    {person.grade}
-                  </span>
-                </div>
-
-                <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-wb-muted">
-                  <span className="inline-flex items-center gap-1">
-                    <Star size={12} className="text-amber-500 fill-amber-500" aria-hidden="true" />
-                    <strong className="text-wb-ink">
-                      {person.reviewCount > 0 ? person.averageRating.toFixed(1) : "-"}
-                    </strong>
-                    ({person.reviewCount})
-                  </span>
-                  {person.careerYears !== null && (
-                    <span className="inline-flex items-center gap-1">
-                      <Briefcase size={12} aria-hidden="true" /> 경력 {person.careerYears}년
-                    </span>
-                  )}
-                </div>
-
-                <p className="mt-3 line-clamp-2 text-xs leading-5 text-wb-muted">
-                  {person.bio || "스타트업 제품 설계와 빠른 출시를 돕는 전문 빌더입니다."}
-                </p>
-
-                {person.skills.length > 0 && (
-                  <ul className="mt-3.5 flex flex-wrap gap-1.5">
-                    {person.skills.slice(0, 4).map((skill) => (
-                      <li key={skill} className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-medium text-wb-ink">
-                        {skill}
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-
-              <div className="mt-5 flex items-center justify-between gap-2 border-t border-wb-line pt-4">
-                <Link
-                  href={`/users/${person.id}`}
-                  className="wb-btn-secondary px-3.5 py-2 text-xs"
-                >
-                  전체 프로필
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setSelected(person)}
-                  className="wb-btn-dark px-4 py-2 text-xs"
-                >
-                  <Maximize2 size={12} aria-hidden="true" />
-                  <span>상세 · 포트폴리오</span>
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
+                </article>
+              ))}
+            </div>
+          )}
+          <p className="partners-results-note">
+            나에게 맞는 전문가를 찾았다면 프로필에서 포트폴리오를 확인하고
+            프로젝트를 제안해 보세요.
+          </p>
+        </section>
+      </div>
 
       {/* Builder Detail Modal */}
       <DetailModal
         open={Boolean(selected)}
         onClose={() => setSelected(null)}
         title={selected?.name || "빌더 프로필"}
-        subtitle={selected ? `${selected.category || "분야 미정"} · ${selected.careerYears !== null ? `경력 ${selected.careerYears}년 · ` : ""}리뷰 ${selected.reviewCount}개` : undefined}
+        subtitle={
+          selected
+            ? `${selected.category || "분야 미정"} · ${selected.careerYears !== null ? `경력 ${selected.careerYears}년 · ` : ""}리뷰 ${selected.reviewCount}개`
+            : undefined
+        }
         badge={
           selected && (
             <span className="rounded-full bg-[#fff4f1] px-2.5 py-0.5 text-[11px] font-bold text-wb-coral">
@@ -343,7 +681,9 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
                   <span className="inline-flex h-7 w-7 items-center justify-center rounded-xl bg-[#fff4f1] text-wb-coral">
                     <FolderKanban size={15} aria-hidden="true" />
                   </span>
-                  <p className="text-sm font-extrabold text-wb-ink">대표 포트폴리오</p>
+                  <p className="text-sm font-extrabold text-wb-ink">
+                    대표 포트폴리오
+                  </p>
                   <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-wb-coral border border-wb-line">
                     {selected.portfolios.length}건
                   </span>
@@ -378,7 +718,9 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
                           {pf.title}
                         </h4>
                         {pf.detail && (
-                          <p className="mt-1.5 text-xs leading-5 text-wb-muted">{pf.detail}</p>
+                          <p className="mt-1.5 text-xs leading-5 text-wb-muted">
+                            {pf.detail}
+                          </p>
                         )}
                       </div>
                     </div>
@@ -386,7 +728,8 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
                 </div>
               ) : (
                 <div className="mt-3 rounded-xl border border-dashed border-wb-line bg-white p-4 text-center text-xs text-wb-muted">
-                  아직 등록된 대표 포트폴리오가 없어요. 프로필 관리에서 대표 작품을 추가할 수 있어요.
+                  아직 등록된 대표 포트폴리오가 없어요. 프로필 관리에서 대표
+                  작품을 추가할 수 있어요.
                 </div>
               )}
             </div>
@@ -396,7 +739,10 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
                 <p className="text-xs font-bold text-wb-ink">보유 기술 스택</p>
                 <div className="mt-2 flex flex-wrap gap-1.5">
                   {selected.skills.map((s) => (
-                    <span key={s} className="rounded-full border border-wb-line bg-white px-3 py-1 text-xs font-medium text-wb-ink">
+                    <span
+                      key={s}
+                      className="rounded-full border border-wb-line bg-white px-3 py-1 text-xs font-medium text-wb-ink"
+                    >
                       {s}
                     </span>
                   ))}
