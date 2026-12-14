@@ -19,7 +19,8 @@ const GUIDE = [
 ];
 
 export function Header() {
-  return <SiteHeader />;
+  const pathname = usePathname();
+  return pathname === "/" ? null : <SiteHeader />;
 }
 
 export function HeroHeader() {

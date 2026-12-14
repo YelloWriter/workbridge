@@ -2,22 +2,20 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import {
-  CheckCircle2,
   ClipboardCheck,
-  Code2,
   Cpu,
   FileText,
   Globe,
   Layers,
   Palette,
-  ShieldCheck,
   Smartphone,
   Sparkles,
-  Timer,
-  UsersRound,
 } from "lucide-react";
+import { HeroHeader } from "@/components/layout/header";
+import { HeroVideo } from "@/components/home/hero-video";
 import { isSupabaseConfigured, searchProjects } from "@/components/projects/server";
 import { BASE_LIST_PARAMS, money, remainingText, type ListParams, type Project } from "@/components/projects/model";
+import "@/components/home/home.css";
 
 const LATEST: ListParams = { ...BASE_LIST_PARAMS, status: "recruiting" };
 
@@ -65,36 +63,37 @@ const TRUST_STATS = [
 
 export default function Home() {
   return (
-    <main className="bg-wb-ivory text-wb-ink">
-      {/* Option A: Toss-Style Clean Ivory Split Hero */}
-      <section className="mx-auto w-full max-w-6xl px-5 pb-14 pt-10 sm:pb-20 sm:pt-16" aria-labelledby="home-title">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
-          {/* Left: Joyful Headline + Rounded Idea Input + Tactile Pill Chips (Zero ↗) */}
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff0ec] px-3.5 py-1.5 text-xs font-bold text-wb-coral">
-              첫 창업, 혼자 끙끙대지 마세요
-            </span>
+    <main className="wb-home-home bg-wb-ivory text-wb-ink">
+      {/* Full-Bleed Video Hero with Option A Copy + Frosted Glass Pill Chips (Zero ↗) */}
+      <section className="wb-home-hero" aria-labelledby="home-title">
+        <HeroVideo />
+        <div className="wb-home-heroShade" />
+        <Suspense fallback={<div className="wb-home-headerPlaceholder" />}>
+          <HeroHeader />
+        </Suspense>
 
-            <h1
-              id="home-title"
-              tabIndex={-1}
-              className="mt-5 text-[2.25rem] font-extrabold leading-[1.18] tracking-[-0.03em] text-wb-ink sm:text-[3.25rem]"
-            >
-              머릿속에만 있던 그거,
-              <br />
-              이제 진짜 꺼내 볼까요?
-            </h1>
+        <div className="wb-home-heroContent">
+          <span className="mb-4 inline-flex w-fit items-center rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+            첫 창업, 혼자 끙끙대지 마세요
+          </span>
 
-            <p className="mt-5 max-w-xl text-base leading-7 text-wb-muted sm:text-lg sm:leading-8">
-              기획서 쓰는 법 몰라도 괜찮아요. 하고 싶은 얘기를 들려주면
-              계획부터 디자인, 개발, 출시까지 딱 맞는 팀이 이어서 완성해요.
-            </p>
+          <h1 id="home-title" tabIndex={-1}>
+            머릿속에만 있던 그거,
+            <br />
+            이제 진짜 꺼내 볼까요?
+          </h1>
 
-            {/* Sleek Toss-Style Rounded Idea Bar */}
+          <p className="wb-home-heroDescription">
+            기획서 쓰는 법 몰라도 괜찮아요. 하고 싶은 얘기를 들려주면
+            <br />
+            계획부터 디자인, 개발, 출시까지 딱 맞는 팀이 이어서 완성해요.
+          </p>
+
+          <div className="mt-7 w-full max-w-[680px]">
             <form
               action="/studio"
               method="get"
-              className="mt-7 flex flex-col gap-2.5 rounded-[24px] border border-wb-line bg-white p-2 shadow-[0_8px_30px_rgba(44,50,44,0.06)] sm:flex-row sm:items-center sm:rounded-full"
+              className="flex flex-col gap-2 rounded-[24px] bg-white p-2 shadow-[0_14px_40px_rgba(0,0,0,0.22)] sm:flex-row sm:items-center sm:rounded-full"
             >
               <label className="flex-1">
                 <span className="sr-only">만들고 싶은 서비스</span>
@@ -102,7 +101,7 @@ export default function Home() {
                   name="idea"
                   maxLength={500}
                   placeholder="어떤 서비스를 만들고 싶으세요? 예) 동네 강아지 산책 친구 찾기"
-                  className="w-full rounded-full bg-transparent px-4 py-3 text-sm text-wb-ink placeholder:text-wb-muted/75 focus:outline-none"
+                  className="w-full rounded-full bg-transparent px-4 py-3 text-sm text-wb-ink placeholder:text-wb-muted/80 focus:outline-none"
                 />
               </label>
               <button
@@ -113,85 +112,29 @@ export default function Home() {
               </button>
             </form>
 
-            {/* Tactile Pill Chip Buttons (Zero ↗ arrows!) */}
-            <div className="mt-6">
-              <p className="mb-2.5 text-xs font-semibold text-wb-muted">바로 시작해 보세요</p>
-              <div className="flex flex-wrap gap-2">
-                {QUICK_CHIPS.map(({ label, href, icon: Icon, accent }) => (
-                  <Link
-                    key={label}
-                    href={href}
-                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold transition ${
-                      accent
-                        ? "border border-[#f5c2b6] bg-[#fff4f1] text-wb-coral hover:bg-[#fde5df]"
-                        : "border border-wb-line bg-white text-wb-ink shadow-[0_1px_4px_rgba(44,50,44,0.04)] hover:-translate-y-0.5 hover:border-wb-coral/50 hover:text-wb-coral"
-                    }`}
-                  >
-                    <Icon size={13} aria-hidden="true" />
-                    <span>{label}</span>
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Floating Live Preview Card ("AI 기획서 · 2-빌더 릴레이") */}
-          <div className="wb-card relative p-6 shadow-[0_20px_50px_rgba(44,50,44,0.08)] sm:p-7">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full bg-wb-coral" aria-hidden="true" />
-                <span className="text-sm font-bold text-wb-ink">AI 기획서 · 2-빌더 릴레이</span>
-              </div>
-              <span className="rounded-full bg-[#fdf3e3] px-3 py-1 text-xs font-bold text-[#9a5b13]">
-                예상 예산 380만원
-              </span>
-            </div>
-
-            <div className="mt-5 rounded-2xl border border-wb-line bg-wb-ivory p-4">
-              <div className="flex items-center justify-between text-xs font-semibold">
-                <span className="text-wb-ink">기획서 초안 정리 완료</span>
-                <span className="font-bold text-wb-coral">100%</span>
-              </div>
-              <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-wb-cream">
-                <div className="h-full w-full rounded-full bg-gradient-to-r from-[#f08c7a] to-wb-coral" />
-              </div>
-
-              <div className="mt-5 grid grid-cols-3 gap-2 text-center">
-                <div className="rounded-xl border border-[#f5c2b6] bg-[#fff4f1] px-2.5 py-3">
-                  <Palette size={15} className="mx-auto text-wb-coral" aria-hidden="true" />
-                  <p className="mt-1.5 text-[11px] font-bold text-wb-ink">디자인 빌더</p>
-                  <p className="text-[10px] font-semibold text-wb-coral">예산 30%</p>
-                </div>
-                <div className="rounded-xl border border-[#eed7a9] bg-[#fdf7ea] px-2.5 py-3">
-                  <CheckCircle2 size={15} className="mx-auto text-[#a86a17]" aria-hidden="true" />
-                  <p className="mt-1.5 text-[11px] font-bold text-wb-ink">창업가 확인</p>
-                  <p className="text-[10px] font-semibold text-[#a86a17]">버튼 한 번</p>
-                </div>
-                <div className="rounded-xl border border-wb-line bg-white px-2.5 py-3">
-                  <Code2 size={15} className="mx-auto text-wb-ink" aria-hidden="true" />
-                  <p className="mt-1.5 text-[11px] font-bold text-wb-ink">개발 빌더</p>
-                  <p className="text-[10px] font-semibold text-wb-muted">예산 70%</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-wb-line bg-wb-cream/80 px-3 py-1.5 text-[11px] font-semibold text-wb-ink">
-                <Timer size={12} className="text-wb-coral" aria-hidden="true" /> 예상 기간 3주
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-wb-line bg-wb-cream/80 px-3 py-1.5 text-[11px] font-semibold text-wb-ink">
-                <ShieldCheck size={12} className="text-wb-coral" aria-hidden="true" /> 에스크로 안전 보호
-              </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-wb-line bg-wb-cream/80 px-3 py-1.5 text-[11px] font-semibold text-wb-ink">
-                <UsersRound size={12} className="text-wb-coral" aria-hidden="true" /> 딱 맞는 빌더 매칭
-              </span>
+            {/* Tactile Frosted Glass Pill Buttons (Zero ↗ arrows!) */}
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {QUICK_CHIPS.map(({ label, href, icon: Icon, accent }) => (
+                <Link
+                  key={label}
+                  href={href}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold backdrop-blur-md transition ${
+                    accent
+                      ? "bg-wb-coral text-white shadow-sm hover:bg-wb-coral-hover"
+                      : "border border-white/25 bg-white/15 text-white hover:bg-white/25"
+                  }`}
+                >
+                  <Icon size={13} aria-hidden="true" />
+                  <span>{label}</span>
+                </Link>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
       {/* Toss-Style 3-Column Bento Value Cards */}
-      <section className="mx-auto w-full max-w-6xl px-5 pb-14 sm:pb-20" aria-label="WorkBridge 핵심 경험">
+      <section className="mx-auto w-full max-w-6xl px-5 pb-14 pt-14 sm:pb-20 sm:pt-20" aria-label="WorkBridge 핵심 경험">
         <div className="grid gap-5 md:grid-cols-3">
           {BENTO_FEATURES.map(({ step, title, body, href, cta, icon: Icon }) => (
             <Link
