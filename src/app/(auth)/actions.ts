@@ -14,7 +14,7 @@ async function siteUrl() {
   const host = headerList.get("x-forwarded-host") ?? headerList.get("host");
   const proto = headerList.get("x-forwarded-proto") ?? "http";
   return authSiteOrigin({
-    configuredUrl: process.env.NEXT_PUBLIC_SITE_URL,
+    configuredUrl: process.env.VERCEL_ENV === "production" ? "https://bildup.site" : process.env.NEXT_PUBLIC_SITE_URL,
     deploymentUrl: process.env.VERCEL_URL,
     productionUrl: process.env.VERCEL_PROJECT_PRODUCTION_URL,
     vercelEnv: process.env.VERCEL_ENV,

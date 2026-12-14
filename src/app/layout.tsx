@@ -7,7 +7,7 @@ import { PageTransition } from "@/components/layout/page-transition";
 import { ChristmasSnowOverlay, ChristmasTopRibbon } from "@/components/layout/christmas-snow";
 import "./globals.css";
 
-const SITE_URL = "https://workbridge-theta-one.vercel.app";
+const SITE_URL = "https://bildup.site";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",

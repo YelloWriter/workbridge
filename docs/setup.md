@@ -23,19 +23,7 @@ Supabase **Authentication → URL Configuration** 에 아래를 넣어야 로그
 
 ## 시연 계정
 
-비밀번호는 둘 다 `Workbridge-demo-1124` 입니다. 수업 시연용이라 여기 적습니다. 실제 서비스 비밀번호는 아닙니다.
-
-| 역할 | 이메일 | 이름 |
-| --- | --- | --- |
-| 의뢰인 | `client.demo@mailinator.com` | 한지민 |
-| 프리랜서 | `freelancer.demo@mailinator.com` | 김서준 |
-| 관리자 | `admin.demo@mailinator.com` | 관리자 |
-
-관리자 비밀번호도 `Workbridge-demo-1124` 입니다. 이 계정은 이미 만들어 두었습니다. 창고 제약이 `admin`을 아직 거절하면 로그인 표시의 역할로 관리 화면이 열립니다. `0104_admin_role.sql`을 실행한 뒤 아래를 SQL Editor에서 한 번 실행하면 프로필 역할도 `admin`이 됩니다.
-
-```sql
-update public.profiles set role = 'admin' where email = 'admin.demo@mailinator.com';
-```
+격리된 개발 프로젝트에서만 시드를 사용합니다. 각 계정은 무작위 비밀번호로 생성됩니다. 로컬 Auth에서 필요한 계정의 비밀번호를 개별 설정한 뒤 접속하세요. 관리자 계정은 공유하지 않습니다. 기존에 생성한 계정은 시드 수정으로 바뀌지 않으므로 이전 공개 비밀번호를 폐기하고 세션을 종료해야 합니다.
 
 의뢰인 계정으로 만든 프로젝트는 쇼핑몰 상품 목록, 매장 예약 앱, 판매 수치 대시보드입니다. 같은 내용을 빈 데이터베이스에 다시 넣으려면 `0201` 다음에 `supabase/seed.sql` 을 실행합니다.
 

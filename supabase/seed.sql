@@ -1,6 +1,6 @@
 -- 시연 계정과 프로젝트. 0201_bookmarks.sql 다음에 한 번만 실행합니다.
 -- 이미 같은 이메일이 있으면 넣지 않습니다.
--- 비밀번호는 수업 시연용 Workbridge-demo-1124 입니다.
+-- Each account gets an independent random password. Set a new password in local Auth before use.
 
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -15,7 +15,7 @@ select
   'authenticated',
   'authenticated',
   account.email,
-  extensions.crypt('Workbridge-demo-1124', extensions.gen_salt('bf')),
+  extensions.crypt(encode(extensions.gen_random_bytes(32), 'hex'), extensions.gen_salt('bf')),
   now(),
   '{"provider":"email","providers":["email"]}'::jsonb,
   jsonb_build_object('name', account.display_name),

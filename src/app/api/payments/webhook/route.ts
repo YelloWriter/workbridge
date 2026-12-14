@@ -6,7 +6,8 @@ export async function POST(request: Request) {
     data?: { orderId?: string; paymentKey?: string; totalAmount?: number; status?: string };
   } | null;
   const data = body?.data;
-  if (!data?.orderId || !data.paymentKey || data.totalAmount == null) {
+  if (typeof data?.orderId !== "string" || !data.orderId || typeof data.paymentKey !== "string" ||
+      !data.paymentKey || typeof data.totalAmount !== "number" || !Number.isSafeInteger(data.totalAmount) || data.totalAmount <= 0) {
     return NextResponse.json({ ok: false, error: "웹훅 내용이 없습니다." }, { status: 400 });
   }
   if (data.status && data.status !== "DONE") {

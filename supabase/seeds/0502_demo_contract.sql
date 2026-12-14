@@ -2,7 +2,6 @@
 -- 0400을 이미 실행했다면 이 파일을 실행하지 마세요. 표 모양이 겹칩니다.
 -- 시연 계정은 supabase/seed.sql 이 먼저 있어야 합니다.
 -- 의뢰인 client.demo@mailinator.com / 프리랜서 freelancer.demo@mailinator.com
--- 비밀번호는 seed.sql 과 같은 Workbridge-demo-1124 입니다.
 
 begin;
 

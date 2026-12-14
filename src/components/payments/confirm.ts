@@ -4,32 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 
 type ConfirmResult = { ok: true } | { ok: false; error: string };
 
-function testSecret() {
-  const secret = process.env.TOSS_SECRET_KEY ?? "";
-  if (!secret.startsWith("test_")) return null;
-  return secret;
-}
+import { verifyTestPayment } from "./verify";
 
-async function askToss(orderId: string, paymentKey: string, amount: number) {
-  const secret = testSecret();
-  if (!secret) {
-    return { ok: false as const, error: "서버 테스트 시크릿 키가 없습니다. 라이브 키는 쓰지 않습니다." };
-  }
-  const response = await fetch("https://api.tosspayments.com/v1/payments/confirm", {
-    method: "POST",
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${secret}:`).toString("base64")}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({ paymentKey, orderId, amount }),
-  });
-  const body = (await response.json().catch(() => ({}))) as { code?: string; totalAmount?: number };
-  if (body.code === "ALREADY_PROCESSED_PAYMENT") return { ok: true as const, amount };
-  if (!response.ok) return { ok: false as const, error: "토스 승인에 실패했습니다." };
-  if (Number(body.totalAmount) !== amount) {
-    return { ok: false as const, error: "토스가 승인한 금액이 계약 금액과 다릅니다." };
-  }
-  return { ok: true as const, amount };
+async function askToss(orderId: string, paymentKey: string, amount: number, lookupOnly = false): Promise<ConfirmResult> {
+  const ok = await verifyTestPayment({ orderId, paymentKey, amount }, process.env.TOSS_SECRET_KEY ?? "", lookupOnly);
+  return ok ? { ok: true } : { ok: false, error: "토스 테스트 주문과 결제 금액을 확인하지 못했습니다. 결제 내역을 확인해 주세요." };
 }
 
 export async function confirmPaymentAsClient(orderId: string, paymentKey: string, browserAmount: number): Promise<ConfirmResult> {
@@ -39,7 +18,8 @@ export async function confirmPaymentAsClient(orderId: string, paymentKey: string
 
   const { data: payment } = await supabase
     .from("payments")
-    .select("amount, status, payment_key")
+    .select("amount, status, payment_key, contracts!inner(client_id)")
+    .eq("contracts.client_id", user.id)
     .eq("order_id", orderId)
     .maybeSingle();
   if (!payment) return { ok: false, error: "결제를 찾을 수 없습니다." };
@@ -85,7 +65,7 @@ export async function syncPaymentFromWebhook(orderId: string, paymentKey: string
   }
   if (payment.status !== "ready") return { ok: false, error: "이미 끝난 결제는 바꾸지 않습니다." };
 
-  const toss = await askToss(orderId, paymentKey, Number(payment.amount));
+  const toss = await askToss(orderId, paymentKey, Number(payment.amount), true);
   if (!toss.ok) return toss;
 
   const { error } = await admin.rpc("sync_payment_from_toss", {

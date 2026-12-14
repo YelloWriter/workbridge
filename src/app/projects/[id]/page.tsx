@@ -140,7 +140,7 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
     provider: {
       "@type": "Organization",
       name: "빌드업",
-      url: "https://workbridge-theta-one.vercel.app",
+      url: "https://bildup.site",
     },
     offers: {
       "@type": "Offer",

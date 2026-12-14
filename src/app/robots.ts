@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-const SITE_URL = "https://workbridge-theta-one.vercel.app";
+const SITE_URL = "https://bildup.site";
 
 export default function robots(): MetadataRoute.Robots {
   return {

@@ -1,4 +1,73 @@
-# WorkBridge
+# 빌드업 · WorkBridge
+
+창업가와 빌더가 기획부터 계약, 테스트 결제, 납품과 후기까지 진행하는 프로젝트 플랫폼입니다.
+
+[서비스](https://bildup.site/) · [프로젝트 관리](docs/submission/Workspace.md) · [서버 명세](docs/submission/ServerAPI.md) · [ERD](docs/submission/ERD.svg) · [편집 원본](docs/submission/ERD.dot) · [SQL](supabase/migrations)
+
+## 2026.12.14 제출 기준
+
+운영 대표 주소는 https://bildup.site 입니다. Google OAuth 복귀 경로는 /auth/callback입니다. 테스트 결제만 지원합니다. 아래의 11월과 12월 초 문서는 당시 작업 기록입니다.
+
+## 빈 개발 환경에서 재현하기
+
+1. main을 체크아웃하고 프로젝트 루트에서 `npm ci`를 실행합니다. `.env.example`을 `.env.local`로 복사합니다. 테스트 전용 Supabase URL과 공개 키, 로컬 사이트 주소를 지정합니다. CRON_SECRET은 서버 환경에만 지정합니다. 서비스 역할 키와 AI 및 PG 비밀키는 서버에서만 관리합니다.
+2. 운영 데이터가 없는 별도 Supabase 프로젝트의 SQL Editor에서 supabase/migrations의 SQL을 파일명 숫자 순으로 0100부터 0201까지 적용합니다. [기본 시드](https://github.com/YelloWriter/workbridge/blob/main/supabase/seed.sql)를 한 번 실행하고 나머지 마이그레이션을 0202부터 0760까지 순서대로 적용합니다. 0400과 충돌하는 구형 임시 시드 0502_demo_contract.sql은 제외합니다. 기존 운영 DB에서 재실행하지 마세요.
+3. 시연 계정은 로컬에서만 사용하고 외부 접속이 가능한 환경에서는 공개된 기본 비밀번호를 사용하지 마세요. Auth 제공자와 /auth/callback 허용 주소를 설정하고 결제는 테스트 키로만 실행합니다. `npm run dev`로 실행한 후 서로 다른 의뢰인과 프리랜서 계정으로 모집, 지원, 계약, 테스트 결제, 납품, 리뷰 순서로 점검합니다.
+4. 로컬 Supabase에서 43개 마이그레이션과 시드를 실행해 공개 테이블 25개, 전체 RLS 활성화, 프로필 2개와 프로젝트 3개를 확인했습니다. 시드 계정의 비밀번호는 각각 무작위입니다. 별도 테스트 환경의 Auth에서 개별 설정하세요.
+
+## 테이블과 행 수준 보안
+
+공개 스키마 전 테이블에서 RLS 활성화를 확인했습니다. 표의 링크는 최초 정의입니다. 정책은 운영 카탈로그의 이름을 표시합니다. 정책이 없는 경우 일반 사용자에게 직접 접근을 허용하지 않으며 별도 권한과 RPC가 있는지 확인해야 합니다. SQL의 USING, WITH CHECK, 함수 권한과 후속 변경은 위 마이그레이션 원본을 확인하세요.
+
+|테이블|열과 타입|RLS 정책|
+|---|---|---|
+|[ai_estimates](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0400_ai_estimates.sql)|id uuid<br>project_id uuid<br>client_id uuid<br>items jsonb<br>total_amount bigint<br>created_at timestamptz<br>deleted_at timestamptz|ai_estimates_select_own_client|
+|[application_requests](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0304_application_requests.sql)|id uuid<br>project_id uuid<br>client_id uuid<br>freelancer_id uuid<br>message text<br>created_at timestamptz<br>deleted_at timestamptz|application_requests_parties_read|
+|[applications](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0300_applications.sql)|id uuid<br>project_id uuid<br>freelancer_id uuid<br>cover_letter text<br>proposed_amount numeric(12, 0)<br>proposed_days integer<br>status text<br>reject_reason text<br>accepted_agreed_amount numeric(12, 0)<br>accepted_at timestamptz<br>created_at timestamptz<br>updated_at timestamptz<br>deleted_at timestamptz|applications_participants_read|
+|[bookmarks](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0201_bookmarks.sql)|user_id uuid<br>project_id uuid<br>created_at timestamptz|bookmarks_select_own<br>bookmarks_insert_own<br>bookmarks_delete_own|
+|[contract_checklists](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0710_contract_workspace.sql)|id uuid<br>contract_id uuid<br>label text<br>category text<br>freelancer_checked_at timestamptz<br>client_checked_at timestamptz<br>sort_order integer<br>created_at timestamptz|contract_checklists_party_select|
+|[contract_deliverables](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0710_contract_workspace.sql)|id uuid<br>contract_id uuid<br>uploader_id uuid<br>file_name text<br>storage_path text<br>byte_size bigint<br>note text<br>handoff_url text<br>expired_at timestamptz<br>created_at timestamptz<br>deleted_at timestamptz|contract_deliverables_party_select|
+|[contract_extensions](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0600_deal_flow.sql)|id uuid<br>contract_id uuid<br>extra_days integer<br>reason text<br>status text<br>created_at timestamptz<br>decided_at timestamptz<br>deleted_at timestamptz|contract_extensions_party_read|
+|[contract_reports](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0710_contract_workspace.sql)|id uuid<br>contract_id uuid<br>author_id uuid<br>title text<br>summary text<br>decision_prompt text<br>attachment_paths text[]<br>status text<br>client_feedback text<br>confirmed_at timestamptz<br>media_expired_at timestamptz<br>created_at timestamptz<br>deleted_at timestamptz|contract_reports_party_select|
+|[contracts](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0401_contracts.sql)|id uuid<br>project_id uuid<br>application_id uuid<br>client_id uuid<br>freelancer_id uuid<br>agreed_amount numeric(12, 0)<br>status text<br>client_signed_at timestamptz<br>freelancer_signed_at timestamptz<br>start_date date<br>end_date date<br>created_at timestamptz<br>updated_at timestamptz<br>deleted_at timestamptz<br>client_stamp_url text<br>freelancer_stamp_url text|contracts_select_parties|
+|[delivery_results](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0603_delivery_result.sql)|id uuid<br>contract_id uuid<br>project_id uuid<br>client_id uuid<br>freelancer_id uuid<br>result_link text<br>result_memo text<br>created_at timestamptz<br>deleted_at timestamptz|delivery_results_parties_read|
+|[design_handoffs](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0710_contract_workspace.sql)|id uuid<br>blueprint_id uuid<br>design_contract_id uuid<br>dev_project_id uuid<br>handoff_url text<br>handoff_note text<br>handed_off_by uuid<br>created_at timestamptz|design_handoffs_party_select|
+|[meetings](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0404_meetings_stamps.sql)|id uuid<br>application_id uuid<br>project_id uuid<br>client_id uuid<br>freelancer_id uuid<br>status text<br>meet_at timestamptz<br>note text<br>created_at timestamptz<br>updated_at timestamptz<br>deleted_at timestamptz|meetings_select_parties<br>meetings_insert_parties<br>meetings_update_parties|
+|[notifications](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0301_notifications.sql)|id uuid<br>user_id uuid<br>type text<br>title text<br>body text<br>link text<br>read_at timestamptz<br>created_at timestamptz<br>deleted_at timestamptz<br>event_key text|notifications_recipient_read_update<br>notifications_recipient_read|
+|[payment_parts](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0503_refund_tax_parts.sql)|id uuid<br>payment_id uuid<br>amount bigint<br>note text<br>created_at timestamptz<br>deleted_at timestamptz|payment_parts_select|
+|[payments](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0500_payments.sql)|id uuid<br>contract_id uuid<br>order_id text<br>payment_key text<br>amount bigint<br>fee_amount bigint<br>payout_amount bigint<br>status text<br>approved_at timestamptz<br>paid_out_at timestamptz<br>created_at timestamptz<br>updated_at timestamptz<br>deleted_at timestamptz|payments_select_parties|
+|[profile_entries](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0101_profile_entries.sql)|id uuid<br>user_id uuid<br>kind text<br>title text<br>detail text<br>year integer<br>created_at timestamptz<br>deleted_at timestamptz|profile_entries_read<br>profile_entries_insert_own<br>profile_entries_update_own|
+|[profiles](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0100_profiles.sql)|id uuid<br>role text<br>name text<br>email text<br>avatar_url text<br>bio text<br>company_name text<br>business_field text<br>website text<br>category text<br>skills text[]<br>career_years integer<br>hourly_rate integer<br>portfolio_url text<br>created_at timestamptz<br>updated_at timestamptz<br>deleted_at timestamptz|profiles_select_public<br>profiles_update_own|
+|[project_blueprints](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0700_project_blueprints.sql)|id uuid<br>author_id uuid<br>idea_prompt text<br>launch_pack text<br>title text<br>summary text<br>category text<br>recommended_skills text[]<br>landing_draft jsonb<br>features jsonb<br>total_amount numeric(12, 0)<br>estimated_days integer<br>created_at timestamptz<br>updated_at timestamptz<br>deleted_at timestamptz<br>prd_doc jsonb<br>user_flows jsonb<br>wireframes jsonb<br>ai_reviews jsonb<br>pending_proposals jsonb<br>activity_logs jsonb|project_blueprints_select<br>project_blueprints_insert<br>project_blueprints_update|
+|[projects](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0200_projects.sql)|id uuid<br>client_id uuid<br>title text<br>description text<br>category text<br>skills text[]<br>budget bigint<br>recruit_start_at timestamptz<br>recruit_end_at timestamptz<br>status text<br>deleted_at timestamptz<br>created_at timestamptz<br>project_type text<br>client_location text<br>term_role text<br>term_level text<br>career_min integer<br>career_max integer<br>monthly_amount bigint<br>work_location text<br>delivery_requested_at timestamptz<br>launch_pack text<br>pack_stage text<br>blueprint_id uuid<br>completed_at timestamptz|projects_select_public<br>projects_insert_own_client<br>projects_update_own_client|
+|[reviews](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0501_reviews.sql)|id uuid<br>contract_id uuid<br>reviewer_id uuid<br>reviewee_id uuid<br>rating integer<br>content text<br>tags text[]<br>created_at timestamptz<br>deleted_at timestamptz|reviews_select_public|
+|[saved_filters](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0206_saved_filters.sql)|id uuid<br>user_id uuid<br>name text<br>query text<br>created_at timestamptz<br>deleted_at timestamptz|saved_filters_select_own<br>saved_filters_insert_own|
+|[site_nav_highlights](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0760_site_nav_highlights.sql)|menu_key text<br>label text<br>is_highlighted boolean<br>badge_text text<br>theme text<br>sort_order integer<br>updated_at timestamptz|site_nav_highlights_public_read|
+|[site_popups](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0740_site_popups.sql)|id uuid<br>title text<br>subtitle text<br>image_url text<br>link_url text<br>cta_label text<br>is_active boolean<br>created_at timestamptz<br>updated_at timestamptz<br>deleted_at timestamptz<br>html_content text|site_popups_public_read|
+|[support_messages](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0102_account_support.sql)|id uuid<br>user_id uuid<br>name text<br>email text<br>body text<br>created_at timestamptz<br>deleted_at timestamptz|support_messages_insert|
+|[tax_invoice_requests](https://github.com/YelloWriter/workbridge/blob/main/supabase/migrations/0503_refund_tax_parts.sql)|id uuid<br>payment_id uuid<br>requester_id uuid<br>business_name text<br>email text<br>created_at timestamptz<br>deleted_at timestamptz|tax_invoice_select_own|
+
+## Storage 정책과 Realtime
+
+저장소의 storage.objects 관련 정책 목록입니다. 업로드와 조회 권한은 버킷별로 다릅니다.
+
+- avatars_insert_own · insert
+- avatars_select_own · select
+- avatars_update_own · update
+- avatars_delete_own · delete
+- stamps_read · select
+- stamps_write · insert
+- stamps_update · update
+- work_reports_party_read · select
+- work_reports_freelancer_upload · insert
+- work_deliverables_party_read · select
+- work_deliverables_freelancer_upload · insert
+
+Realtime 발행 대상은 notifications입니다. 실제 브라우저 수신은 별도 확인이 필요합니다.
+
+## 이전 개발 기록
+
+### WorkBridge
 
 의뢰인과 프리랜서를 안전하게 연결하는 외주 매칭 플랫폼 MVP (Next.js + Supabase + Vercel).
 
