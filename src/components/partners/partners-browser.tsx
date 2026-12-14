@@ -2,7 +2,20 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowRight, Briefcase, Maximize2, Search, Sparkles, Star } from "lucide-react";
+import {
+  ArrowRight,
+  Briefcase,
+  Code2,
+  Compass,
+  Cpu,
+  Maximize2,
+  Palette,
+  Search,
+  Sparkles,
+  Star,
+  UsersRound,
+  X,
+} from "lucide-react";
 import { DetailModal } from "@/components/ui/detail-modal";
 
 export type PartnerProfile = {
@@ -18,12 +31,14 @@ export type PartnerProfile = {
 };
 
 const ROLE_FILTERS = [
-  { id: "all", label: "전체 빌더" },
-  { id: "design", label: "디자인 빌더" },
-  { id: "dev", label: "웹·앱 개발 빌더" },
-  { id: "ai", label: "AI·데이터" },
-  { id: "etc", label: "기획·마케팅" },
+  { id: "all", label: "전체 빌더", sub: "모든 분야", icon: UsersRound, tint: "bg-[#fff4f1] text-wb-coral" },
+  { id: "design", label: "디자인", sub: "UI/UX · 브랜딩", icon: Palette, tint: "bg-[#fef2f2] text-[#d9534f]" },
+  { id: "dev", label: "웹·앱 개발", sub: "Next · Flutter", icon: Code2, tint: "bg-[#eef7f1] text-[#2f7d4e]" },
+  { id: "ai", label: "AI·데이터", sub: "LLM · 자동화", icon: Cpu, tint: "bg-[#fef8eb] text-[#b87918]" },
+  { id: "etc", label: "기획·마케팅", sub: "PRD · 그로스", icon: Compass, tint: "bg-[#eef2ff] text-[#4355c4]" },
 ] as const;
+
+const HOT_STACKS = ["Next.js", "Figma", "Flutter", "OpenAI", "Supabase", "React Native"] as const;
 
 function matchesRole(category: string, filter: (typeof ROLE_FILTERS)[number]["id"]) {
   if (filter === "all") return true;
@@ -48,52 +63,134 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
     });
   }, [partners, roleFilter, query]);
 
-  return (
-    <div className="space-y-6">
-      {/* Filter & Search Bar */}
-      <div className="wb-card p-5 space-y-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
-            <Search size={16} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-wb-muted" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="빌더 이름, 기술 스택(React, Figma 등), 전문 분야로 검색"
-              className="w-full rounded-full border border-wb-line bg-wb-ivory py-2.5 pl-10 pr-4 text-sm text-wb-ink focus:border-wb-coral focus:outline-2 focus:outline-wb-coral/25"
-            />
-          </div>
-          <Link
-            href="/studio"
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-full bg-wb-coral px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-wb-coral-hover"
-          >
-            <Sparkles size={14} aria-hidden="true" />
-            AI 기획서로 2-빌더 릴레이 시작
-          </Link>
-        </div>
+  const roleCounts = useMemo(() => {
+    return Object.fromEntries(
+      ROLE_FILTERS.map((f) => [f.id, partners.filter((p) => matchesRole(p.category, f.id)).length])
+    ) as Record<(typeof ROLE_FILTERS)[number]["id"], number>;
+  }, [partners]);
 
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap gap-1.5">
-            {ROLE_FILTERS.map((f) => (
+  return (
+    <div className="space-y-7">
+      {/* Young & Fresh Category Icon Dock + Command Search Bar */}
+      <section className="space-y-4" aria-label="빌더 탐색 필터">
+        {/* 5 Tactile Category Icon Tiles (Airbnb × Toss style) */}
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {ROLE_FILTERS.map((f) => {
+            const Icon = f.icon;
+            const active = roleFilter === f.id;
+            const count = roleCounts[f.id] ?? 0;
+            return (
               <button
                 key={f.id}
                 type="button"
                 onClick={() => setRoleFilter(f.id)}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  roleFilter === f.id
-                    ? "bg-wb-forest text-white"
-                    : "border border-wb-line bg-white text-wb-muted hover:bg-wb-cream hover:text-wb-ink"
+                className={`wb-btn-pop group flex flex-col justify-between rounded-[22px] border p-4 text-left transition-all ${
+                  active
+                    ? "border-wb-forest bg-wb-forest text-white shadow-[0_14px_30px_rgba(39,45,40,0.18)]"
+                    : "border-wb-line bg-white text-wb-ink hover:border-wb-coral/50 hover:shadow-[0_10px_24px_rgba(226,99,82,0.08)]"
                 }`}
               >
-                {f.label}
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6 ${
+                      active ? "bg-wb-coral text-white" : f.tint
+                    }`}
+                  >
+                    <Icon size={18} aria-hidden="true" />
+                  </span>
+                  <span
+                    className={`rounded-full px-2.5 py-0.5 text-[11px] font-extrabold tabular-nums ${
+                      active ? "bg-white/15 text-white" : "bg-wb-cream text-wb-muted"
+                    }`}
+                  >
+                    {count}명
+                  </span>
+                </div>
+                <div className="mt-3.5">
+                  <p className={`text-sm font-extrabold tracking-tight ${active ? "text-white" : "text-wb-ink"}`}>
+                    {f.label}
+                  </p>
+                  <p className={`mt-0.5 text-[11px] ${active ? "text-white/70" : "text-wb-muted"}`}>
+                    {f.sub}
+                  </p>
+                </div>
               </button>
-            ))}
-          </div>
-          <p className="text-xs text-wb-muted">
-            검색 결과 <strong className="text-wb-ink">{filtered.length}명</strong>
-          </p>
+            );
+          })}
         </div>
-      </div>
+
+        {/* Elevated Command Search Bar + Quick Stack Chips */}
+        <div className="rounded-[24px] border border-wb-line bg-white p-4 shadow-[0_6px_24px_rgba(44,50,44,0.04)] sm:p-5">
+          <div className="flex flex-col gap-3 md:flex-row md:items-center">
+            <div className="relative flex-1">
+              <Search
+                size={17}
+                className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-wb-coral"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="찾고 있는 기술 스택이나 빌더를 검색해 보세요 (예: Next.js, Figma, Flutter)"
+                className="w-full rounded-2xl border border-wb-line bg-wb-ivory py-3 pl-11 pr-10 text-sm font-medium text-wb-ink placeholder:text-wb-muted/80 transition focus:border-wb-coral focus:bg-white focus:outline-2 focus:outline-wb-coral/20"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="검색어 지우기"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 inline-flex h-6 w-6 items-center justify-center rounded-full bg-wb-cream text-wb-muted hover:text-wb-ink"
+                >
+                  <X size={13} />
+                </button>
+              )}
+            </div>
+
+            <Link
+              href="/studio"
+              className="wb-btn-pop inline-flex shrink-0 items-center justify-center gap-1.5 rounded-2xl bg-wb-coral px-5 py-3 text-xs font-extrabold text-white shadow-[0_8px_20px_rgba(226,99,82,0.28)] hover:bg-wb-coral-hover"
+            >
+              <Sparkles size={15} aria-hidden="true" />
+              <span>AI 기획서로 릴레이 매칭</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 border-t border-wb-line/80 pt-3.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="mr-1 text-[11px] font-bold text-wb-muted">인기 스택</span>
+              {HOT_STACKS.map((stack) => {
+                const active = query.trim().toLowerCase() === stack.toLowerCase();
+                return (
+                  <button
+                    key={stack}
+                    type="button"
+                    onClick={() => setQuery(active ? "" : stack)}
+                    className={`wb-chip-lift rounded-full px-3 py-1 text-[11px] font-bold transition ${
+                      active
+                        ? "bg-wb-coral text-white shadow-xs"
+                        : "border border-wb-line bg-wb-ivory text-wb-ink hover:border-wb-coral/50 hover:bg-[#fff4f1] hover:text-wb-coral"
+                    }`}
+                  >
+                    #{stack}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="inline-flex items-center gap-2 rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-ink">
+              <span className="relative inline-flex h-2 w-2 items-center justify-center" aria-hidden="true">
+                <span className="wb-pulse-ring absolute inline-flex h-full w-full rounded-full bg-emerald-500/60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              </span>
+              <span>
+                매칭 가능 빌더 <strong className="font-extrabold text-wb-coral">{filtered.length}명</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
 
       {/* 3-Column Builder Card Grid */}
       {filtered.length === 0 ? (
