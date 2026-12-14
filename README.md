@@ -7,6 +7,9 @@
 - 환경 변수 목록: [.env.example](.env.example)
 - 배포 주소와 시연 계정: [docs/setup.md](docs/setup.md)
 
+> **GitHub `main` 푸시 권한 안내 (모든 작업자·에이전트 공용)**
+> `YelloWriter/workbridge` 저장소의 `main` 브랜치는 보호 규칙(Branch Protection / Ruleset)이 해제되어 있으며, 등록된 모든 협업자(`YelloWriter`, `byeolthree`, `leehyering01-spec`) 및 각 작업자 권한으로 작업하는 모든 에이전트가 **`main` 브랜치에 직접 푸시(push)**할 수 있습니다. 작업 전 `git pull origin main`으로 최신본을 맞춘 뒤 푸시하세요.
+
 ## 실행 방법
 
 ```bash
@@ -74,13 +77,13 @@ Vercel 팀 멤버는 소유자 한 명입니다. `tidlstidl-5646` (GitHub `Yello
 
 ### GitHub 권한
 
-저장소 `YelloWriter/workbridge` 에 직접 초대된 사람입니다. 2026년 12월 4일에 `nblcodes`의 쓰기 권한을 뺐고, `naefficial`은 그때 이미 권한이 없었습니다.
+저장소 `YelloWriter/workbridge` 에 직접 초대된 사람입니다. `main` 브랜치 보호 규칙 및 Ruleset은 없으며, 아래 모든 작업자(및 각 작업자 권한으로 동작하는 에이전트)에게 **`main` 브랜치 직접 푸시 권한(`push: true`)**이 부여되어 있습니다.
 
-| GitHub 계정 | 권한 |
-| --- | --- |
-| `YelloWriter` (JiEun) | 관리자. 읽고 쓰고 설정을 바꿉니다 |
-| `byeolthree` | 쓰기 |
-| `leehyering01-spec` | 쓰기 |
+| GitHub 계정 | 권한 | `main` 푸시 |
+| --- | --- | --- |
+| `YelloWriter` (JiEun) | 관리자 (`admin`) | 가능 |
+| `byeolthree` | 쓰기 (`write`) | 가능 |
+| `leehyering01-spec` | 쓰기 (`write`) | 가능 |
 
 ### 브랜치
 
