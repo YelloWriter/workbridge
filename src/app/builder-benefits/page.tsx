@@ -182,7 +182,7 @@ export default function BuilderBenefitsPage() {
       {/* 6 Core Builder Perks Bento Grid */}
       <section data-wb-reveal className="space-y-6">
         <div className="text-center">
-          <p className="text-xs font-bold text-wb-coral">WHY WORKBRIDGE FOR BUILDERS</p>
+          <p className="text-xs font-bold text-wb-coral">WHY 빌드업 FOR BUILDERS</p>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-wb-ink sm:text-3xl">
             빌더가 빌드업을 선택하는 6가지 이유
           </h2>

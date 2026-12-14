@@ -23,7 +23,7 @@ import {
 const WEB_SLIDES = [
   {
     id: "home",
-    url: "workbridge.kr",
+    url: "buildup.kr",
     badge: "홈 · 첫 창업 히어로",
     title: "머릿속에만 있던 그거, 이제 진짜 꺼내 볼까요?",
     subtitle: "한 줄 아이디어를 입력하면 AI 기획서와 듀오 릴레이로 바로 연결돼요.",
@@ -37,7 +37,7 @@ const WEB_SLIDES = [
   },
   {
     id: "relay",
-    url: "workbridge.kr/studio",
+    url: "buildup.kr/studio",
     badge: "듀오 릴레이 보드",
     title: "디자인 30% 확정 → 개발 70% 자동 바통 터치",
     subtitle: "체크포인트 보드에서 버튼 한 번으로 방향을 확정하고 안전하게 정산해요.",
@@ -51,7 +51,7 @@ const WEB_SLIDES = [
   },
   {
     id: "projects",
-    url: "workbridge.kr/projects",
+    url: "buildup.kr/projects",
     badge: "프로젝트 · 빌더 매칭",
     title: "검증된 스타트업 빌더 20명과 바로 연결",
     subtitle: "디자인·웹·앱·AI 분야별 포트폴리오와 실제 리뷰 등급을 한눈에 비교해요.",
@@ -622,7 +622,7 @@ function AdminSplitMockup() {
             <span className="inline-flex items-center gap-1.5 rounded-full border border-wb-line bg-white px-3 py-1 text-[10px] font-bold text-wb-coral">
               <Sparkles size={11} /> 창업가 · 빌더 서비스 화면
             </span>
-            <span className="text-[10px] text-wb-muted">workbridge.kr</span>
+            <span className="text-[10px] text-wb-muted">buildup.kr</span>
           </div>
 
           <div className="rounded-2xl border border-wb-line bg-white p-4 shadow-xs">
