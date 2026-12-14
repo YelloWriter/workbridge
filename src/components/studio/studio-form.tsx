@@ -46,6 +46,8 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
     generateBlueprintAction,
     {}
   );
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [stepHint, setStepHint] = useState<string | null>(null);
   const [mode, setMode] = useState<InputMode>("idea");
   const [idea, setIdea] = useState(initialIdea);
   const [qTarget, setQTarget] = useState("");
@@ -101,10 +103,84 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
       ? [qTarget, qProblem, qCore, qGoal].filter((v) => v.trim()).join(" / ").slice(0, 500)
       : idea;
 
+  const hasValidIdea = composedIdea.trim().length >= 5;
+
+  function goToStep(target: 1 | 2 | 3) {
+    if (target > 1 && !hasValidIdea) {
+      setStepHint("먼저 만들고 싶은 아이디어를 5자 이상 적어 주시거나 예시를 눌러 주세요.");
+      setStep(1);
+      return;
+    }
+    setStepHint(null);
+    setStep(target);
+  }
+
+  const STEP_META = [
+    { num: 1 as const, label: "1단계", title: "아이디어 입력" },
+    { num: 2 as const, label: "2단계", title: "대상 기기 · 환경" },
+    { num: 3 as const, label: "3단계", title: "런칭 팩 선택" },
+  ];
+
   return (
     <form action={action} className="wb-card space-y-6 p-6 sm:p-8">
-      {/* Start Input 3-Mode Composer (Unified Cream Segmented Pill Tab) */}
-      <div className="space-y-4">
+      {/* Always-mounted canonical FormData fields across all 3 wizard steps */}
+      <input type="hidden" name="idea" value={composedIdea} />
+      <input type="hidden" name="device_env" value={deviceEnv} />
+      <input type="hidden" name="launch_pack" value={pack} />
+
+      {/* 3-Step Interactive Wizard Stepper */}
+      <div className="space-y-3 border-b border-wb-line pb-5">
+        <div className="grid grid-cols-3 gap-2 sm:gap-3">
+          {STEP_META.map((s) => {
+            const active = step === s.num;
+            const done = step > s.num;
+            return (
+              <button
+                key={s.num}
+                type="button"
+                onClick={() => goToStep(s.num)}
+                className={`flex items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition sm:px-4 sm:py-3 ${
+                  active
+                    ? "border-wb-coral bg-[#fff5f2] shadow-2xs"
+                    : done
+                      ? "border-wb-line bg-wb-ivory hover:border-wb-coral/50"
+                      : "border-wb-line bg-white hover:bg-wb-cream/60"
+                }`}
+              >
+                <span
+                  className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold transition ${
+                    active
+                      ? "bg-wb-coral text-white"
+                      : done
+                        ? "bg-wb-forest text-white"
+                        : "bg-wb-cream text-wb-muted"
+                  }`}
+                >
+                  {done ? <Check size={13} aria-hidden="true" /> : s.num}
+                </span>
+                <span className="min-w-0">
+                  <span className={`block text-[10px] font-bold ${active ? "text-wb-coral" : "text-wb-muted"}`}>
+                    {s.label}
+                  </span>
+                  <span className="block truncate text-xs font-extrabold text-wb-ink sm:text-sm">
+                    {s.title}
+                  </span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        <div className="h-2 w-full overflow-hidden rounded-full bg-wb-cream">
+          <div
+            className="wb-shimmer h-full rounded-full bg-gradient-to-r from-[#f08b78] to-wb-coral transition-all duration-500 ease-out"
+            style={{ width: `${(step / 3) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      {/* STEP 1: Idea Input */}
+      {step === 1 && (
+      <div key="step-1" className="wb-animate-pop space-y-4">
         <div className="space-y-3 text-center">
           <p className="text-base font-extrabold tracking-tight text-wb-ink sm:text-lg">
             편한 방식으로 아이디어를 들려주세요
@@ -175,13 +251,12 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
             </div>
             <textarea
               id="studio-idea"
-              name="idea"
               required
               minLength={5}
               maxLength={500}
-              rows={3}
+              rows={4}
               value={idea}
-              onChange={(e) => setIdea(e.target.value)}
+              onChange={(e) => { setIdea(e.target.value); setStepHint(null); }}
               placeholder='예: "동네 카페 예약·대기 알림 앱을 만들고 싶어요"'
               className="mt-2.5 w-full rounded-2xl border border-wb-line bg-wb-ivory p-4 text-sm leading-6 text-wb-ink placeholder:text-wb-muted/80 transition focus:border-wb-coral focus:bg-white focus:outline-2 focus:outline-wb-coral/20"
             />
@@ -202,7 +277,6 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
 
         {mode === "questionnaire" && (
           <div className="mt-4 space-y-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4">
-            <input type="hidden" name="idea" value={composedIdea} />
             <p className="text-xs text-slate-600">
               아이디어가 막막할 때는 아래 4가지만 짧게 답해 보세요. AI가 기획서 입력으로 자동 정리해 드려요.
             </p>
@@ -282,51 +356,95 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
             )}
             {fileError && <p className="text-xs text-red-700">{fileError}</p>}
             <textarea
-              name="idea"
               required
               minLength={5}
               maxLength={500}
               rows={3}
               value={idea}
-              onChange={(e) => setIdea(e.target.value)}
+              onChange={(e) => { setIdea(e.target.value); setStepHint(null); }}
               placeholder="파일을 올리면 내용이 여기에 채워지며, 직접 다듬을 수도 있어요."
               className="w-full rounded-xl border border-slate-300 bg-white p-3.5 text-sm leading-6 text-slate-900 focus:outline-2 focus:outline-teal-700"
             />
           </div>
         )}
-      </div>
 
-      <fieldset>
-        <legend className="text-sm font-bold text-wb-ink">대상 기기 · 실행 환경</legend>
-        <div className="mt-2.5 flex flex-wrap gap-2">
-          {DEVICE_OPTIONS.map((opt) => {
-            const active = deviceEnv === opt.id;
-            return (
-              <label
-                key={opt.id}
-                className={`wb-btn-pop cursor-pointer rounded-full border px-4 py-2 text-xs font-bold ${
-                  active
-                    ? "border-wb-coral bg-wb-coral text-white shadow-xs"
-                    : "border-wb-line bg-white text-wb-ink hover:border-wb-coral/50 hover:bg-wb-cream"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="device_env"
-                  value={opt.id}
-                  checked={active}
-                  onChange={() => setDeviceEnv(opt.id)}
-                  className="sr-only"
-                />
-                {opt.label}
-              </label>
-            );
-          })}
+        {stepHint && (
+          <p role="alert" className="rounded-xl bg-[#fff4f1] px-4 py-2.5 text-xs font-semibold text-wb-coral">
+            {stepHint}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-wb-line pt-4">
+          <p className="text-xs text-wb-muted">
+            간단히 한 줄만 적어도 다음 단계로 넘어갈 수 있어요.
+          </p>
+          <button
+            type="button"
+            onClick={() => goToStep(2)}
+            className="wb-btn-primary px-6 py-3 text-sm"
+          >
+            다음 단계 · 대상 기기 고르기
+          </button>
+        </div>
+      </div>
+      )}
+
+      {/* STEP 2: Target Device & Interactive Mockup */}
+      {step === 2 && (
+      <fieldset key="step-2" className="wb-animate-pop space-y-5">
+        <div className="space-y-3 text-center">
+          <legend className="mx-auto text-base font-extrabold tracking-tight text-wb-ink sm:text-lg">
+            대상 기기 · 실행 환경을 선택해 주세요
+          </legend>
+          <div className="flex flex-wrap justify-center gap-2">
+            {DEVICE_OPTIONS.map((opt) => {
+              const active = deviceEnv === opt.id;
+              return (
+                <label
+                  key={opt.id}
+                  className={`wb-btn-pop cursor-pointer rounded-full border px-5 py-2.5 text-xs font-bold sm:text-sm ${
+                    active
+                      ? "border-wb-coral bg-wb-coral text-white shadow-xs"
+                      : "border-wb-line bg-white text-wb-ink hover:border-wb-coral/50 hover:bg-wb-cream"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    value={opt.id}
+                    checked={active}
+                    onChange={() => setDeviceEnv(opt.id)}
+                    className="sr-only"
+                  />
+                  {opt.label}
+                </label>
+              );
+            })}
+          </div>
         </div>
         <DeviceMockupPreview deviceEnv={deviceEnv} />
-      </fieldset>
 
-      <fieldset className="space-y-6 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-wb-line pt-4">
+          <button
+            type="button"
+            onClick={() => setStep(1)}
+            className="wb-btn-secondary px-5 py-3 text-xs sm:text-sm"
+          >
+            이전 단계
+          </button>
+          <button
+            type="button"
+            onClick={() => goToStep(3)}
+            className="wb-btn-primary px-6 py-3 text-sm"
+          >
+            다음 단계 · 런칭 팩 고르기
+          </button>
+        </div>
+      </fieldset>
+      )}
+
+      {/* STEP 3: Launch Pack Selection & Submit */}
+      {step === 3 && (
+      <fieldset key="step-3" className="wb-animate-pop space-y-6 pt-1">
         <div className="space-y-4 text-center">
           <legend className="mx-auto text-base font-extrabold tracking-tight text-wb-ink sm:text-lg">
             목적에 맞는 런칭 팩을 고르세요
@@ -372,8 +490,6 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
             </div>
           </div>
         </div>
-
-        <input type="hidden" name="launch_pack" value={pack} />
 
         {packTab === "personal" ? (
           <div className="grid gap-5 lg:grid-cols-3">
@@ -748,27 +864,52 @@ export function StudioForm({ initialIdea = "" }: { initialIdea?: string }) {
             })()}
           </div>
         )}
+        {/* Compact Live Summary of Step 1 & Step 2 */}
+        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-wb-line bg-wb-ivory px-4 py-3 text-xs">
+          <span className="font-extrabold text-wb-coral">입력 요약</span>
+          <button
+            type="button"
+            onClick={() => setStep(1)}
+            className="max-w-[320px] truncate rounded-full border border-wb-line bg-white px-3 py-1 font-semibold text-wb-ink hover:border-wb-coral"
+            title="1단계 아이디어 수정하기"
+          >
+            💡 {composedIdea}
+          </button>
+          <button
+            type="button"
+            onClick={() => setStep(2)}
+            className="rounded-full border border-wb-line bg-white px-3 py-1 font-semibold text-wb-ink hover:border-wb-coral"
+            title="2단계 대상 기기 수정하기"
+          >
+            📱 {deviceEnv}
+          </button>
+        </div>
+
+        {state.error && (
+          <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+            {state.error}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-wb-line pt-4">
+          <button
+            type="button"
+            onClick={() => setStep(2)}
+            className="wb-btn-secondary px-5 py-3 text-xs sm:text-sm"
+          >
+            이전 단계
+          </button>
+          <button
+            type="submit"
+            disabled={pending}
+            className="wb-btn-primary px-8 py-3.5 text-sm disabled:cursor-wait disabled:opacity-60"
+          >
+            <Sparkles size={16} aria-hidden="true" />
+            {pending ? "열심히 기획서를 쓰고 있어요… 곧 화면 구성까지 보여드릴게요." : "내 기획서 만들어보기!"}
+          </button>
+        </div>
       </fieldset>
-
-      {state.error && (
-        <p role="alert" className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-          {state.error}
-        </p>
       )}
-
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        <p className="text-xs text-wb-muted">
-          꼭 필요한 기능과 적정 예산, 화면 구상까지 보기 좋게 정리해 드려요.
-        </p>
-        <button
-          type="submit"
-          disabled={pending}
-          className="wb-btn-primary px-7 py-3.5 text-sm disabled:cursor-wait disabled:opacity-60"
-        >
-          <Sparkles size={16} aria-hidden="true" />
-          {pending ? "열심히 기획서를 쓰고 있어요… 곧 화면 구성까지 보여드릴게요." : "내 기획서 만들어 보기"}
-        </button>
-      </div>
     </form>
   );
 }
