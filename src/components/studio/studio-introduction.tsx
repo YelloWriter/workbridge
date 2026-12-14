@@ -10,21 +10,39 @@ import {
 } from "lucide-react";
 import "./studio-introduction.css";
 
+function StudioWords({ children }: { children: string }) {
+  return children.split(/(\s+)/).map((part, index) =>
+    /\S/.test(part) ? (
+      <span className="studio-word" key={index}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 export function StudioIntroduction() {
   return (
     <>
       <header className="studio-intro-hero">
+        <div className="studio-hero-atmosphere" aria-hidden="true" />
+        <span className="studio-hero-bloom" aria-hidden="true" />
         <div className="studio-intro-container">
-          <p className="studio-intro-eyebrow">Buildup AI Launch Studio</p>
-          <h1>
-            아이디어를 넘어,
+          <p className="studio-intro-eyebrow" data-studio-hero="0">
+            Buildup AI Launch Studio
+          </p>
+          <h1 data-studio-hero="90">
+            <StudioWords>아이디어를 넘어,</StudioWords>
             <br />
-            <span>진짜 서비스로.</span>
+            <span>
+              <StudioWords>진짜 서비스로.</StudioWords>
+            </span>
           </h1>
-          <p className="studio-intro-tagline">
+          <p className="studio-intro-tagline" data-studio-hero="360">
             막연했던 첫 시작을, AI와 빌더가 함께.
           </p>
-          <div className="studio-intro-actions">
+          <div className="studio-intro-actions" data-studio-hero="520">
             <a href="#studio-start" className="studio-intro-primary">
               내 아이디어로 시작하기 <ArrowRight size={18} aria-hidden="true" />
             </a>
@@ -41,20 +59,22 @@ export function StudioIntroduction() {
         tabIndex={-1}
         className="studio-intro-about studio-intro-container"
       >
-        <p className="studio-section-label">About studio</p>
+        <p className="studio-section-label" data-studio-reveal>
+          About studio
+        </p>
         <div>
-          <h2 id="studio-about-title">
-            하고 싶은 이야기가 있다면,
+          <h2 id="studio-about-title" data-studio-reveal>
+            <StudioWords>하고 싶은 이야기가 있다면,</StudioWords>
             <br />
-            시작할 준비는 되어 있어요.
+            <StudioWords>시작할 준비는 되어 있어요.</StudioWords>
           </h2>
-          <p>
+          <p data-studio-reveal data-studio-delay="120">
             AI 런칭 스튜디오는 머릿속 아이디어를 실행 가능한 서비스 기획으로
             바꿔주는 공간이에요. 기획서 쓰는 법이나 개발 지식을 몰라도 괜찮아요.
             만들고 싶은 것을 들려주면, 핵심 기능부터 화면 구성, 예상 견적까지
             함께 정리해 드려요.
           </p>
-          <p>
+          <p data-studio-reveal data-studio-delay="200">
             계획이 준비되면 디자인·개발 빌더와 연결해, 첫 출시를 향해 나아갈 수
             있어요.
           </p>
@@ -67,16 +87,24 @@ export function StudioIntroduction() {
         tabIndex={-1}
         className="studio-intro-outcomes studio-intro-container"
       >
-        <p className="studio-section-label">What you get</p>
-        <h2 id="studio-outcomes-title" className="studio-intro-section-title">
-          생각이 구체적일수록,
+        <p className="studio-section-label" data-studio-reveal>
+          What you get
+        </p>
+        <h2
+          id="studio-outcomes-title"
+          className="studio-intro-section-title"
+          data-studio-reveal
+        >
+          <StudioWords>생각이 구체적일수록,</StudioWords>
           <br />
-          시작은 더 쉬워지니까.
+          <StudioWords>시작은 더 쉬워지니까.</StudioWords>
         </h2>
         <div className="studio-intro-scenes">
           <article className="studio-intro-scene">
             <div
               className="studio-intro-visual studio-intro-plan"
+              data-studio-reveal
+              data-studio-delay="0"
               aria-label="서비스 기획서와 기능 우선순위 예시"
             >
               <div className="studio-intro-paper">
@@ -110,7 +138,11 @@ export function StudioIntroduction() {
                 기능부터
               </div>
             </div>
-            <div className="studio-intro-scene-copy">
+            <div
+              className="studio-intro-scene-copy"
+              data-studio-reveal
+              data-studio-delay="100"
+            >
               <span>01 / Plan</span>
               <h3>
                 막연한 생각을
@@ -127,6 +159,8 @@ export function StudioIntroduction() {
           <article className="studio-intro-scene">
             <div
               className="studio-intro-visual studio-intro-screen"
+              data-studio-reveal
+              data-studio-delay="140"
               aria-label="클래스 탐색과 예약 화면 구성 예시"
             >
               <div className="studio-intro-browser">
@@ -172,7 +206,11 @@ export function StudioIntroduction() {
                 </span>
               </div>
             </div>
-            <div className="studio-intro-scene-copy">
+            <div
+              className="studio-intro-scene-copy"
+              data-studio-reveal
+              data-studio-delay="100"
+            >
               <span>02 / Visualize</span>
               <h3>
                 머릿속 구상을
@@ -189,6 +227,8 @@ export function StudioIntroduction() {
           <article className="studio-intro-scene">
             <div
               className="studio-intro-visual studio-intro-estimate"
+              data-studio-reveal
+              data-studio-delay="280"
               aria-label="기능별 견적과 개발 일정 안내 예시"
             >
               <div className="studio-intro-quote">
@@ -224,7 +264,11 @@ export function StudioIntroduction() {
                 </p>
               </div>
             </div>
-            <div className="studio-intro-scene-copy">
+            <div
+              className="studio-intro-scene-copy"
+              data-studio-reveal
+              data-studio-delay="100"
+            >
               <span>03 / Estimate</span>
               <h3>
                 얼마나, 언제까지.
@@ -246,14 +290,20 @@ export function StudioIntroduction() {
         aria-labelledby="studio-process-title"
       >
         <div>
-          <p className="studio-section-label">From plan to launch</p>
-          <h2 id="studio-process-title">
-            기획은 AI와,
+          <p className="studio-section-label" data-studio-reveal>
+            From plan to launch
+          </p>
+          <h2 id="studio-process-title" data-studio-reveal>
+            <StudioWords>기획은 AI와,</StudioWords>
             <br />
-            완성은 빌더와.
+            <StudioWords>완성은 빌더와.</StudioWords>
           </h2>
         </div>
-        <div className="studio-intro-process-content">
+        <div
+          className="studio-intro-process-content"
+          data-studio-reveal
+          data-studio-delay="180"
+        >
           <p>
             완성한 기획서를 바탕으로 프로젝트를 등록하고, 디자인·개발 빌더와 첫
             출시를 준비하세요.

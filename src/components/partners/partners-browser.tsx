@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState, type CSSProperties } from "react";
 import {
@@ -14,10 +13,10 @@ import {
   SlidersHorizontal,
   Sparkles,
   Star,
-  UserRound,
   X,
 } from "lucide-react";
 import { DetailModal } from "@/components/ui/detail-modal";
+import { PartnerServiceCover } from "./partner-service-cover";
 import {
   EXPERIENCE_FILTERS,
   ROLE_FILTERS,
@@ -46,44 +45,11 @@ export type PartnerProfile = {
   reviewCount: number;
   averageRating: number;
   grade: "최우수" | "우수" | "활동" | "기본";
-  avatarUrl: string | null;
-  isDemoPortrait: boolean;
+  isDemoProfile: boolean;
   hourlyRate: number | null;
 };
 const HOT_STACKS = ["Next.js", "Figma", "Flutter", "OpenAI", "Supabase"];
 const won = (value: number) => new Intl.NumberFormat("ko-KR").format(value);
-function Portrait({
-  person,
-  priority = false,
-}: {
-  person: PartnerProfile;
-  priority?: boolean;
-}) {
-  const [failed, setFailed] = useState(false);
-  return person.avatarUrl && !failed ? (
-    <Image
-      src={person.avatarUrl}
-      alt={
-        person.isDemoPortrait
-          ? `${person.name} 예시 프로필 — 스튜디오 스타일 이미지`
-          : `${person.name} 프로필 사진`
-      }
-      width={600}
-      height={720}
-      sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-      priority={priority}
-      unoptimized={!person.avatarUrl.startsWith("/")}
-      onError={() => setFailed(true)}
-      className="partner-portrait"
-    />
-  ) : (
-    <div className="partner-portrait-placeholder">
-      <UserRound size={64} strokeWidth={1} aria-hidden="true" />
-      <span>프로필 사진 준비 중</span>
-    </div>
-  );
-}
-
 export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
   const [roleFilter, setRoleFilter] = useState<RoleFilter>("all");
   const [query, setQuery] = useState("");
@@ -525,13 +491,13 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
                     className="partner-photo-link"
                     aria-label={`${person.name} 전체 프로필 보기`}
                   >
-                    <Portrait person={person} priority={index < 3} />
+                    <PartnerServiceCover person={person} priority={index < 3} />
                     <span className="partner-photo-category">
                       {person.category}
                     </span>
-                    {person.isDemoPortrait && (
-                      <span className="partner-demo-label">예시 프로필</span>
-                    )}
+                    <span className="partner-demo-label">
+                      {person.isDemoProfile ? "목업 예시 · 예시 프로필" : "목업 예시"}
+                    </span>
                     <span className="partner-photo-arrow">
                       <ArrowUpRight size={20} aria-hidden="true" />
                     </span>
@@ -622,8 +588,8 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
             </div>
           )}
           <p className="partners-results-note">
-            나에게 맞는 전문가를 찾았다면 프로필에서 포트폴리오를 확인하고
-            프로젝트를 제안해 보세요.
+            카드 이미지는 전문 분야를 보여주는 목업 예시입니다. 실제 작업물은
+            프로필의 포트폴리오에서 확인해 주세요.
           </p>
         </section>
       </div>
