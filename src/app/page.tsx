@@ -349,11 +349,10 @@ async function HomeActivePopup() {
       .select("id, title, subtitle, image_url, link_url, cta_label")
       .eq("is_active", true)
       .is("deleted_at", null)
-      .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
-    if (!data) return null;
-    return <SitePopupModal popup={data as SitePopupData} />;
+      .order("created_at", { ascending: true })
+      .limit(3);
+    if (!data || data.length === 0) return null;
+    return <SitePopupModal popups={data as SitePopupData[]} />;
   } catch {
     return null;
   }

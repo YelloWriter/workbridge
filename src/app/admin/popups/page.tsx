@@ -150,12 +150,21 @@ async function AdminPopupsContent() {
               >
                 <div>
                   <div className="relative aspect-square w-full overflow-hidden bg-wb-cream">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={popup.image_url}
-                      alt={popup.title}
-                      className="h-full w-full object-cover"
-                    />
+                    {popup.image_url === "holiday-event" ? (
+                      <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-br from-[#1f2e24] via-[#27382c] to-[#342321] p-6 text-center text-white">
+                        <span className="rounded-full bg-wb-coral px-3 py-1 text-xs font-extrabold">
+                          🎄 12월 한정 홀리데이 이벤트
+                        </span>
+                        <p className="mt-3 text-lg font-extrabold">창업가 20% 할인 · 빌더 50% 페이백</p>
+                      </div>
+                    ) : (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={popup.image_url}
+                        alt={popup.title}
+                        className="h-full w-full object-cover"
+                      />
+                    )}
                     <span
                       className={`absolute left-3 top-3 rounded-full px-3 py-1 text-[11px] font-bold shadow-xs ${
                         popup.is_active
