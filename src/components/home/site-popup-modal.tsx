@@ -70,11 +70,11 @@ export function SitePopupModal({ popups }: { popups: SitePopupData[] }) {
       role="dialog"
       aria-modal="true"
       aria-label="WorkBridge 프로모션 팝업"
-      className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-black/55 px-4 pb-8 pt-6 backdrop-blur-[2px] sm:pt-12"
+      className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/55 p-4 backdrop-blur-[2px] sm:p-6"
       onClick={() => setVisibleIds([])}
     >
       <div
-        className={`flex w-full flex-col items-center justify-center gap-5 md:flex-row md:items-stretch ${
+        className={`my-auto flex w-full flex-col items-center justify-center gap-5 md:flex-row md:items-stretch ${
           openPopups.length > 1 ? "max-w-[840px]" : "max-w-[400px]"
         }`}
         onClick={(e) => e.stopPropagation()}

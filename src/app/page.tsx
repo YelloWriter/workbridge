@@ -178,18 +178,58 @@ export default function Home() {
         </a>
       </section>
 
-      {/* Slim Full-Bleed Edge-to-Edge Holiday Promotional Banner */}
+      {/* True Responsive Full-Bleed Horizontal Holiday Promotional Banner */}
       <section data-wb-reveal className="w-full" aria-label="12월 한정 크리스마스 프로모션 배너">
         <Link
           href="/studio"
-          className="group relative flex w-full items-center justify-center overflow-hidden bg-gradient-to-r from-[#18261e] via-[#222923] to-[#2a1f1e] transition-all duration-300 hover:brightness-105"
+          className="group relative block w-full overflow-hidden bg-gradient-to-r from-[#18271f] via-[#212b24] to-[#2c1f1d] text-white transition-all duration-300"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/home/holiday-launch-banner.png"
-            alt="MERRY WORKBRIDGE 12월 한정 · 올겨울, 내 아이디어 첫 출시 20% 할인 · AI 기획서 무료 · 디자인·개발 듀오 릴레이"
-            className="h-[116px] w-full max-w-5xl object-contain object-center transition-transform duration-500 ease-out group-hover:scale-[1.02] sm:h-[150px] lg:h-[170px]"
+          {/* Subtle ambient holiday glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-16 top-1/2 h-48 w-48 -translate-y-1/2 rounded-full bg-[#f6c967]/12 blur-3xl"
           />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-1/4 top-1/2 h-52 w-52 -translate-y-1/2 rounded-full bg-wb-coral/18 blur-3xl"
+          />
+
+          <div className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:gap-8 sm:px-8 sm:py-6">
+            {/* Responsive Copy Block */}
+            <div className="z-10 min-w-0 flex-1 space-y-1.5 sm:space-y-2">
+              <span className="inline-flex items-center rounded-full border border-[#f6c967]/40 bg-gradient-to-r from-[#d8aa54] to-[#c4923b] px-3 py-0.5 text-[10px] font-extrabold tracking-wide text-[#1f261e] shadow-xs sm:text-[11px]">
+                MERRY WORKBRIDGE · 12월 한정
+              </span>
+              <h2 className="text-lg font-extrabold leading-snug tracking-tight text-white sm:text-2xl lg:text-[28px]">
+                올겨울, 내 아이디어{" "}
+                <span className="text-[#f6c967]">첫 출시 20% 할인</span>
+              </h2>
+              <p className="text-xs font-medium text-white/75 sm:text-sm">
+                AI 기획서 무료 · 디자인·개발 듀오 릴레이
+              </p>
+            </div>
+
+            {/* Responsive CTA + Seamless 3D Artwork */}
+            <div className="flex shrink-0 items-center gap-4 sm:gap-6">
+              <span className="wb-btn-primary hidden px-5 py-2.5 text-xs md:inline-flex">
+                할인 받고 시작하기
+              </span>
+              <div
+                className="relative h-24 w-28 shrink-0 overflow-hidden sm:h-32 sm:w-40 lg:h-36 lg:w-48"
+                style={{
+                  maskImage: "radial-gradient(ellipse 85% 85% at 50% 50%, black 58%, transparent 100%)",
+                  WebkitMaskImage: "radial-gradient(ellipse 85% 85% at 50% 50%, black 58%, transparent 100%)",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/home/holiday-banner-art.png"
+                  alt="크리스마스 3D 브릿지·노트북·선물 아트워크"
+                  className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                />
+              </div>
+            </div>
+          </div>
         </Link>
       </section>
 

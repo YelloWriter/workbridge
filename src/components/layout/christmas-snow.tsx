@@ -114,11 +114,11 @@ export function ChristmasTopRibbon() {
             role="dialog"
             aria-modal="true"
             aria-label="WorkBridge 크리스마스 홀리데이 이벤트 안내"
-            className="fixed inset-0 z-[9999] flex items-start justify-center overflow-y-auto bg-black/55 px-4 pb-8 pt-6 backdrop-blur-[2px] sm:pt-12"
+            className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/55 p-4 backdrop-blur-[2px] sm:p-6"
             onClick={() => setModalOpen(false)}
           >
             <div
-              className="wb-animate-pop relative w-full max-w-[460px] overflow-hidden rounded-[28px] border border-wb-line bg-white shadow-[0_28px_70px_rgba(0,0,0,0.3)]"
+              className="wb-animate-pop relative my-auto w-full max-w-[460px] overflow-hidden rounded-[28px] border border-wb-line bg-white shadow-[0_28px_70px_rgba(0,0,0,0.3)]"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Festive Pine Header */}
