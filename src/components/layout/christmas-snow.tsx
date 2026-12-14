@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { Gift, Snowflake, Sparkles, X } from "lucide-react";
+import { Gift, Sparkles, X } from "lucide-react";
 
 type Flake = {
   id: number;
@@ -204,49 +204,27 @@ export function ChristmasTopRibbon() {
 }
 
 export function ChristmasSnowOverlay() {
-  const [snowOn, setSnowOn] = useState(true);
-
   return (
-    <>
-      {snowOn && (
-        <div
-          aria-hidden="true"
-          className="wb-snow-layer pointer-events-none fixed inset-0 z-40 overflow-hidden"
+    <div
+      aria-hidden="true"
+      className="wb-snow-layer pointer-events-none fixed inset-0 z-40 overflow-hidden"
+    >
+      {SNOWFLAKES.map((flake) => (
+        <span
+          key={flake.id}
+          className="wb-snowflake"
+          style={{
+            left: flake.left,
+            fontSize: `${flake.size}px`,
+            animationDuration: flake.duration,
+            animationDelay: flake.delay,
+            opacity: flake.opacity,
+            ["--wb-snow-drift" as string]: flake.drift,
+          }}
         >
-          {SNOWFLAKES.map((flake) => (
-            <span
-              key={flake.id}
-              className="wb-snowflake"
-              style={{
-                left: flake.left,
-                fontSize: `${flake.size}px`,
-                animationDuration: flake.duration,
-                animationDelay: flake.delay,
-                opacity: flake.opacity,
-                ["--wb-snow-drift" as string]: flake.drift,
-              }}
-            >
-              ❄
-            </span>
-          ))}
-        </div>
-      )}
-
-      {/* Cute Floating Snow Toggle Pill (Bottom Right) */}
-      <button
-        type="button"
-        onClick={() => setSnowOn((v) => !v)}
-        aria-pressed={snowOn}
-        title={snowOn ? "눈 내리기 끄기" : "눈 내리기 켜기"}
-        className="wb-btn-pop fixed bottom-5 right-5 z-40 inline-flex items-center gap-1.5 rounded-full border border-wb-line bg-white/90 px-3.5 py-2 text-[11px] font-bold text-wb-ink shadow-[0_8px_24px_rgba(39,45,40,0.14)] backdrop-blur-md hover:border-wb-coral/50"
-      >
-        <Snowflake
-          size={13}
-          className={snowOn ? "text-wb-coral wb-animate-float" : "text-wb-muted"}
-          aria-hidden="true"
-        />
-        <span>{snowOn ? "눈 내리는 중" : "눈 켜기"}</span>
-      </button>
-    </>
+          ❄
+        </span>
+      ))}
+    </div>
   );
 }
