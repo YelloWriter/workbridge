@@ -173,7 +173,7 @@ function ResponsiveWebDragMockup() {
             <Monitor size={15} aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xs font-extrabold text-wb-ink">WorkBridge 반응형 웹 미리보기 (PC + 모바일)</p>
+            <p className="text-xs font-extrabold text-wb-ink">빌드업 반응형 웹 미리보기 (PC + 모바일)</p>
             <p className="text-[11px] text-wb-muted">화면을 좌우로 드래그하거나 버튼으로 넘겨 보세요</p>
           </div>
         </div>
@@ -226,7 +226,7 @@ function ResponsiveWebDragMockup() {
             <div className="flex items-center justify-between">
               <span className="inline-flex items-center gap-1.5 text-xs font-extrabold text-wb-ink">
                 <span className="h-2 w-2 rounded-full bg-wb-coral" />
-                WorkBridge
+                빌드업
               </span>
               <span className="rounded-full bg-[#fff4f1] px-2.5 py-0.5 text-[10px] font-bold text-wb-coral">
                 {slide.badge}
@@ -386,7 +386,7 @@ function MobileAppDragMockup() {
             <Smartphone size={15} aria-hidden="true" />
           </span>
           <div>
-            <p className="text-xs font-extrabold text-wb-ink">WorkBridge 모바일 앱 미리보기 (iOS · Android)</p>
+            <p className="text-xs font-extrabold text-wb-ink">빌드업 모바일 앱 미리보기 (iOS · Android)</p>
             <p className="text-[11px] text-wb-muted">폰 화면을 좌우로 드래그하거나 탭을 눌러 화면 전환을 확인해 보세요</p>
           </div>
         </div>
@@ -422,7 +422,7 @@ function MobileAppDragMockup() {
             style={{ transform: `translateX(${dragX * 0.45}px)` }}
           >
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-bold text-wb-coral">WorkBridge App</span>
+              <span className="text-[10px] font-bold text-wb-coral">빌드업 App</span>
               <span className="rounded-full bg-wb-cream px-2 py-0.5 text-[9px] font-bold text-wb-muted">
                 {slide.tab}
               </span>
@@ -574,7 +574,7 @@ function AdminSplitMockup() {
         onPointerCancel={onPointerUp}
         className="relative h-[250px] w-full cursor-ew-resize select-none overflow-hidden rounded-2xl border border-wb-line bg-white shadow-sm sm:h-[268px]"
       >
-        {/* Base Layer (Right Side): WorkBridge Admin Dashboard */}
+        {/* Base Layer (Right Side): 빌드업 Admin Dashboard */}
         <div className="absolute inset-0 flex flex-col justify-between bg-wb-forest p-5 text-white">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[10px] font-bold text-[#f1a896]">
@@ -613,7 +613,7 @@ function AdminSplitMockup() {
           </div>
         </div>
 
-        {/* Clipped Top Layer (Left Side): WorkBridge User-Facing Web */}
+        {/* Clipped Top Layer (Left Side): 빌드업 User-Facing Web */}
         <div
           className="absolute inset-0 flex flex-col justify-between bg-wb-ivory p-5 text-wb-ink"
           style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}

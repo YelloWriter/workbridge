@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "빌더 혜택 · WorkBridge",
+  title: "빌더 혜택 · 빌드업",
   description:
     "AI 기획서 기반 명확한 스펙, 착수 전 100% 에스크로 보호, 듀오 릴레이 자동 일감 연결, 등급별 수수료 페이백까지 스타트업 빌더 전용 혜택을 확인하세요.",
 };
@@ -121,7 +121,7 @@ export default function BuilderBenefitsPage() {
         <div className="relative max-w-3xl">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3.5 py-1 text-xs font-bold text-[#f6c967] backdrop-blur-md">
             <Sparkles size={13} aria-hidden="true" />
-            WorkBridge · 빌더 전용 혜택
+            빌드업 · 빌더 전용 혜택
           </span>
           <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl">
             좋은 빌더가 오래 남는 곳,
@@ -184,7 +184,7 @@ export default function BuilderBenefitsPage() {
         <div className="text-center">
           <p className="text-xs font-bold text-wb-coral">WHY WORKBRIDGE FOR BUILDERS</p>
           <h2 className="mt-2 text-2xl font-extrabold tracking-tight text-wb-ink sm:text-3xl">
-            빌더가 WorkBridge를 선택하는 6가지 이유
+            빌더가 빌드업을 선택하는 6가지 이유
           </h2>
         </div>
 

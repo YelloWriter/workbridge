@@ -17,10 +17,10 @@ export const metadata: Metadata = {
   description: "디자인 빌더부터 풀스택·앱 개발 빌더까지, 전문 분야·기술 스택·실제 리뷰 등급으로 스타트업 빌더를 찾아보세요.",
   alternates: { canonical: "/partners" },
   openGraph: {
-    title: "빌더 찾기 | WorkBridge",
+    title: "빌더 찾기 | 빌드업",
     description: "디자인 빌더부터 풀스택·앱 개발 빌더까지, 전문 분야·기술 스택·실제 리뷰 등급으로 스타트업 빌더를 찾아보세요.",
     url: "/partners",
-    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "WorkBridge 빌더 찾기" }],
+    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "빌드업 빌더 찾기" }],
   },
 };
 

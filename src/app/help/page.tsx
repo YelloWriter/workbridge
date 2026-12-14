@@ -3,7 +3,7 @@ import Link from "next/link";
 import { InteractiveJourneyDiagram } from "@/components/help/interactive-journey";
 
 export const metadata: Metadata = {
-  title: "이용방법 · WorkBridge",
+  title: "이용방법 · 빌드업",
   description: "창업가와 빌더가 AI 스튜디오부터 듀오 릴레이·체크포인트 보드·출시까지 즐겁게 협업하는 4단계 여정.",
 };
 
@@ -12,7 +12,7 @@ export default function HelpPage() {
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-14 space-y-10">
       <header className="rounded-3xl border border-wb-line bg-wb-cream px-6 py-8 sm:px-10 sm:py-10">
         <p className="inline-flex rounded-full border border-wb-line bg-white px-3.5 py-1 text-xs font-bold text-wb-coral">
-          WorkBridge · 한눈에 보는 이용방법
+          빌드업 · 한눈에 보는 이용방법
         </p>
         <h1 className="mt-3.5 text-3xl font-extrabold tracking-tight text-wb-ink sm:text-4xl">
           아이디어가 첫 서비스가 되는 4단계,

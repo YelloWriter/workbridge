@@ -31,7 +31,7 @@ async function Requests() {
   const senders = new Map((clients ?? []).map((client) => [client.id, (client.company_name as string | null)?.trim() || (client.name as string | null)?.trim() || "창업가"]));
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-12">
-      <p className="text-sm font-semibold text-teal-700">WorkBridge</p>
+      <p className="text-sm font-semibold text-teal-700">빌드업</p>
       <h1 className="mt-2 text-2xl font-semibold">받은 지원 요청</h1>
       <p className="mt-2 text-sm leading-6 text-slate-600">어느 프로젝트에서 누가 지원을 요청했는지 요청 글 위에 표시합니다.</p>
       <ul className="mt-6 space-y-3">

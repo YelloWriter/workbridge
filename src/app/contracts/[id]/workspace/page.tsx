@@ -174,7 +174,7 @@ async function WorkspaceContent({ params }: { params: Promise<{ id: string }> })
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="text-xs font-semibold text-teal-700">
-            WorkBridge · 체크포인트 보드 {packStage !== "single" ? `· ${PACK_STAGE_LABELS[packStage]}` : ""}
+            빌드업 · 체크포인트 보드 {packStage !== "single" ? `· ${PACK_STAGE_LABELS[packStage]}` : ""}
           </p>
           <h1 className="mt-1 text-2xl font-bold text-wb-ink">{project?.title ?? "프로젝트 진행 보드"}</h1>
           <p className="mt-1 text-sm text-wb-muted">

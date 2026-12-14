@@ -311,7 +311,7 @@ export function formatBlueprintMarkdown(blueprint: StoredBlueprint): string {
   const lines: string[] = [
     `# ${blueprint.title}`,
     "",
-    `> WorkBridge AI 런칭 스튜디오 SSOT 기획서 · ${LAUNCH_PACK_LABELS[blueprint.launch_pack]} · 예상 견적 ${blueprint.total_amount.toLocaleString("ko-KR")}원 · 예상 기간 약 ${blueprint.estimated_days}일`,
+    `> 빌드업 AI 런칭 스튜디오 SSOT 기획서 · ${LAUNCH_PACK_LABELS[blueprint.launch_pack]} · 예상 견적 ${blueprint.total_amount.toLocaleString("ko-KR")}원 · 예상 기간 약 ${blueprint.estimated_days}일`,
     "",
     "## 1. PRD (제품 요구사항 정의)",
     blueprint.summary,

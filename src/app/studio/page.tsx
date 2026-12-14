@@ -14,10 +14,10 @@ export const metadata: Metadata = {
   description: "아이디어 한 줄만 말하면 AI가 무료 기획서·기능 우선순위·예상 견적을 1분 만에 정리하고 듀오 릴레이 빌더와 연결해 드립니다.",
   alternates: { canonical: "/studio" },
   openGraph: {
-    title: "AI 런칭 스튜디오 | WorkBridge",
+    title: "AI 런칭 스튜디오 | 빌드업",
     description: "아이디어 한 줄만 말하면 AI가 무료 기획서·기능 우선순위·예상 견적을 1분 만에 정리해 드립니다.",
     url: "/studio",
-    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "WorkBridge AI 런칭 스튜디오" }],
+    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "빌드업 AI 런칭 스튜디오" }],
   },
 };
 
@@ -30,7 +30,7 @@ export default function StudioPage({
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-16">
       <header className="mb-8 rounded-3xl border border-wb-line bg-wb-cream px-6 py-8 sm:px-10 sm:py-10">
         <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-wb-coral border border-wb-line">
-          WorkBridge · AI 런칭 스튜디오
+          빌드업 · AI 런칭 스튜디오
         </p>
         <h1 className="mt-4 text-3xl font-bold tracking-tight text-wb-ink sm:text-4xl">
           어떻게 시작할지 막막해도 괜찮아요.

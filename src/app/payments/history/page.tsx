@@ -8,7 +8,7 @@ import { PartForm } from "./part-form";
 
 export const metadata: Metadata = {
   title: "결제 · 정산 내역",
-  description: "WorkBridge 에스크로 결제, 수수료, 정산 내역과 체크포인트 보드를 한눈에 확인합니다.",
+  description: "빌드업 에스크로 결제, 수수료, 정산 내역과 체크포인트 보드를 한눈에 확인합니다.",
 };
 
 const STATUS_LABEL: Record<string, string> = {
@@ -79,7 +79,7 @@ async function HistoryContent() {
   return (
     <main className="mx-auto w-full max-w-4xl px-5 py-10 sm:py-14">
       <header className="mb-8 border-b border-wb-line pb-6">
-        <p className="mb-2 inline-flex rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-coral">WorkBridge</p>
+        <p className="mb-2 inline-flex rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-coral">빌드업</p>
         <h1 className="text-2xl font-bold tracking-tight text-wb-ink sm:text-3xl">{freelancer ? "내 정산 내역" : "내 결제 내역"}</h1>
         {!freelancer && (
           <p className="mt-2.5 flex flex-wrap gap-3 text-sm text-wb-muted">

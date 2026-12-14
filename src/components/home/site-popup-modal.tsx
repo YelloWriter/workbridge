@@ -78,7 +78,7 @@ export function SitePopupModal({ popups }: { popups: SitePopupData[] }) {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="WorkBridge 프로모션 팝업"
+      aria-label="빌드업 프로모션 팝업"
       className="fixed inset-0 z-[9999] flex items-center justify-center overflow-y-auto bg-black/55 p-4 backdrop-blur-[2px] sm:p-6"
       onClick={() => setVisibleIds([])}
     >
@@ -137,7 +137,7 @@ export function SitePopupModal({ popups }: { popups: SitePopupData[] }) {
                     <h2 className="mt-3 text-xl font-extrabold leading-snug tracking-tight">
                       올겨울 첫 런칭,
                       <br />
-                      WorkBridge가 함께 쏩니다!
+                      빌드업이 함께 쏩니다!
                     </h2>
                     <p className="mt-2 text-xs leading-5 text-white/80">
                       12월 31일까지 창업가와 빌더 모두에게 연말 특별 혜택을 드려요.

@@ -96,7 +96,7 @@ async function PaymentContent({ params }: { params: Promise<{ contractId: string
       )}
       {role === "client" && payment?.status === "ready" && (
         <div className="mt-6">
-          <PayButton clientKey={clientKey} customerKey={user.id} orderId={payment.order_id} amount={Number(payment.amount)} orderName={project?.title ?? "WorkBridge 계약"} />
+          <PayButton clientKey={clientKey} customerKey={user.id} orderId={payment.order_id} amount={Number(payment.amount)} orderName={project?.title ?? "빌드업 계약"} />
         </div>
       )}
       <DeliveryActions contractId={contractId} role={role} projectStatus={project?.status ?? ""} paymentStatus={payment?.status ?? null} deliveryRequestedAt={project?.delivery_requested_at ?? null} deliveryResult={deliveryResult} />

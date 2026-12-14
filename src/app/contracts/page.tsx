@@ -182,7 +182,7 @@ function Shell({ title, description, children }: { title: string; description?: 
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-14">
       <div className="mb-8 border-b border-wb-line pb-6">
-        <p className="mb-2 inline-flex rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-coral">WorkBridge</p>
+        <p className="mb-2 inline-flex rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-coral">빌드업</p>
         <h1 className="text-2xl font-bold tracking-tight text-wb-ink sm:text-3xl">{title}</h1>
         {description && <p className="mt-2.5 max-w-2xl text-sm leading-6 text-wb-muted">{description}</p>}
       </div>

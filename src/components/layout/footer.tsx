@@ -11,7 +11,7 @@ const GROUPS = [
     { href: "/projects", label: "프로젝트 찾기" }, { href: "/builder-benefits", label: "빌더 전용 혜택" },
     { href: "/me/applications", label: "내 지원 현황" }, { href: "/me/requests", label: "받은 지원 요청" },
   ] },
-  { title: "WorkBridge", links: [
+  { title: "빌드업", links: [
     { href: "/help", label: "이용방법" }, { href: "/pricing", label: "요금표" },
     { href: "/reviews", label: "이용후기" }, { href: "/support", label: "고객센터" },
   ] },
@@ -23,7 +23,7 @@ export function Footer() {
       <div className="wb-shell-footerTop">
         <div className="wb-shell-footerIntro">
           <Brand light />
-          <p>첫 사업을 여는 가장 기분 좋은 방법, WorkBridge.<br />머릿속 아이디어를 함께 진짜 서비스로 만들어요.</p>
+          <p>첫 사업을 여는 가장 기분 좋은 방법, 빌드업.<br />머릿속 아이디어를 함께 진짜 서비스로 만들어요.</p>
           <Link href="/support" className="wb-shell-footerContact">궁금한 점이 있나요?</Link>
         </div>
         <nav className="wb-shell-footerGroups" aria-label="바닥 메뉴">
@@ -33,7 +33,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="wb-shell-footerBottom">
-        <p>© WorkBridge. Built for faster launches.</p>
+        <p>© 빌드업. Built for faster launches.</p>
         <div>
           <Link href="/terms">이용약관</Link>
           <Link href="/privacy">개인정보처리방침</Link>

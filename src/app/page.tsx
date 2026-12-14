@@ -289,7 +289,7 @@ export default function Home() {
             <div>
               <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f6c967]">
                 <span aria-hidden="true">✨</span>
-                Merry WorkBridge · 첫 출시, 생각보다 가까워요
+                Merry 빌드업 · 첫 출시, 생각보다 가까워요
               </p>
               <h2 id="start-title" className="mt-1.5 text-xl font-bold leading-snug tracking-tight sm:text-2xl">
                 다음에 만들자고 미뤄둔 아이디어, 올겨울 진짜 시작해 볼까요?

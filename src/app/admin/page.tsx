@@ -24,7 +24,7 @@ async function AdminHome() {
   const groups = [...new Set(ADMIN_TABLES.map((table) => table.group))];
   return (
     <main className="wb-admin-page">
-      <p className="wb-admin-kicker">WorkBridge</p>
+      <p className="wb-admin-kicker">빌드업</p>
       <h1>관리</h1>
       <section className="wb-admin-section" aria-label="마케팅 · 팝업">
         <h2>마케팅 · 팝업</h2>

@@ -63,12 +63,12 @@ export async function generateMetadata({
       canonical: `/projects/${project.id}`,
     },
     openGraph: {
-      title: `${project.title} | WorkBridge`,
+      title: `${project.title} | 빌드업`,
       description,
       url: `/projects/${project.id}`,
       type: "article",
       locale: "ko_KR",
-      siteName: "WorkBridge",
+      siteName: "빌드업",
       images: [
         {
           url: ogImage,
@@ -80,7 +80,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: "summary_large_image",
-      title: `${project.title} | WorkBridge`,
+      title: `${project.title} | 빌드업`,
       description,
       images: [ogImage],
     },
@@ -139,7 +139,7 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
     serviceType: project.category,
     provider: {
       "@type": "Organization",
-      name: "WorkBridge",
+      name: "빌드업",
       url: "https://workbridge-theta-one.vercel.app",
     },
     offers: {

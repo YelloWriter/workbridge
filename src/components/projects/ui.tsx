@@ -31,7 +31,7 @@ export function PageShell({
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-wb-line pb-6">
         <div>
           <p className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-coral">
-            WorkBridge
+            빌드업
           </p>
           <h1 className="text-2xl font-bold tracking-tight text-wb-ink sm:text-3xl">{title}</h1>
           {description && <p className="mt-2.5 max-w-2xl text-sm leading-6 text-wb-muted">{description}</p>}
