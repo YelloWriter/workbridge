@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="wb-admin">
-      <Suspense fallback={<div className="wb-admin-frame is-solo"><p className="wb-admin-wait">관리 화면을 준비하고 있습니다.</p></div>}>
+      <Suspense fallback={null}>
         <AdminShell>{children}</AdminShell>
       </Suspense>
     </div>

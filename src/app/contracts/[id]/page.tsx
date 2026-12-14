@@ -20,7 +20,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 export default function ContractPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<Shell title="계약서"><p className="text-sm text-slate-600">불러오고 있어요…</p></Shell>}>
+    <Suspense fallback={null}>
       <ContractContent params={params} />
     </Suspense>
   );

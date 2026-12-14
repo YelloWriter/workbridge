@@ -11,7 +11,7 @@ import { deleteProject, updateProject } from "@/app/projects/actions";
 export default function EditProjectPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <PageShell title="프로젝트 수정" description="내가 등록한 프로젝트만 고칠 수 있어요.">
-      <Suspense fallback={<Notice>불러오고 있어요…</Notice>}>
+      <Suspense fallback={null}>
         <EditProjectContent params={params} />
       </Suspense>
     </PageShell>

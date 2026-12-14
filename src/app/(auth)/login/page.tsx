@@ -10,7 +10,7 @@ export default function LoginPage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="p-8 text-center text-slate-500">로그인 화면을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <LoginContent searchParams={searchParams} />
     </Suspense>
   );

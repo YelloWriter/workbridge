@@ -42,7 +42,7 @@ export function AuthForm({
               type="email"
               required
               autoComplete="email"
-              placeholder="name@example.com"
+              placeholder="hello@workbridge.kr"
               className="mt-1.5 w-full rounded-xl border border-wb-line bg-wb-ivory px-4 py-3 text-sm font-normal text-wb-ink transition focus:border-wb-coral focus:outline-2 focus:outline-wb-coral/25"
             />
           </label>

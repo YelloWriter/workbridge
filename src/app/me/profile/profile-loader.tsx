@@ -6,7 +6,6 @@ import { ProfileEntries } from "@/app/me/profile/entries";
 import { ProfileForm } from "@/app/me/profile/profile-form";
 import { createClient } from "@/lib/supabase/client";
 import { PUBLIC_PROFILE_COLUMNS, isApplicationReturnPath, type Profile } from "@/lib/supabase/profile";
-import { DetailCardSkeleton } from "@/components/ui/skeleton";
 
 export function ProfileLoader({ next }: { next: string }) {
   const router = useRouter();
@@ -37,7 +36,7 @@ export function ProfileLoader({ next }: { next: string }) {
   }, [next, router]);
 
   if (message) return <p className="mx-auto max-w-2xl p-8">{message}</p>;
-  if (!profile) return <section className="mx-auto w-full max-w-2xl px-4 py-12"><DetailCardSkeleton /></section>;
+  if (!profile) return null;
 
   return (
     <section className="mx-auto w-full max-w-2xl px-4 py-12">

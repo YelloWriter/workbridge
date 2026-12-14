@@ -9,7 +9,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 export default function PaperContractPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<p className="p-8 text-center">계약서를 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <PaperContent params={params} />
     </Suspense>
   );

@@ -6,10 +6,9 @@ import { Section, Notice, SetupNotice } from "@/components/applications/section"
 import { type Application, statusLabels, reasonLabels, money, dateTime } from "@/components/applications/model";
 import { EditApplicationForm, GiveUpButton, WithdrawButton } from "@/components/applications/my-application-actions";
 import { ApplicationPagination, applicationPageSize, pageNumber } from "@/components/applications/pagination";
-import { ListRowsSkeleton } from "@/components/ui/skeleton";
 
 export default function MyApplicationsPage(props: { searchParams: Promise<{ page?: string | string[] }> }) {
-  return <Suspense fallback={<Section title="내 지원 현황" description="지원 내역을 확인하고 있습니다."><ListRowsSkeleton count={4} /></Section>}><MyApplicationsContent {...props} /></Suspense>;
+  return <Suspense fallback={null}><MyApplicationsContent {...props} /></Suspense>;
 }
 async function MyApplicationsContent({ searchParams }: { searchParams: Promise<{ page?: string | string[] }> }) {
   if (!isSupabaseConfigured()) return <Section title="내 지원 현황" description="지원 내역과 결과를 한곳에서 확인하세요."><SetupNotice /></Section>;

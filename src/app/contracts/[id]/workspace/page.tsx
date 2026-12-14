@@ -6,7 +6,6 @@ import { ExternalLink } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { PACK_STAGE_LABELS, type PackStage } from "@/components/studio/blueprint-schema";
-import { DetailCardSkeleton } from "@/components/ui/skeleton";
 import {
   DeliverableBox,
   DesignHandoffForm,
@@ -29,7 +28,7 @@ export default function ContractWorkspacePage({
 }) {
   return (
     <main className="mx-auto w-full max-w-4xl px-5 py-10 sm:py-14">
-      <Suspense fallback={<DetailCardSkeleton />}>
+      <Suspense fallback={null}>
         <WorkspaceContent params={params} />
       </Suspense>
     </main>

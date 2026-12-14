@@ -7,7 +7,7 @@ import { createPopupAction, deletePopupAction, togglePopupActiveAction } from ".
 
 export default function AdminPopupsPage() {
   return (
-    <Suspense fallback={<p className="wb-admin-wait">팝업 관리 화면을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <AdminPopupsContent />
     </Suspense>
   );

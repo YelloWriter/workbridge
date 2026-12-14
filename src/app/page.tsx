@@ -16,7 +16,6 @@ import { LiveRelayBanner, type LiveRelayItem } from "@/components/home/live-rela
 import { SitePopupModal, type SitePopupData } from "@/components/home/site-popup-modal";
 import { ChristmasPromoBanner } from "@/components/layout/christmas-promo-banner";
 import { ProjectPortfolioMarquee } from "@/components/projects/portfolio-marquee";
-import { ProjectsGridSkeleton, RelayBannerSkeleton } from "@/components/ui/skeleton";
 import { isSupabaseConfigured, searchProjects } from "@/components/projects/server";
 import { createClient } from "@/lib/supabase/server";
 import { BASE_LIST_PARAMS, money, remainingText, type ListParams, type Project } from "@/components/projects/model";
@@ -211,7 +210,7 @@ export default function Home() {
         className="mx-auto w-full max-w-6xl px-5 pb-14 pt-12 sm:pb-20 sm:pt-16"
         aria-label="실시간 듀오 릴레이 현황"
       >
-        <Suspense fallback={<RelayBannerSkeleton />}>
+        <Suspense fallback={null}>
           <HomeLiveRelay />
         </Suspense>
       </section>
@@ -269,7 +268,7 @@ export default function Home() {
             프로젝트 전체 보기
           </Link>
         </div>
-        <Suspense fallback={<ProjectsGridSkeleton showFilter={false} />}>
+        <Suspense fallback={null}>
           <LatestProjects />
         </Suspense>
       </section>

@@ -6,12 +6,11 @@ import { ActionButton } from "@/components/projects/action-button";
 import { getViewer, isSupabaseConfigured, listMyBookmarks } from "@/components/projects/server";
 import { Notice, PageShell, PreviewNotice, ProjectCard, subButtonClass } from "@/components/projects/ui";
 import { toggleBookmark } from "@/app/projects/actions";
-import { ProjectsGridSkeleton } from "@/components/ui/skeleton";
 
 export default function MyBookmarksPage() {
   return (
     <PageShell title="내 북마크" description="관심 있는 프로젝트를 모아서 볼 수 있어요.">
-      <Suspense fallback={<ProjectsGridSkeleton showFilter={false} />}>
+      <Suspense fallback={null}>
         <MyBookmarks />
       </Suspense>
     </PageShell>

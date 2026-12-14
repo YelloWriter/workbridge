@@ -8,7 +8,7 @@ import { Section, Notice, SetupNotice } from "@/components/applications/section"
 import { ApplyForm } from "@/components/applications/apply-form";
 
 export default function ApplyPage(props: { params: Promise<{ id: string }> }) {
-  return <Suspense fallback={<Section title="프로젝트 지원" description="프로젝트를 확인하고 있습니다."><Notice>불러오는 중…</Notice></Section>}><ApplyContent {...props} /></Suspense>;
+  return <Suspense fallback={null}><ApplyContent {...props} /></Suspense>;
 }
 async function ApplyContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;

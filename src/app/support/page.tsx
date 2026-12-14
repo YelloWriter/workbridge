@@ -4,13 +4,12 @@ import { connection } from "next/server";
 import { SupportForm } from "@/app/support/support-form";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
-import { DetailCardSkeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = { title: "고객센터 · WorkBridge" };
 
 export default function SupportPage() {
   return (
-    <Suspense fallback={<main className="wb-page py-14"><DetailCardSkeleton /></main>}>
+    <Suspense fallback={null}>
       <SupportContent />
     </Suspense>
   );

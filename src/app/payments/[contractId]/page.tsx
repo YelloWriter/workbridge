@@ -18,7 +18,7 @@ function won(value: number) {
 
 export default function PaymentPage({ params }: { params: Promise<{ contractId: string }> }) {
   return (
-    <Suspense fallback={<p className="p-8 text-center text-slate-500">결제를 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <PaymentContent params={params} />
     </Suspense>
   );

@@ -11,7 +11,7 @@ export default function RolePage({
   searchParams: Promise<{ next?: string; error?: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="p-8 text-center text-slate-500">역할 선택을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <RoleContent searchParams={searchParams} />
     </Suspense>
   );

@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 
 export default function ReviewPage({ params }: { params: Promise<{ contractId: string }> }) {
   return (
-    <Suspense fallback={<p className="p-8 text-center">리뷰 화면을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <ReviewContent params={params} />
     </Suspense>
   );

@@ -9,7 +9,7 @@ import { TABLE_HINT } from "./view";
 
 export default function AdminHomePage() {
   return (
-    <Suspense fallback={<p className="wb-admin-wait">관리 목록을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <AdminHome />
     </Suspense>
   );

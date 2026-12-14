@@ -11,7 +11,7 @@ import { ApplicantCard } from "./applicant-card";
 
 type ApplicantsProps = { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string | string[] }> };
 export default function ApplicantsPage(props: ApplicantsProps) {
-  return <Suspense fallback={<Section title="지원자 관리" description="지원서를 확인하고 있습니다."><Notice>불러오는 중…</Notice></Section>}><ApplicantsContent {...props} /></Suspense>;
+  return <Suspense fallback={null}><ApplicantsContent {...props} /></Suspense>;
 }
 async function ApplicantsContent({ params, searchParams }: ApplicantsProps) {
   const { id } = await params;
