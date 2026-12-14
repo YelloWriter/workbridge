@@ -89,6 +89,42 @@ export async function signContract(_prev: ContractActionState, form: FormData): 
   redirect(`/contracts/${contractId}`);
 }
 
+export async function commitStampUrl(
+  contractId: string,
+  publicUrl: string
+): Promise<ContractActionState> {
+  if (!isSupabaseConfigured()) return { error: "데이터베이스가 연결되지 않아 저장하지 않았습니다." };
+  if (!uuidPattern.test(contractId)) return { error: "올바른 계약이 아닙니다." };
+  if (!publicUrl || !/^https?:\/\//.test(publicUrl)) return { error: "올바른 도장 이미지 주소가 아닙니다." };
+
+  const { supabase, user } = await requireUser(`/contracts/${contractId}`);
+  const { data: contract } = await supabase
+    .from("contracts")
+    .select("client_id, freelancer_id, client_stamp_url, freelancer_stamp_url")
+    .eq("id", contractId)
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  if (!contract || (contract.client_id !== user.id && contract.freelancer_id !== user.id)) {
+    return { error: "계약 당사자만 도장을 등록할 수 있습니다." };
+  }
+
+  const existing =
+    contract.client_id === user.id ? contract.client_stamp_url : contract.freelancer_stamp_url;
+  if (existing) {
+    return { error: "도장 이미지는 이미 등록되어 교체할 수 없습니다." };
+  }
+
+  const { error } = await supabase.rpc("set_contract_stamp", {
+    p_contract_id: contractId,
+    p_url: publicUrl,
+  });
+  if (error) return { error: "도장 주소를 계약서에 저장하지 못했습니다." };
+  revalidatePath(`/contracts/${contractId}`);
+  revalidatePath(`/contracts/${contractId}/paper`);
+  return { ok: true };
+}
+
 export async function uploadStamp(_prev: ContractActionState, form: FormData): Promise<ContractActionState> {
   if (!isSupabaseConfigured()) return { error: "데이터베이스가 연결되지 않아 저장하지 않았습니다." };
   const contractId = readId(form, "contract_id");

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
@@ -10,6 +11,18 @@ import {
 import { demoPortrait } from "@/components/partners/demo-portraits";
 import "@/components/partners/partners.css";
 import { ChristmasPromoBanner } from "@/components/layout/christmas-promo-banner";
+
+export const metadata: Metadata = {
+  title: "빌더 찾기",
+  description: "디자인 빌더부터 풀스택·앱 개발 빌더까지, 전문 분야·기술 스택·실제 리뷰 등급으로 스타트업 빌더를 찾아보세요.",
+  alternates: { canonical: "/partners" },
+  openGraph: {
+    title: "빌더 찾기 | WorkBridge",
+    description: "디자인 빌더부터 풀스택·앱 개발 빌더까지, 전문 분야·기술 스택·실제 리뷰 등급으로 스타트업 빌더를 찾아보세요.",
+    url: "/partners",
+    images: [{ url: "/images/home/hero-poster.jpg", width: 1280, height: 720, alt: "WorkBridge 빌더 찾기" }],
+  },
+};
 
 export default function PartnersPage() {
   return (

@@ -32,6 +32,20 @@ export type ProjectFormValues = {
 
 const STEPS = ["기본 정보", "모집 조건", "기술 스택"] as const;
 
+const RECOMMENDED_SKILLS_BY_CATEGORY: Record<string, string[]> = {
+  "웹 개발": ["TypeScript", "React", "Next.js", "Node.js", "SQL"],
+  "앱 개발": ["TypeScript", "React", "Kotlin", "Swift", "Figma"],
+  "디자인": ["Figma", "HTML/CSS"],
+  "데이터·AI": ["Python", "SQL", "TypeScript"],
+  "기획": ["Figma", "SQL"],
+};
+
+function formatCommaDigits(raw: string): string {
+  const digits = raw.replace(/[^\d]/g, "");
+  if (!digits) return "";
+  return Number(digits).toLocaleString("ko-KR");
+}
+
 /**
  * 프로젝트 등록(3단계)·수정(한 화면) 폼.
  * 등록: ① 제목·설명·카테고리 → ② 모집 시작일·마감일·예산 → ③ 기술 스택
@@ -50,7 +64,10 @@ export function ProjectForm({
 }) {
   const [state, formAction, pending] = useActionState(action, {} as FormState);
   const [step, setStep] = useState(0);
-  const [budget, setBudget] = useState(initial?.budget ?? "");
+  const [budget, setBudget] = useState(initial?.budget ? initial.budget.replace(/[^\d]/g, "") : "");
+  const [monthlyAmount, setMonthlyAmount] = useState(initial?.monthlyAmount ? initial.monthlyAmount.replace(/[^\d]/g, "") : "");
+  const [category, setCategory] = useState(initial?.category ?? "");
+  const [selectedSkills, setSelectedSkills] = useState<string[]>(initial?.skills ?? []);
   const [startDate, setStartDate] = useState(initial?.startDate ?? today);
   // 외주·기간제 (이슈 #58). 고른 유형에 따라 2단계에 보이는 칸이 바뀐다.
   const [projectType, setProjectType] = useState<ProjectType>(initial?.projectType ?? "outsourcing");
@@ -160,7 +177,7 @@ export function ProjectForm({
           </p>
         </fieldset>
         <label className="block text-sm font-semibold">카테고리
-          <select name="category" required defaultValue={initial?.category ?? ""} className={inputClass}>
+          <select name="category" required value={category} onChange={(e) => setCategory(e.target.value)} className={inputClass}>
             <option value="" disabled>선택해 주세요</option>
             {CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -183,9 +200,18 @@ export function ProjectForm({
         <div>
           <label className="block text-sm font-semibold" htmlFor="budget">예산 (원)</label>
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <input id="budget" type="number" name="budget" required min={0} max={999999999999} step={1} inputMode="numeric"
-              value={budget} onChange={(e) => setBudget(e.target.value)} readOnly={lockBudgetAndEnd}
-              className={`w-full max-w-xs rounded-lg border border-slate-300 bg-background p-3 focus:outline-2 focus:outline-teal-600 ${lockBudgetAndEnd ? "bg-slate-50" : ""}`} />
+            <input type="hidden" name="budget" value={budget} />
+            <input
+              id="budget"
+              type="text"
+              required
+              inputMode="numeric"
+              value={formatCommaDigits(budget)}
+              onChange={(e) => setBudget(e.target.value.replace(/[^\d]/g, "").slice(0, 12))}
+              readOnly={lockBudgetAndEnd}
+              placeholder="예: 3,800,000"
+              className={`w-full max-w-xs rounded-lg border border-slate-300 bg-background p-3 tabular-nums focus:outline-2 focus:outline-teal-600 ${lockBudgetAndEnd ? "bg-slate-50" : ""}`}
+            />
             {/* AI 단가 분석. 수정 화면은 견적 화면으로 이동하고, 등록 화면은 1단계 설명으로 바로 분석해 예산에 반영한다(#99). */}
             {mode === "create" ? (
               <div data-slot="ai-estimate-button" className="contents">
@@ -236,7 +262,16 @@ export function ProjectForm({
               </div>
             </div>
             <label className="block text-sm font-semibold">월 금액 (원)
-              <input type="number" name="monthly_amount" required min={0} max={999999999999} step={1} inputMode="numeric" defaultValue={initial?.monthlyAmount} className={inputClass} />
+              <input type="hidden" name="monthly_amount" value={monthlyAmount} />
+              <input
+                type="text"
+                required
+                inputMode="numeric"
+                value={formatCommaDigits(monthlyAmount)}
+                onChange={(e) => setMonthlyAmount(e.target.value.replace(/[^\d]/g, "").slice(0, 12))}
+                placeholder="예: 4,500,000"
+                className={`${inputClass} tabular-nums`}
+              />
             </label>
             <label className="block text-sm font-semibold">근무 위치
               <select name="work_location" required defaultValue={initial?.workLocation ?? ""} className={inputClass}>
@@ -248,16 +283,122 @@ export function ProjectForm({
         )}
       </div>
 
-      <fieldset data-step="2" hidden={!visible(2)}>
+      <fieldset data-step="2" hidden={!visible(2)} className="space-y-4">
         <legend className="text-sm font-semibold">필요한 기술 스택 <span className="font-normal text-slate-500">(최대 10개)</span></legend>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {SKILLS.map((skill) => (
-            <label key={skill} className="cursor-pointer">
-              <input type="checkbox" name="skills" value={skill} defaultChecked={initial?.skills.includes(skill)} className="peer sr-only" />
-              <span className="inline-flex rounded-full border border-slate-300 px-4 py-2 text-sm peer-checked:border-teal-800 peer-checked:bg-teal-800 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-teal-600">{skill}</span>
-            </label>
-          ))}
-        </div>
+
+        {/* Recommended Tech Stack Bar */}
+        {(() => {
+          const recommended = RECOMMENDED_SKILLS_BY_CATEGORY[category] ?? ["TypeScript", "React", "Next.js", "Figma"];
+          const applyRecommended = () => {
+            setSelectedSkills((prev) => {
+              const merged = [...recommended, ...prev.filter((s) => !recommended.includes(s))];
+              return merged.slice(0, 10);
+            });
+          };
+          const toggleSkill = (skill: string) => {
+            setSelectedSkills((prev) => {
+              if (prev.includes(skill)) return prev.filter((s) => s !== skill);
+              if (prev.length >= 10) return prev;
+              return [...prev, skill];
+            });
+          };
+
+          // Put selected skills first in chosen order, then remaining skills
+          const orderedSkills = [
+            ...selectedSkills.filter((s) => (SKILLS as readonly string[]).includes(s)),
+            ...SKILLS.filter((s) => !selectedSkills.includes(s)),
+          ];
+
+          return (
+            <>
+              <div className="rounded-2xl border border-[#f3c4b9] bg-[#fff7f5] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="text-xs font-extrabold text-wb-coral">
+                      ✨ {category ? `${category} 추천 기술 스택` : "스타트업 추천 기술 스택"}
+                    </p>
+                    <p className="mt-0.5 text-[11px] text-wb-muted">
+                      추천을 누르면 선택된 스택이 앞쪽으로 자동 배열됩니다.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={applyRecommended}
+                    className="rounded-full bg-wb-coral px-3.5 py-1.5 text-xs font-bold text-white shadow-xs transition hover:bg-wb-coral-hover"
+                  >
+                    추천 스택 한 번에 적용
+                  </button>
+                </div>
+                <div className="mt-3 flex flex-wrap gap-1.5">
+                  {recommended.map((skill) => {
+                    const active = selectedSkills.includes(skill);
+                    return (
+                      <button
+                        key={skill}
+                        type="button"
+                        onClick={() => toggleSkill(skill)}
+                        className={`rounded-full px-3 py-1 text-xs font-bold transition ${
+                          active
+                            ? "bg-wb-forest text-white"
+                            : "border border-[#f3c4b9] bg-white text-wb-coral hover:bg-[#fde8e3]"
+                        }`}
+                      >
+                        {active ? `✓ ${skill}` : `+ ${skill}`}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {selectedSkills.length > 0 && (
+                <div className="flex flex-wrap items-center gap-2 text-xs text-wb-muted">
+                  <span className="font-semibold text-wb-ink">선택 배열 ({selectedSkills.length}/10):</span>
+                  {selectedSkills.map((skill, idx) => (
+                    <span
+                      key={skill}
+                      className="inline-flex items-center gap-1 rounded-full bg-wb-cream px-2.5 py-1 font-semibold text-wb-ink"
+                    >
+                      <span className="text-[10px] text-wb-coral">{idx + 1}</span>
+                      {skill}
+                    </span>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSkills([])}
+                    className="ml-1 text-[11px] text-wb-muted underline hover:text-wb-ink"
+                  >
+                    초기화
+                  </button>
+                </div>
+              )}
+
+              {selectedSkills.map((skill) => (
+                <input key={`hidden-${skill}`} type="hidden" name="skills" value={skill} />
+              ))}
+
+              <div className="mt-2 flex flex-wrap gap-2">
+                {orderedSkills.map((skill) => {
+                  const active = selectedSkills.includes(skill);
+                  return (
+                    <button
+                      key={skill}
+                      type="button"
+                      onClick={() => toggleSkill(skill)}
+                      aria-pressed={active}
+                      className={`inline-flex rounded-full border px-4 py-2 text-sm font-medium transition ${
+                        active
+                          ? "border-wb-coral bg-wb-coral font-bold text-white shadow-xs"
+                          : "border-slate-300 bg-white text-slate-700 hover:border-wb-coral/50"
+                      }`}
+                    >
+                      {skill}
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          );
+        })()}
       </fieldset>
 
       {state.error && <p role="alert" className="text-sm text-red-700">{state.error}</p>}
