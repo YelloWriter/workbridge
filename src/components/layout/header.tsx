@@ -9,6 +9,12 @@ import { NotificationBellWidget } from "@/components/notifications/notification-
 import { createClient } from "@/lib/supabase/client";
 import type { UserRole } from "@/lib/constants";
 import { Brand } from "./brand";
+import {
+  NAV_HIGHLIGHT_STYLES,
+  toNavHighlightMap,
+  type NavHighlightItem,
+  type NavMenuKey,
+} from "@/lib/nav-highlights";
 import "./shell.css";
 
 type HeaderRole = UserRole | "admin";
@@ -30,9 +36,38 @@ export function HeroHeader() {
 function SiteHeader({ hero = false }: { hero?: boolean }) {
   const pathname = usePathname();
   const [session, setSession] = useState<SessionState>({ status: "out" });
+  const [highlights, setHighlights] = useState<Record<NavMenuKey, NavHighlightItem>>(() =>
+    toNavHighlightMap()
+  );
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
   const closeMenu = () => setOpenPath(null);
+
+  useEffect(() => {
+    if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return;
+    const supabase = createClient();
+    let active = true;
+
+    async function loadHighlights() {
+      const { data } = await supabase
+        .from("site_nav_highlights")
+        .select("menu_key, label, is_highlighted, badge_text, theme, sort_order")
+        .order("sort_order", { ascending: true });
+      if (active && data && data.length > 0) {
+        setHighlights(toNavHighlightMap(data as Partial<NavHighlightItem>[]));
+      }
+    }
+
+    void loadHighlights();
+    const onUpdated = () => {
+      void loadHighlights();
+    };
+    window.addEventListener("wb:nav-highlights-updated", onUpdated);
+    return () => {
+      active = false;
+      window.removeEventListener("wb:nav-highlights-updated", onUpdated);
+    };
+  }, [pathname]);
 
   useEffect(() => {
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return;
@@ -78,51 +113,96 @@ function SiteHeader({ hero = false }: { hero?: boolean }) {
         onClick={() => setOpenPath(open ? null : pathname)}>{open ? <X size={23} /> : <Menu size={23} />}</button>
       <div id="site-header-nav" className={`wb-shell-navigation ${open ? "wb-shell-navigationOpen" : ""}`}>
         <nav aria-label="주 메뉴" className="wb-shell-primaryNav">
-          <Link
-            href="/studio"
-            onClick={closeMenu}
-            aria-current={pathname.startsWith("/studio") ? "page" : undefined}
-            className={`wb-nav-pill group relative inline-flex items-center gap-1.5 rounded-full font-extrabold transition ${
-              hero
-                ? "border border-white/30 bg-white/15 text-white backdrop-blur-md hover:bg-white/25"
-                : "border border-[#f3c4b9] bg-[#fff4f1] text-wb-coral hover:bg-[#fde8e3]"
-            }`}
-          >
-            <span className="wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full bg-wb-coral px-2 py-0.5 text-[10px] font-extrabold leading-tight text-white shadow-sm md:absolute md:-top-5 md:left-1/2 md:inline-flex md:-translate-x-1/2">
-              첫 런칭 팩 20% 할인
-            </span>
-            <span>AI 런칭 스튜디오</span>
-            <span className="inline-flex rounded-full bg-wb-coral px-2 py-0.5 text-[10px] font-extrabold text-white md:hidden">
-              20% 할인
-            </span>
-          </Link>
-          <Link href="/projects" onClick={closeMenu} aria-current={pathname === "/projects" ? "page" : undefined}>프로젝트 찾기</Link>
-          <Link href="/partners" onClick={closeMenu} aria-current={pathname === "/partners" ? "page" : undefined}>빌더 찾기</Link>
-          <Link
-            href="/builder-benefits"
-            onClick={closeMenu}
-            aria-current={pathname === "/builder-benefits" ? "page" : undefined}
-            className={`wb-nav-pill group relative inline-flex items-center gap-1.5 rounded-full font-extrabold transition ${
-              hero
-                ? "border border-[#f6c967]/50 bg-[#f6c967]/20 text-[#ffe6a8] backdrop-blur-md hover:bg-[#f6c967]/30"
-                : "border border-[#ebd4a0] bg-[#fef8eb] text-[#9a6a1a] hover:bg-[#fcf0d5]"
-            }`}
-          >
-            <span className="wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full bg-wb-forest px-2 py-0.5 text-[10px] font-extrabold leading-tight text-[#f6c967] shadow-sm md:absolute md:-top-5 md:left-1/2 md:inline-flex md:-translate-x-1/2">
-              50% 페이백
-            </span>
-            <span>빌더 혜택</span>
-            <span className="inline-flex rounded-full bg-wb-forest px-2 py-0.5 text-[10px] font-extrabold text-[#f6c967] md:hidden">
-              50% 페이백
-            </span>
-          </Link>
-          <details className="wb-shell-dropdown" key={`guide:${pathname}`}>
-            <summary>이용 안내 <ChevronDown size={14} aria-hidden="true" /></summary>
-            <div className="wb-shell-dropdownPanel">
-              {GUIDE.map(link => <Link key={link.href} href={link.href} onClick={closeMenu}>{link.label}</Link>)}
-              <Link href="/projects/similar" onClick={closeMenu}>비슷한 사례 찾기</Link>
-            </div>
-          </details>
+          {(
+            [
+              { key: "studio" as const, href: "/studio", label: "AI 런칭 스튜디오", active: pathname.startsWith("/studio") },
+              { key: "projects" as const, href: "/projects", label: "프로젝트 찾기", active: pathname === "/projects" },
+              { key: "partners" as const, href: "/partners", label: "빌더 찾기", active: pathname === "/partners" },
+              { key: "builder_benefits" as const, href: "/builder-benefits", label: "빌더 혜택", active: pathname === "/builder-benefits" },
+            ]
+          ).map((navItem) => {
+            const hl = highlights[navItem.key];
+            if (hl?.is_highlighted) {
+              const style = NAV_HIGHLIGHT_STYLES[hl.theme];
+              const badge = hl.badge_text.trim();
+              return (
+                <Link
+                  key={navItem.key}
+                  href={navItem.href}
+                  onClick={closeMenu}
+                  aria-current={navItem.active ? "page" : undefined}
+                  className={`wb-nav-pill group relative inline-flex items-center gap-1.5 rounded-full font-extrabold transition ${
+                    hero ? style.heroPill : style.lightPill
+                  }`}
+                >
+                  {badge && (
+                    <span
+                      className={`wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-tight shadow-sm md:absolute md:-top-5 md:left-1/2 md:inline-flex md:-translate-x-1/2 ${style.badge}`}
+                    >
+                      {badge}
+                    </span>
+                  )}
+                  <span>{navItem.label}</span>
+                  {badge && (
+                    <span
+                      className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-extrabold md:hidden ${style.badge}`}
+                    >
+                      {badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            }
+            return (
+              <Link
+                key={navItem.key}
+                href={navItem.href}
+                onClick={closeMenu}
+                aria-current={navItem.active ? "page" : undefined}
+              >
+                {navItem.label}
+              </Link>
+            );
+          })}
+          {(() => {
+            const guideHl = highlights.guide;
+            const guideStyle = NAV_HIGHLIGHT_STYLES[guideHl.theme];
+            const guideBadge = guideHl.badge_text.trim();
+            return (
+              <details className="wb-shell-dropdown" key={`guide:${pathname}`}>
+                <summary
+                  className={
+                    guideHl.is_highlighted
+                      ? `wb-nav-pill relative inline-flex items-center gap-1.5 rounded-full font-extrabold transition ${
+                          hero ? guideStyle.heroPill : guideStyle.lightPill
+                        }`
+                      : undefined
+                  }
+                >
+                  {guideHl.is_highlighted && guideBadge && (
+                    <span
+                      className={`wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-tight shadow-sm md:absolute md:-top-5 md:left-1/2 md:inline-flex md:-translate-x-1/2 ${guideStyle.badge}`}
+                    >
+                      {guideBadge}
+                    </span>
+                  )}
+                  <span>이용 안내</span>
+                  <ChevronDown size={14} aria-hidden="true" />
+                  {guideHl.is_highlighted && guideBadge && (
+                    <span
+                      className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-extrabold md:hidden ${guideStyle.badge}`}
+                    >
+                      {guideBadge}
+                    </span>
+                  )}
+                </summary>
+                <div className="wb-shell-dropdownPanel">
+                  {GUIDE.map(link => <Link key={link.href} href={link.href} onClick={closeMenu}>{link.label}</Link>)}
+                  <Link href="/projects/similar" onClick={closeMenu}>비슷한 사례 찾기</Link>
+                </div>
+              </details>
+            );
+          })()}
         </nav>
         <div className="wb-shell-accountNav">
           {session.status === "in" ? <>

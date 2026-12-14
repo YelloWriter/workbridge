@@ -26,7 +26,10 @@ export function AdminNav() {
   const navGroups: NavGroup[] = [
     {
       name: "마케팅 · 팝업",
-      items: [{ key: "popups", label: "메인 팝업 관리", href: "/admin/popups" }],
+      items: [
+        { key: "popups", label: "메인 팝업 관리", href: "/admin/popups" },
+        { key: "nav-highlights", label: "상단 메뉴 강조 태그", href: "/admin/nav-highlights" },
+      ],
     },
     ...tableGroups,
   ];
