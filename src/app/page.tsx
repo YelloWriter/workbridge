@@ -26,17 +26,6 @@ import "@/components/home/home.css";
 
 const LATEST: ListParams = { ...BASE_LIST_PARAMS, status: "recruiting" };
 
-const HERO_TICKER_ITEMS = [
-  "AI 기획서 1분 자동 완성",
-  "디자인 30% · 개발 70% 듀오 릴레이",
-  "웹 MVP 3주 빠른 출시",
-  "모바일 앱 4주 스토어 런칭",
-  "체크포인트 보드 방향 확정",
-  "착수 전 100% 에스크로 대금 보호",
-  "원본 소스코드 · 도메인 100% 소유",
-  "크리스마스 첫 런칭 팩 20% 할인",
-];
-
 const QUICK_CHIPS = [
   { label: "아이디어부터 정리하기", href: "/studio", icon: Sparkles, accent: true },
   { label: "웹사이트 만들기", href: "/projects?category=%EC%9B%B9%20%EA%B0%9C%EB%B0%9C", icon: Globe, accent: false },
@@ -189,20 +178,20 @@ export default function Home() {
         </a>
       </section>
 
-      {/* Imweb-Style Infinite Gliding Ticker Strip */}
-      <div className="wb-marquee-wrap overflow-hidden border-b border-wb-line bg-wb-cream/90 py-3.5">
-        <div className="wb-marquee-row wb-marquee-left items-center">
-          {[...HERO_TICKER_ITEMS, ...HERO_TICKER_ITEMS].map((item, idx) => (
-            <span
-              key={`${item}-${idx}`}
-              className="inline-flex shrink-0 items-center gap-2.5 rounded-full border border-wb-line bg-white px-4 py-1.5 text-xs font-bold text-wb-ink shadow-2xs"
-            >
-              <span className="h-2 w-2 rounded-full bg-wb-coral" aria-hidden="true" />
-              {item}
-            </span>
-          ))}
-        </div>
-      </div>
+      {/* Editorial Holiday Promotional Banner Image (Replaces Hero Ticker) */}
+      <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pt-10 sm:pt-14" aria-label="12월 한정 크리스마스 프로모션 배너">
+        <Link
+          href="/studio"
+          className="group relative block overflow-hidden rounded-[28px] border border-wb-line bg-[#1f2b22] shadow-[0_18px_45px_rgba(31,43,34,0.18)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_56px_rgba(226,99,82,0.22)]"
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/home/holiday-launch-banner.png"
+            alt="MERRY WORKBRIDGE 12월 한정 · 올겨울, 내 아이디어 첫 출시 20% 할인 · AI 기획서 무료 · 디자인·개발 듀오 릴레이"
+            className="h-[220px] w-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03] sm:h-[300px] lg:h-[340px]"
+          />
+        </Link>
+      </section>
 
       {/* Live Animated Duo Relay Board (Real User Status when Logged In, Animated Preview otherwise) */}
       <section

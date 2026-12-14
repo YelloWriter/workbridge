@@ -150,40 +150,49 @@ export function ProjectPortfolioMarquee({ projects }: { projects: Project[] }) {
   );
 }
 
+function pickPortfolioImage(project: Project): string {
+  const text = `${project.title} ${project.description} ${project.category}`;
+  if (/반려견|산책|강아지|펫/i.test(text)) return "/images/portfolio/pf-pet-app.png";
+  if (/원두|커피|서점|도서|쇼핑몰|리필|화장품|구독/i.test(text)) return "/images/portfolio/pf-coffee-commerce.png";
+  if (/시니어|복약|PT|식단|운동|필라테스|테니스|러닝|웰니스/i.test(text)) return "/images/portfolio/pf-wellness-app.png";
+  if (/원데이|클래스|베이킹|키즈|체험|웨딩|북클럽|독서/i.test(text)) return "/images/portfolio/pf-class-platform.png";
+  if (/미용실|네일|예약|파티룸|공유 주방|상담/i.test(text)) return "/images/portfolio/pf-booking-web.png";
+  if (/AI|매출|대시보드|영어|유튜브|숏폼|CS|데이터/i.test(text)) return "/images/portfolio/pf-ai-dashboard.png";
+  if (/기획|세금|경비|PRD|SaaS/i.test(text)) return "/images/portfolio/pf-saas-plan.png";
+  if (project.category.includes("디자인")) return "/images/portfolio/pf-design-kit.png";
+  if (project.category.includes("앱")) return "/images/portfolio/pf-pet-app.png";
+  if (project.category.includes("AI") || project.category.includes("데이터")) return "/images/portfolio/pf-ai-dashboard.png";
+  if (project.category.includes("기획")) return "/images/portfolio/pf-saas-plan.png";
+  return "/images/portfolio/pf-booking-web.png";
+}
+
 function PortfolioSlideCard({ project }: { project: Project }) {
   const meta = visualMeta(project.category);
   const Icon = meta.icon;
   const amount = project.project_type === "term" ? project.monthly_amount ?? 0 : project.budget;
+  const thumb = pickPortfolioImage(project);
 
   return (
     <Link
       href={`/projects/${project.id}`}
       className="group flex w-[300px] shrink-0 flex-col overflow-hidden rounded-[24px] border border-wb-line bg-white shadow-[0_6px_22px_rgba(44,50,44,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-wb-coral/60 hover:shadow-[0_18px_36px_rgba(226,99,82,0.14)] sm:w-[340px]"
     >
-      {/* Visual Portfolio Thumbnail Mockup Header */}
-      <div className={`relative h-36 overflow-hidden bg-gradient-to-br ${meta.gradient} p-4`}>
-        <div className="flex items-center justify-between gap-2">
-          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold shadow-2xs ${meta.pill}`}>
+      {/* Real Generated Portfolio UI Thumbnail Header */}
+      <div className="relative h-44 overflow-hidden bg-wb-cream">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={thumb}
+          alt={project.title}
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+        />
+        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-2 p-3">
+          <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold shadow-xs backdrop-blur-xs ${meta.pill}`}>
             <Icon size={11} aria-hidden="true" />
             {project.category}
           </span>
-          <span className="rounded-full bg-wb-forest/85 px-2.5 py-1 text-[10px] font-bold text-white">
+          <span className="rounded-full bg-wb-forest/85 px-2.5 py-1 text-[10px] font-bold text-white shadow-xs backdrop-blur-xs">
             {money(amount)}
           </span>
-        </div>
-
-        {/* Miniature UI Preview Frame inside Thumbnail */}
-        <div className="mt-3 rounded-xl border border-white/70 bg-white/85 p-3 shadow-xs backdrop-blur-xs transition-transform duration-300 group-hover:scale-[1.03]">
-          <div className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-full bg-wb-coral/80" />
-            <span className="h-2 w-2 rounded-full bg-[#e6b95c]" />
-            <span className="h-2 w-2 rounded-full bg-[#68a878]" />
-            <span className="ml-auto h-2 w-16 rounded-full bg-wb-cream" />
-          </div>
-          <div className="mt-2.5 grid grid-cols-3 gap-1.5">
-            <div className="col-span-2 h-8 rounded-lg bg-wb-cream/90" />
-            <div className="h-8 rounded-lg bg-[#fff1ed]" />
-          </div>
         </div>
       </div>
 

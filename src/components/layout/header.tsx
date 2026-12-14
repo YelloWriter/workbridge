@@ -78,10 +78,44 @@ function SiteHeader({ hero = false }: { hero?: boolean }) {
         onClick={() => setOpenPath(open ? null : pathname)}>{open ? <X size={23} /> : <Menu size={23} />}</button>
       <div id="site-header-nav" className={`wb-shell-navigation ${open ? "wb-shell-navigationOpen" : ""}`}>
         <nav aria-label="주 메뉴" className="wb-shell-primaryNav">
-          <Link href="/studio" onClick={closeMenu} aria-current={pathname.startsWith("/studio") ? "page" : undefined}>AI 런칭 스튜디오</Link>
+          <Link
+            href="/studio"
+            onClick={closeMenu}
+            aria-current={pathname.startsWith("/studio") ? "page" : undefined}
+            className={`group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-extrabold transition ${
+              hero
+                ? "border border-white/30 bg-white/15 text-white backdrop-blur-md hover:bg-white/25"
+                : "border border-[#f3c4b9] bg-[#fff4f1] text-wb-coral hover:bg-[#fde8e3]"
+            }`}
+          >
+            <span className="wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full bg-wb-coral px-2 py-0.5 text-[10px] font-extrabold leading-tight text-white shadow-sm md:absolute md:-top-4 md:left-1/2 md:inline-flex md:-translate-x-1/2">
+              첫 런칭 팩 20% 할인
+            </span>
+            <span>AI 런칭 스튜디오</span>
+            <span className="inline-flex rounded-full bg-wb-coral px-2 py-0.5 text-[10px] font-extrabold text-white md:hidden">
+              20% 할인
+            </span>
+          </Link>
           <Link href="/projects" onClick={closeMenu} aria-current={pathname === "/projects" ? "page" : undefined}>프로젝트 찾기</Link>
           <Link href="/partners" onClick={closeMenu} aria-current={pathname === "/partners" ? "page" : undefined}>빌더 찾기</Link>
-          <Link href="/builder-benefits" onClick={closeMenu} aria-current={pathname === "/builder-benefits" ? "page" : undefined}>빌더 혜택</Link>
+          <Link
+            href="/builder-benefits"
+            onClick={closeMenu}
+            aria-current={pathname === "/builder-benefits" ? "page" : undefined}
+            className={`group relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-extrabold transition ${
+              hero
+                ? "border border-[#f6c967]/50 bg-[#f6c967]/20 text-[#ffe6a8] backdrop-blur-md hover:bg-[#f6c967]/30"
+                : "border border-[#ebd4a0] bg-[#fef8eb] text-[#9a6a1a] hover:bg-[#fcf0d5]"
+            }`}
+          >
+            <span className="wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full bg-wb-forest px-2 py-0.5 text-[10px] font-extrabold leading-tight text-[#f6c967] shadow-sm md:absolute md:-top-4 md:left-1/2 md:inline-flex md:-translate-x-1/2">
+              50% 페이백
+            </span>
+            <span>빌더 혜택</span>
+            <span className="inline-flex rounded-full bg-wb-forest px-2 py-0.5 text-[10px] font-extrabold text-[#f6c967] md:hidden">
+              50% 페이백
+            </span>
+          </Link>
           <details className="wb-shell-dropdown" key={`guide:${pathname}`}>
             <summary>이용 안내 <ChevronDown size={14} aria-hidden="true" /></summary>
             <div className="wb-shell-dropdownPanel">
