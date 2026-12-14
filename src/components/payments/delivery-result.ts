@@ -1,7 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * 결과물 링크·메모. delivery_results 는 그 계약의 의뢰인과 프리랜서만 읽는다.
+ * 결과물 링크·메모. delivery_results 는 그 계약의 창업가와 빌더만 읽는다.
  * 표가 아직 없으면 오류로 화면을 막지 않고 빈 값으로 본다.
  */
 export async function loadDeliveryResult(contractId: string) {

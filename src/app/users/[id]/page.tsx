@@ -7,7 +7,7 @@ import { PUBLIC_PROFILE_COLUMNS, isSupabaseConfigured, type Profile } from "@/li
 
 export default function UserPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<p className="p-8 text-center text-slate-500">프로필을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <UserContent params={params} />
     </Suspense>
   );

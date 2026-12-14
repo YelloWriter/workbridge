@@ -47,7 +47,7 @@ export function DeliveryActions({
       if (result.error) setError(result.error);
       else {
         if (!result.detailSaved) {
-          setNotice("작업 완료는 보고했습니다. 결과물 링크와 메모를 저장할 칸이 아직 없어 의뢰인 화면에는 나중에 표시됩니다.");
+          setNotice("작업 완료는 보고했습니다. 결과물 링크와 메모를 저장할 칸이 아직 없어 창업가 화면에는 나중에 표시됩니다.");
         }
         router.refresh();
       }
@@ -97,7 +97,7 @@ export function DeliveryActions({
       )}
       {waitingApproval && (
         <p className="text-sm leading-6 text-slate-700">
-          의뢰인이 완료 승인을 눌러야 프리랜서 정산 금액이 확정됩니다.
+          창업가가 완료 승인을 눌러야 빌더 정산 금액이 확정됩니다.
           {autoLabel ? ` ${autoLabel}까지 승인이 없으면 자동으로 승인됩니다.` : " 작업 완료 보고 후 7일이 지나면 자동으로 승인됩니다."}
         </p>
       )}

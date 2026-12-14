@@ -11,7 +11,7 @@ import { AdminEditor } from "../editor";
 
 export default function AdminRowPage({ params }: { params: Promise<{ table: string; id: string }> }) {
   return (
-    <Suspense fallback={<p className="wb-admin-wait">항목을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <RowContent params={params} />
     </Suspense>
   );

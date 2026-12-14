@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
+import { CalendarClock } from "lucide-react";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { MeetingForm } from "./meeting-form";
@@ -13,7 +15,7 @@ const STATUS_LABEL: Record<string, string> = {
 
 export default function MeetingsPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-center text-slate-500">미팅을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <MeetingsContent />
     </Suspense>
   );
@@ -47,30 +49,59 @@ async function MeetingsContent() {
     : { data: [] };
   const titles = new Map((projects ?? []).map((project) => [project.id, project.title as string]));
 
+  const acceptedApplications = (applications ?? []).map((row) => ({
+    id: row.id,
+    label: titles.get(row.project_id) ?? row.id,
+  }));
+
   return (
     <main className="wb-page py-14">
-      <h1 className="text-3xl font-semibold">미팅</h1>
-      <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+      <h1 className="text-3xl font-bold tracking-tight text-wb-ink">미팅</h1>
+      <p className="mt-2 max-w-2xl text-sm leading-6 text-wb-muted">
         지원이 수락된 뒤, 서명하기 전에 만날 약속을 적습니다. 예정, 논의 중, 계약 불발만 구분합니다.
       </p>
       {error && <p className="mt-4 text-sm text-red-700">미팅 표가 없으면 0404 SQL을 먼저 실행해 주세요.</p>}
       <ul className="mt-6 space-y-3">
-        {(meetings ?? []).length === 0 && <li className="text-sm text-slate-500">아직 적은 미팅이 없습니다.</li>}
+        {(meetings ?? []).length === 0 && <li className="text-sm text-wb-muted">아직 적은 미팅이 없습니다.</li>}
         {(meetings ?? []).map((meeting) => (
-          <li key={meeting.id} className="rounded-xl border border-slate-200 p-4 text-sm">
-            <p className="font-medium">{titles.get(meeting.project_id) ?? "프로젝트"}</p>
-            <p className="mt-1">{STATUS_LABEL[meeting.status] ?? meeting.status}</p>
-            {meeting.meet_at && <p className="text-slate-500">{new Date(meeting.meet_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}</p>}
-            {meeting.note && <p className="mt-1 whitespace-pre-wrap">{meeting.note}</p>}
+          <li key={meeting.id} className="wb-card p-5 text-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-bold text-wb-ink">{titles.get(meeting.project_id) ?? "프로젝트"}</p>
+              <span className="rounded-full bg-[#fff4f1] px-2.5 py-0.5 text-xs font-bold text-wb-coral">
+                {STATUS_LABEL[meeting.status] ?? meeting.status}
+              </span>
+            </div>
+            {meeting.meet_at && (
+              <p className="mt-1.5 text-xs font-medium text-wb-muted">
+                {new Date(meeting.meet_at).toLocaleString("ko-KR", { timeZone: "Asia/Seoul" })}
+              </p>
+            )}
+            {meeting.note && <p className="mt-2 whitespace-pre-wrap text-wb-ink">{meeting.note}</p>}
           </li>
         ))}
       </ul>
-      <MeetingForm
-        applications={(applications ?? []).map((row) => ({
-          id: row.id,
-          label: titles.get(row.project_id) ?? row.id,
-        }))}
-      />
+
+      {acceptedApplications.length > 0 ? (
+        <MeetingForm applications={acceptedApplications} />
+      ) : (
+        <section className="wb-surface mt-8 max-w-xl p-8 text-center">
+          <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-wb-coral shadow-xs">
+            <CalendarClock size={22} aria-hidden="true" />
+          </span>
+          <h2 className="mt-4 text-base font-extrabold text-wb-ink">현재 수락된 프로젝트가 없습니다.</h2>
+          <p className="mt-1.5 text-xs leading-5 text-wb-muted sm:text-sm">
+            프로젝트 지원이 수락되면 여기에서 만날 약속과 미팅 메모를 등록할 수 있어요.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <Link href="/projects" className="wb-btn-primary px-5 py-2.5 text-xs">
+              프로젝트 둘러보기
+            </Link>
+            <Link href="/me/projects" className="wb-btn-secondary px-5 py-2.5 text-xs">
+              내 프로젝트 확인하기
+            </Link>
+          </div>
+        </section>
+      )}
     </main>
   );
 }

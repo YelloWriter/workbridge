@@ -12,13 +12,15 @@ const GROUPS = [
   { id: "all", label: "전체" },
   { id: "apply", label: "지원" },
   { id: "contract", label: "계약" },
+  { id: "workspace", label: "체크포인트" },
   { id: "pay", label: "결제·완료" },
   { id: "review", label: "평가" },
 ] as const;
 
 const GROUP_TYPES: Record<string, string[]> = {
   apply: ["application_submitted", "application_accepted", "application_auto_rejected", "application_rejected", "project_closed"],
-  contract: ["amount_proposed", "amount_agreed", "amount_declined", "contract_signed"],
+  contract: ["amount_proposed", "amount_agreed", "amount_declined", "contract_signed", "extension_requested", "extension_decided", "deal_cancelled"],
+  workspace: ["report_submitted", "report_confirmed", "deliverable_uploaded", "design_handed_off", "retention_expiring"],
   pay: ["payment_completed", "delivery_requested", "delivery_approved"],
   review: ["review_requested"],
 };
@@ -39,7 +41,7 @@ type Note = {
 type NoteContext = { projectTitle?: string; projectStatus?: string; detail?: string };
 
 export default function NotificationsPage(props: { searchParams: Promise<{ page?: string; error?: string; group?: string }> }) {
-  return <Suspense fallback={<Section title="알림" description="새 소식을 확인하고 있습니다."><Notice>불러오는 중…</Notice></Section>}><NotificationsContent {...props} /></Suspense>;
+  return <Suspense fallback={null}><NotificationsContent {...props} /></Suspense>;
 }
 
 async function NotificationsContent({ searchParams }: { searchParams: Promise<{ page?: string; error?: string; group?: string }> }) {
@@ -214,7 +216,7 @@ async function loadContext(supabase: Awaited<ReturnType<typeof requireMember>>["
       result.set(item.id, {
         projectTitle: titleOf.get(contract.project_id),
         projectStatus: statusOf.get(contract.project_id),
-        detail: [client ? `의뢰인 ${client}` : null, freelancer ? `프리랜서 ${freelancer}` : null, `합의 금액 ${won(contract.agreed_amount)}`].filter(Boolean).join(" · "),
+        detail: [client ? `창업가 ${client}` : null, freelancer ? `빌더 ${freelancer}` : null, `합의 금액 ${won(contract.agreed_amount)}`].filter(Boolean).join(" · "),
       });
     } else if (item.projectId) {
       const title = titleOf.get(item.projectId);

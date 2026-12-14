@@ -10,7 +10,7 @@ import { PhaseBadge } from "@/components/projects/ui";
 
 export default function ContractsPage() {
   return (
-    <Suspense fallback={<Shell title="계약 목록"><p className="text-sm text-slate-600">불러오고 있어요…</p></Shell>}>
+    <Suspense fallback={null}>
       <ContractsContent />
     </Suspense>
   );
@@ -67,7 +67,7 @@ async function ContractsContent() {
   }
 
   return (
-    <Shell title="계약 목록" description="체결된 계약서는 여기서 언제든 다시 볼 수 있습니다. 합의 금액은 의뢰인이 수락할 때 입력한 금액입니다.">
+    <Shell title="계약 목록" description="체결된 계약서는 여기서 언제든 다시 볼 수 있습니다. 합의 금액은 창업가가 수락할 때 입력한 금액입니다.">
       {pending.length > 0 && (
         <section className="mb-8 space-y-3">
           <h2 className="text-lg font-semibold">동의를 기다리는 금액</h2>
@@ -79,12 +79,12 @@ async function ContractsContent() {
                 <h3 className="text-lg font-semibold">{titles.get(row.project_id) ?? "프로젝트"}</h3>
                 <div className="mt-3 flex flex-wrap items-center gap-3">
                   <PhaseBadge label="금액 합의 중" size="lg" />
-                  <p className="text-sm font-semibold text-slate-900">{mine ? "금액에 동의해 주세요." : "프리랜서의 금액 동의를 기다리는 중입니다."}</p>
+                  <p className="text-sm font-semibold text-slate-900">{mine ? "금액에 동의해 주세요." : "빌더의 금액 동의를 기다리는 중입니다."}</p>
                 </div>
                 <p className="mt-2 text-sm text-slate-700">합의 금액 {Number.isFinite(amount) ? won(amount) : "확인 필요"} · {row.proposed_days}일</p>
                 {mine ? (
                   <>
-                    <p className="mt-2 text-sm leading-6 text-slate-600">의뢰인이 수락 화면에서 입력한 금액입니다. 동의하면 계약서가 만들어지고, 거부하면 이 지원만 거절됩니다.</p>
+                    <p className="mt-2 text-sm leading-6 text-slate-600">창업가가 수락 화면에서 입력한 금액입니다. 동의하면 계약서가 만들어지고, 거부하면 이 지원만 거절됩니다.</p>
                     <AgreementActions applicationId={row.id} />
                   </>
                 ) : (
@@ -97,32 +97,63 @@ async function ContractsContent() {
       )}
 
       {rows.length === 0 ? (
-        <Notice>{pending.length ? "아직 만들어진 계약서는 없습니다." : "진행 중인 합의나 계약이 없습니다."}</Notice>
+        <div className="wb-surface p-8 text-center">
+          <p className="text-base font-bold text-wb-ink">
+            {pending.length ? "아직 체결된 계약서는 없어요." : "진행 중인 합의나 계약이 없어요."}
+          </p>
+          <p className="mt-1.5 text-sm text-wb-muted">
+            {profile.role === "client"
+              ? "AI 런칭 스튜디오에서 프로젝트를 등록하고 빌더와 금액을 합의하면 전자계약서가 자동으로 만들어져요."
+              : "모집 중인 프로젝트에 지원해 합의 금액에 동의하면 안전하게 전자계약을 체결할 수 있어요."}
+          </p>
+          <div className="mt-5">
+            <Link
+              href={profile.role === "client" ? "/studio" : "/projects"}
+              className="inline-flex rounded-full bg-wb-coral px-5 py-2.5 text-xs font-semibold text-white hover:bg-wb-coral-hover"
+            >
+              {profile.role === "client" ? "AI 런칭 스튜디오 시작하기" : "모집 중인 프로젝트 찾기"}
+            </Link>
+          </div>
+        </div>
       ) : (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold">내 계약서</h2>
-          {rows.map((row) => {
-            const role = row.client_id === user.id ? "client" : "freelancer";
-            const phase = workPhase({
-              role,
-              contractStatus: row.status,
-              projectStatus: projectStatus.get(row.project_id) ?? "",
-              paymentStatus: paymentStatus.get(row.id) ?? null,
-              mySigned: Boolean(role === "client" ? row.client_signed_at : row.freelancer_signed_at),
-            });
-            return (
-              <article key={row.id} className="rounded-xl border border-slate-200 p-5">
-                <h3 className="text-lg font-semibold">{titles.get(row.project_id) ?? "프로젝트"}</h3>
-                <div className="mt-3 flex flex-wrap items-center gap-3">
-                  <PhaseBadge label={phase.badge} size="lg" />
-                  {row.status === "signed" && phase.badge !== "체결" && <PhaseBadge label="체결" size="lg" />}
-                  <p className="text-sm font-semibold text-slate-900">{phase.action}</p>
-                </div>
-                <p className="mt-2 text-sm text-slate-700">{won(Number(row.agreed_amount))} · {formatDay(row.start_date)} ~ {formatDay(row.end_date)}</p>
-                <Link href={`/contracts/${row.id}`} className="mt-4 inline-flex rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-900">계약서 보기</Link>
-              </article>
-            );
-          })}
+        <section className="space-y-4">
+          <h2 className="text-lg font-bold text-wb-ink">내 계약서</h2>
+          <div className="grid gap-4 md:grid-cols-2">
+            {rows.map((row) => {
+              const role = row.client_id === user.id ? "client" : "freelancer";
+              const phase = workPhase({
+                role,
+                contractStatus: row.status,
+                projectStatus: projectStatus.get(row.project_id) ?? "",
+                paymentStatus: paymentStatus.get(row.id) ?? null,
+                mySigned: Boolean(role === "client" ? row.client_signed_at : row.freelancer_signed_at),
+              });
+              return (
+                <article key={row.id} className="wb-card-interactive flex flex-col justify-between p-6">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <PhaseBadge label={phase.badge} size="md" />
+                      {row.status === "signed" && phase.badge !== "체결" && <PhaseBadge label="체결" size="md" />}
+                    </div>
+                    <h3 className="mt-3 text-lg font-bold leading-snug text-wb-ink">{titles.get(row.project_id) ?? "프로젝트"}</h3>
+                    <p className="mt-1.5 text-xs font-medium text-wb-coral">{phase.action}</p>
+                    <p className="mt-3 text-sm font-semibold text-wb-ink">{won(Number(row.agreed_amount))}</p>
+                    <p className="mt-0.5 text-xs text-wb-muted">{formatDay(row.start_date)} ~ {formatDay(row.end_date)}</p>
+                  </div>
+                  <div className="mt-5 flex flex-wrap gap-2 border-t border-wb-line pt-4">
+                    <Link href={`/contracts/${row.id}`} className="inline-flex rounded-full bg-wb-coral px-4 py-2 text-xs font-semibold text-white transition hover:bg-wb-coral-hover">
+                      계약서 보기
+                    </Link>
+                    {row.status === "signed" && ["in_progress", "delivered", "completed"].includes(projectStatus.get(row.project_id) ?? "") && (
+                      <Link href={`/contracts/${row.id}/workspace`} className="inline-flex rounded-full border border-wb-line bg-wb-cream px-4 py-2 text-xs font-semibold text-wb-ink transition hover:bg-[#e9ebe0]">
+                        체크포인트 보드
+                      </Link>
+                    )}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
         </section>
       )}
     </Shell>
@@ -149,15 +180,17 @@ function formatDay(value: string | null) {
 
 function Shell({ title, description, children }: { title: string; description?: string; children: ReactNode }) {
   return (
-    <main className="mx-auto w-full max-w-4xl px-5 py-10 sm:py-14">
-      <p className="mb-2 text-sm font-semibold text-teal-700">빌드업</p>
-      <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-      {description && <p className="mt-3 text-slate-600">{description}</p>}
-      <div className="mt-8">{children}</div>
+    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-14">
+      <div className="mb-8 border-b border-wb-line pb-6">
+        <p className="mb-2 inline-flex rounded-full bg-wb-cream px-3 py-1 text-xs font-semibold text-wb-coral">빌드업</p>
+        <h1 className="text-2xl font-bold tracking-tight text-wb-ink sm:text-3xl">{title}</h1>
+        {description && <p className="mt-2.5 max-w-2xl text-sm leading-6 text-wb-muted">{description}</p>}
+      </div>
+      <div>{children}</div>
     </main>
   );
 }
 
 function Notice({ children }: { children: ReactNode }) {
-  return <p className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm leading-7 text-slate-700">{children}</p>;
+  return <p className="rounded-2xl border border-wb-line bg-wb-cream p-5 text-sm leading-7 text-wb-ink">{children}</p>;
 }

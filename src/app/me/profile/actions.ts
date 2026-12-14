@@ -10,8 +10,9 @@ export type ProfileState = { message: string; redirectTo?: string } | null;
 
 function integerOrNull(value: FormDataEntryValue | null) {
   if (typeof value !== "string" || value.trim() === "") return null;
-  if (!/^\d+$/.test(value.trim())) return undefined;
-  return Number(value.trim());
+  const normalized = value.replace(/,/g, "").trim();
+  if (!/^\d+$/.test(normalized)) return undefined;
+  return Number(normalized);
 }
 
 export async function updateProfile(
@@ -35,14 +36,22 @@ export async function updateProfile(
   } = await supabase.auth.getUser();
   if (!user) redirect(`/login?next=${encodeURIComponent("/me/profile")}`);
 
+  // Enforce immutable role: once assigned at signup/onboarding, role cannot be switched in profile.
+  const { data: existingProfile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .maybeSingle();
+  const lockedRole = (existingProfile?.role as UserRole | null) ?? (role as UserRole);
+
   const update: Record<string, unknown> = {
-    role: role as UserRole,
+    role: lockedRole,
     name,
     bio,
     avatar_url: avatarUrl,
   };
 
-  if (role === "client") {
+  if (lockedRole === "client") {
     const website = blankToNull(formData.get("website"));
     if (website && (website.length > 300 || !isHttpUrl(website))) {
       return { message: "웹사이트는 http:// 또는 https:// 로 시작하는 300자 이하 주소여야 합니다." };

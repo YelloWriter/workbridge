@@ -10,7 +10,7 @@ import { toggleBookmark } from "@/app/projects/actions";
 export default function MyBookmarksPage() {
   return (
     <PageShell title="내 북마크" description="관심 있는 프로젝트를 모아서 볼 수 있어요.">
-      <Suspense fallback={<Notice>불러오고 있어요…</Notice>}>
+      <Suspense fallback={null}>
         <MyBookmarks />
       </Suspense>
     </PageShell>
@@ -25,7 +25,7 @@ async function MyBookmarks() {
     const viewer = await getViewer();
     if (!viewer.id) redirect("/login?next=%2Fme%2Fbookmarks");
     if (!viewer.role) redirect("/onboarding/role?next=%2Fme%2Fbookmarks");
-    if (viewer.role !== "freelancer") return <Notice>북마크는 프리랜서 계정에서 쓸 수 있어요. 의뢰인은 <Link href="/me/projects" className="underline">내 프로젝트</Link>를 이용해 주세요.</Notice>;
+    if (viewer.role !== "freelancer") return <Notice>북마크는 빌더 계정에서 쓸 수 있어요. 창업가는 <Link href="/me/projects" className="underline">내 프로젝트</Link>를 이용해 주세요.</Notice>;
     userId = viewer.id;
   }
 

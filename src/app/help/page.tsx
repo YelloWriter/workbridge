@@ -1,55 +1,45 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { InteractiveJourneyDiagram } from "@/components/help/interactive-journey";
 
-export const metadata: Metadata = { title: "이용방법 · 빌드업" };
-
-const CLIENT_STEPS = [
-  { title: "가입하고 의뢰인을 고릅니다", body: "이메일로 가입한 뒤 역할 화면에서 의뢰인을 고릅니다. 이름은 프로필에 적습니다." },
-  { title: "프로젝트를 등록합니다", body: "제목, 설명, 분야, 예산, 모집 기간을 적습니다. 모집 중일 때만 목록에 상세히 보입니다." },
-  { title: "지원자 한 명을 고릅니다", body: "지원서를 읽고 한 명을 수락하면 나머지는 자동으로 거절되고, 프로젝트는 계약 대기가 됩니다." },
-  { title: "계약하고 결제를 맡깁니다", body: "금액을 맞춘 뒤 서명합니다. 결제는 일이 끝날 때까지 보관되고, 끝나면 수수료 10%를 뺀 금액이 정산됩니다." },
-];
-
-const FREELANCER_STEPS = [
-  { title: "가입하고 프리랜서를 고릅니다", body: "역할 화면에서 프리랜서를 고르고, 분야와 기술을 프로필에 적습니다." },
-  { title: "프로젝트를 찾아 지원합니다", body: "목록에서 모집 중인 글을 고르고, 제안 금액과 기간, 소개 글을 보냅니다. 이름은 미리 채워 두어야 합니다." },
-  { title: "수락되면 계약서에 서명합니다", body: "금액에 동의하고 서명하면 일이 시작됩니다. 진행 상황은 내 계약에서 봅니다." },
-  { title: "작업 완료를 보고하고 리뷰를 남깁니다", body: "작업을 마치면 작업 완료를 보고합니다. 의뢰인이 완료 승인을 하면 서로 리뷰를 쓸 수 있습니다." },
-];
+export const metadata: Metadata = {
+  title: "이용방법 · 빌드업",
+  description: "창업가와 빌더가 AI 스튜디오부터 듀오 릴레이·체크포인트 보드·출시까지 즐겁게 협업하는 4단계 여정.",
+};
 
 export default function HelpPage() {
   return (
-    <main className="wb-page py-14">
-      <p className="text-sm font-medium text-wb-accent">이용방법</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-wb-ink">사이트를 쓰는 순서</h1>
-      <p className="mt-3 max-w-2xl text-base leading-7 text-wb-muted">
-        의뢰인은 일을 올리고, 프리랜서는 지원합니다. 고른 뒤에는 계약과 결제로 이어집니다.
-      </p>
-      <div className="mt-10 grid gap-10 lg:grid-cols-2">
-        <StepList title="의뢰인" steps={CLIENT_STEPS} />
-        <StepList title="프리랜서" steps={FREELANCER_STEPS} />
-      </div>
-      <p className="mt-10 text-sm text-wb-muted">
-        요금은 <Link className="underline" href="/pricing">요금표</Link>에 있고, 궁금한 점은{" "}
-        <Link className="underline" href="/support">고객센터</Link>에 남기면 됩니다.
-      </p>
-    </main>
-  );
-}
+    <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-14 space-y-10">
+      <header className="rounded-3xl border border-wb-line bg-wb-cream px-6 py-8 sm:px-10 sm:py-10">
+        <p className="inline-flex rounded-full border border-wb-line bg-white px-3.5 py-1 text-xs font-bold text-wb-coral">
+          빌드업 · 한눈에 보는 이용방법
+        </p>
+        <h1 className="mt-3.5 text-3xl font-extrabold tracking-tight text-wb-ink sm:text-4xl">
+          아이디어가 첫 서비스가 되는 4단계,
+          <br />
+          그림으로 가볍게 살펴보세요.
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-6 text-wb-muted sm:text-base">
+          각 단계를 눌러보시면 창업가와 빌더가 어떻게 호흡을 맞추는지 한눈에 볼 수 있어요. 생각보다 훨씬 쉽고 재밌답니다!
+        </p>
+      </header>
 
-function StepList({ title, steps }: { title: string; steps: { title: string; body: string }[] }) {
-  return (
-    <section>
-      <h2 className="text-xl font-semibold text-wb-ink">{title}</h2>
-      <ol className="mt-4 space-y-4">
-        {steps.map((step, index) => (
-          <li key={step.title} className="rounded-2xl border border-wb-line p-4">
-            <p className="text-xs font-medium text-wb-accent">{index + 1}</p>
-            <h3 className="mt-1 font-medium text-wb-ink">{step.title}</h3>
-            <p className="mt-1 text-sm leading-6 text-wb-muted">{step.body}</p>
-          </li>
-        ))}
-      </ol>
-    </section>
+      <InteractiveJourneyDiagram />
+
+      <section className="wb-surface flex flex-wrap items-center justify-between gap-4 p-6 sm:p-8">
+        <div>
+          <h2 className="text-lg font-bold text-wb-ink">더 궁금한 점이 있으신가요?</h2>
+          <p className="mt-1 text-sm text-wb-muted">투명한 수수료 구조는 요금표에서, 개별 문의는 고객센터에서 바로 확인하실 수 있어요.</p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/pricing" className="rounded-full border border-wb-line bg-white px-4 py-2 text-xs font-semibold text-wb-ink hover:bg-wb-ivory">
+            요금표 보기
+          </Link>
+          <Link href="/support" className="rounded-full bg-wb-forest px-5 py-2 text-xs font-semibold text-white hover:bg-[#1e231f]">
+            고객센터 문의
+          </Link>
+        </div>
+      </section>
+    </main>
   );
 }

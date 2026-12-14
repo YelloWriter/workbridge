@@ -1,104 +1,544 @@
 import Link from "next/link";
-import Image from "next/image";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { ArrowRight, ArrowUpRight, BadgeCheck, FileCheck2, Handshake, ShieldCheck, Sparkles, UsersRound, Code2, Palette, ChartNoAxesCombined, Check, Search } from "lucide-react";
-import { HeroHeader } from "@/components/layout/header";
+import {
+  ChevronDown,
+  Cpu,
+  FileText,
+  Globe,
+  Palette,
+  Smartphone,
+  Sparkles,
+} from "lucide-react";
+import { ServerHeroHeader } from "@/components/layout/server-header";
 import { HeroVideo } from "@/components/home/hero-video";
-import { HeroSearch } from "@/components/home/hero-search";
-import { CATEGORIES } from "@/lib/constants";
+import { LiveRelayBanner, type LiveRelayItem } from "@/components/home/live-relay-banner";
+import { SitePopupModal, type SitePopupData } from "@/components/home/site-popup-modal";
+import { ChristmasPromoBanner } from "@/components/layout/christmas-promo-banner";
+import { ProjectPortfolioMarquee } from "@/components/projects/portfolio-marquee";
 import { isSupabaseConfigured, searchProjects } from "@/components/projects/server";
+import { createClient } from "@/lib/supabase/server";
 import { BASE_LIST_PARAMS, money, remainingText, type ListParams, type Project } from "@/components/projects/model";
 import "@/components/home/home.css";
 
 const LATEST: ListParams = { ...BASE_LIST_PARAMS, status: "recruiting" };
-const EXPERTISE = [
-  { title: "생각을 서비스로 만드는", name: "개발 & 테크", category: "웹 개발", caption: "웹 개발 · 앱 개발 · 서비스 구축", image: "development.jpg", icon: Code2, color: "green" },
-  { title: "브랜드의 가능성을 넓히는", name: "디자인 & 크리에이티브", category: "디자인", caption: "브랜딩 · UX/UI · 그래픽 디자인", image: "design.jpg", icon: Palette, color: "peach" },
-  { title: "데이터에서 다음 답을 찾는", name: "데이터 & AI", category: "데이터·AI", caption: "데이터 분석 · 자동화 · AI 서비스", image: "data.jpg", icon: ChartNoAxesCombined, color: "blue" },
+
+const QUICK_CHIPS = [
+  { label: "아이디어부터 정리하기", href: "/studio", icon: Sparkles, accent: true },
+  { label: "웹사이트 만들기", href: "/projects?category=%EC%9B%B9%20%EA%B0%9C%EB%B0%9C", icon: Globe, accent: false },
+  { label: "앱 만들기", href: "/projects?category=%EC%95%B1%20%EA%B0%9C%EB%B0%9C", icon: Smartphone, accent: false },
+  { label: "브랜드·디자인", href: "/projects?category=%EB%94%94%EC%9E%90%EC%9D%B8", icon: Palette, accent: false },
+  { label: "서비스 기획", href: "/projects?category=%EA%B8%B0%ED%9A%8D", icon: FileText, accent: false },
+  { label: "AI 기능 붙이기", href: "/projects?category=%EB%8D%B0%EC%9D%B4%ED%84%B0%C2%B7AI", icon: Cpu, accent: false },
 ];
-const STEPS = [
-  { number: "01", title: "필요한 일을 알려주세요", text: "프로젝트의 내용과 예산을 등록해 주세요. 함께할 파트너를 찾는 첫걸음입니다.", icon: FileCheck2 },
-  { number: "02", title: "함께할 파트너를 만나세요", text: "지원서와 프로필을 비교하고, 우리 프로젝트에 맞는 전문가를 선택하세요.", icon: UsersRound },
-  { number: "03", title: "완성까지 함께 나아가세요", text: "금액 합의와 계약부터 작업 완료 보고, 완료 승인까지. 일의 모든 단계를 이어갑니다.", icon: Handshake },
+
+const TRUST_STATS = [
+  {
+    value: "3주",
+    tag: "FAST LAUNCH",
+    label: "막막한 아이디어가 진짜 주소로 열리기까지",
+    image: "/images/home/stat-3weeks.png",
+    alt: "웹 브라우저에서 로켓이 발사되는 3D 일러스트",
+    accent: "from-[#fff6ef] via-[#fff2ea] to-[#fdeae1]",
+    badgeClass: "bg-wb-coral text-white",
+  },
+  {
+    value: "100%",
+    tag: "FULL OWNERSHIP",
+    label: "만든 코드도, 디자인도, 도메인도 온전히 내 것",
+    image: "/images/home/stat-100percent.png",
+    alt: "황금 열쇠와 유리 방패가 코드와 디자인을 보호하는 3D 일러스트",
+    accent: "from-[#fff7f0] via-[#fdf3ea] to-[#f9eee4]",
+    badgeClass: "bg-wb-forest text-white",
+  },
+  {
+    value: "0원",
+    tag: "FREE AI STUDIO",
+    label: "기획서 만들고 견적 받아보는 데 드는 비용",
+    image: "/images/home/stat-0won.png",
+    alt: "리본이 묶인 빛나는 AI 기획서 설계도 3D 일러스트",
+    accent: "from-[#fff8f0] via-[#fef4e7] to-[#fceddc]",
+    badgeClass: "bg-[#c88a22] text-white",
+  },
 ];
 
 export default function Home() {
-  return <main className="wb-home-home">
-    <div className="wb-home-audienceBar" aria-label="이용 목적">
-      <Link href="/projects/new">프로젝트를 맡기고 싶어요</Link><Link href="/projects">함께 일하고 싶어요</Link>
-      <span>좋은 일은, 좋은 연결에서.</span>
-    </div>
-    <section className="wb-home-hero" aria-labelledby="home-title">
-      <HeroVideo />
-      <div className="wb-home-heroShade" />
-      <Suspense fallback={<div className="wb-home-headerPlaceholder" />}><HeroHeader /></Suspense>
-      <div className="wb-home-heroContent">
-        <h1 id="home-title" tabIndex={-1}>좋은 연결에서,<br />더 나은 일이 시작됩니다.</h1>
-        <p className="wb-home-heroDescription">당신의 아이디어에 꼭 맞는 전문성을 만나세요.<br />프로젝트의 시작부터 완성까지, 빌드업과 함께하세요.</p>
-        <div className="wb-home-searchWrap">
-          <HeroSearch />
-          <div className="wb-home-quickSearch"><span>관심 있는 분야</span>{CATEGORIES.map(category => <Link key={category} href={`/projects?category=${encodeURIComponent(category)}`}>{category}<ArrowUpRight size={11} aria-hidden="true" /></Link>)}</div>
+  return (
+    <main className="wb-home-home bg-wb-ivory text-wb-ink">
+      <Suspense fallback={null}>
+        <HomeActivePopup />
+      </Suspense>
+      {/* Full-Bleed Video Hero with Option A Copy + Frosted Glass Pill Chips (Zero ↗) */}
+      <section className="wb-home-hero" aria-labelledby="home-title">
+        <HeroVideo />
+        <div className="wb-home-heroShade" />
+        <Suspense fallback={<div className="wb-home-headerPlaceholder" />}>
+          <ServerHeroHeader />
+        </Suspense>
+
+        <div className="wb-home-heroContent">
+          <span className="wb-stagger-1 mb-4 inline-flex w-fit items-center gap-2 rounded-full border border-white/25 bg-white/15 px-3.5 py-1.5 text-xs font-bold text-white backdrop-blur-md">
+            <span aria-hidden="true">🎄</span>
+            올겨울 첫 창업, 혼자 끙끙대지 마세요
+          </span>
+
+          <h1 id="home-title" tabIndex={-1} className="wb-stagger-2">
+            머릿속에만 있던 그거,
+            <br />
+            이제 진짜 꺼내 볼까요?
+          </h1>
+
+          <p className="wb-home-heroDescription wb-stagger-3">
+            기획서 쓰는 법 몰라도 괜찮아요. 하고 싶은 얘기를 들려주면
+            <br />
+            계획부터 디자인, 개발, 출시까지 딱 맞는 팀이 이어서 완성해요.
+          </p>
+
+          <div className="wb-stagger-4 mt-7 w-full max-w-[780px]">
+            <form
+              action="/studio"
+              method="get"
+              className="flex max-w-[680px] flex-col gap-2 rounded-[24px] bg-white p-2 shadow-[0_14px_40px_rgba(0,0,0,0.22)] transition-shadow duration-300 focus-within:shadow-[0_18px_48px_rgba(226,99,82,0.32)] sm:flex-row sm:items-center sm:rounded-full"
+            >
+              <label className="flex-1">
+                <span className="sr-only">만들고 싶은 서비스</span>
+                <input
+                  name="idea"
+                  maxLength={500}
+                  placeholder="어떤 서비스를 만들고 싶으세요? 예) 동네 강아지 산책 친구 찾기"
+                  className="w-full rounded-full bg-transparent px-4 py-3 text-sm text-wb-ink placeholder:text-wb-muted/80 focus:outline-none"
+                />
+              </label>
+              <button
+                type="submit"
+                className="wb-btn-primary shrink-0 px-6 py-3 text-sm"
+              >
+                내 아이디어 정리해 보기
+              </button>
+            </form>
+
+            {/* Tactile Frosted Glass Pill Buttons — Zero Scrollbar */}
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {QUICK_CHIPS.map(({ label, href, icon: Icon, accent }) => (
+                <Link
+                  key={label}
+                  href={href}
+                  className={`wb-btn-pop inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold backdrop-blur-md ${
+                    accent
+                      ? "bg-wb-coral text-white shadow-sm hover:bg-wb-coral-hover"
+                      : "border border-white/25 bg-white/15 text-white hover:bg-white/25"
+                  }`}
+                >
+                  <Icon size={13} aria-hidden="true" />
+                  <span>{label}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
-      </div>
-    </section>
 
-    <section className="wb-home-trustStrip" aria-label="빌드업에서 이어지는 경험">
-      <div><BadgeCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>전문성을 발견하는 연결</strong><span>프로필과 포트폴리오로 알아가세요</span></p></div>
-      <div><FileCheck2 size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>같은 이해에서 시작하는 계약</strong><span>금액을 합의하고 전자 서명으로 약속해요</span></p></div>
-      <div><ShieldCheck size={25} strokeWidth={1.4} aria-hidden="true" /><p><strong>완료까지 이어지는 과정</strong><span>작업 완료 보고부터 승인, 리뷰까지 한곳에서</span></p></div>
-    </section>
+        {/* Prominent Floating Scroll Cue */}
+        <a
+          href="#home-relay"
+          aria-label="아래로 내려서 살펴보기"
+          className="wb-animate-float absolute bottom-7 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 rounded-full border border-white/35 bg-black/35 px-6 py-3 text-sm font-bold text-white shadow-[0_10px_28px_rgba(0,0,0,0.28)] backdrop-blur-md transition hover:bg-black/50 sm:inline-flex"
+        >
+          <span>아래로 내려서 살펴보기</span>
+          <ChevronDown size={16} aria-hidden="true" />
+        </a>
+      </section>
 
-    <section className="wb-home-expertiseSection" aria-labelledby="expertise-title">
-      <div className="wb-home-sectionHeading"><div><p className="wb-home-eyebrow">FIND YOUR EXPERTISE</p><h2 id="expertise-title">가능성을 현실로 만드는<br />다양한 전문성을 만나보세요.</h2></div><Link href="/partners" className="wb-home-textLink">모든 파트너 살펴보기 <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
-      <div className="wb-home-expertiseGrid">{EXPERTISE.map(({ icon: Icon, ...item }) => <Link key={item.name} href={`/projects?category=${encodeURIComponent(item.category)}`} className={`${"wb-home-expertiseCard"} ${`wb-home-${item.color}`}`}>
-        <div className="wb-home-expertiseImage"><Image src={`/images/home/${item.image}`} alt="" fill sizes="(max-width: 650px) 100vw, 33vw" /><span className="wb-home-expertiseIcon"><Icon size={20} strokeWidth={1.5} aria-hidden="true" /></span></div>
-        <div className="wb-home-expertiseInfo"><p>{item.title}</p><h3>{item.name}<ArrowUpRight size={21} aria-hidden="true" /></h3><span>{item.caption}</span></div>
-      </Link>)}</div>
-    </section>
+      {/* True Responsive Full-Bleed Horizontal Holiday Promotional Banner */}
+      <section data-wb-reveal className="w-full" aria-label="12월 한정 크리스마스 프로모션 배너">
+        <Link
+          href="/studio"
+          className="group relative block w-full overflow-hidden bg-gradient-to-r from-[#18271f] via-[#212b24] to-[#2c1f1d] text-white transition-all duration-300"
+        >
+          {/* Subtle ambient holiday glow */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -left-16 top-1/2 h-48 w-48 -translate-y-1/2 rounded-full bg-[#f6c967]/12 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-1/4 top-1/2 h-52 w-52 -translate-y-1/2 rounded-full bg-wb-coral/18 blur-3xl"
+          />
 
-    <section className="wb-home-latestSection" aria-labelledby="latest-title">
-      <div className="wb-home-sectionHeading"><div><p className="wb-home-eyebrow">YOUR NEXT OPPORTUNITY</p><h2 id="latest-title">다음 프로젝트가<br />당신을 기다리고 있어요.</h2></div><Link href="/projects" className="wb-home-textLink">프로젝트 전체 보기 <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
-      <Suspense fallback={<div className="wb-home-projectGrid" aria-label="프로젝트를 불러오는 중">{[1, 2, 3].map(n => <div key={n} className="wb-home-projectSkeleton" />)}</div>}><LatestProjects /></Suspense>
-    </section>
+          <div className="relative mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-5 py-5 sm:gap-8 sm:px-8 sm:py-6">
+            {/* Responsive Copy Block */}
+            <div className="z-10 min-w-0 flex-1 space-y-1.5 sm:space-y-2">
+              <span className="inline-flex items-center rounded-full border border-[#f6c967]/40 bg-gradient-to-r from-[#d8aa54] to-[#c4923b] px-3 py-0.5 text-[10px] font-extrabold tracking-wide text-[#1f261e] shadow-xs sm:text-[11px]">
+                MERRY WORKBRIDGE · 12월 한정
+              </span>
+              <h2 className="text-lg font-extrabold leading-snug tracking-tight text-white sm:text-2xl lg:text-[28px]">
+                올겨울, 내 아이디어{" "}
+                <span className="text-[#f6c967]">첫 출시 20% 할인</span>
+              </h2>
+              <p className="text-xs font-medium text-white/75 sm:text-sm">
+                AI 기획서 무료 · 디자인·개발 듀오 릴레이
+              </p>
+            </div>
 
-    <section className="wb-home-processSection" id="how-it-works" aria-labelledby="process-title"><div className="wb-home-processInner">
-      <div className="wb-home-centerHeading"><p className="wb-home-eyebrow">LESS FRICTION. MORE POSSIBILITIES.</p><h2 id="process-title">함께 일하는 방법,<br className="wb-home-mobileBreak" /> 생각보다 간단해요.</h2><p>복잡한 과정은 줄이고, 좋은 일에 더 집중할 수 있도록.</p></div>
-      <div className="wb-home-steps">{STEPS.map(({ icon: Icon, ...step }) => <article key={step.number}><div className="wb-home-stepTop"><span>{step.number}</span><Icon size={25} strokeWidth={1.35} aria-hidden="true" /></div><h3>{step.title}</h3><p>{step.text}</p></article>)}</div>
-      <Link href="/help" className="wb-home-outlineButton">이용방법 자세히 보기 <ArrowUpRight size={15} aria-hidden="true" /></Link>
-    </div></section>
+            {/* Responsive CTA + Seamless 3D Artwork */}
+            <div className="flex shrink-0 items-center gap-4 sm:gap-6">
+              <span className="wb-btn-primary hidden px-5 py-2.5 text-xs md:inline-flex">
+                할인 받고 시작하기
+              </span>
+              <figure
+                className="relative h-24 w-28 shrink-0 overflow-hidden sm:h-32 sm:w-40 lg:h-36 lg:w-48"
+                style={{
+                  maskImage: "radial-gradient(ellipse 85% 85% at 50% 50%, black 58%, transparent 100%)",
+                  WebkitMaskImage: "radial-gradient(ellipse 85% 85% at 50% 50%, black 58%, transparent 100%)",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/images/home/holiday-banner-art.png"
+                  alt="크리스마스 3D 브릿지·노트북·선물 아트워크"
+                  width={192}
+                  height={144}
+                  decoding="async"
+                  className="h-full w-full object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                />
+              </figure>
+            </div>
+          </div>
+        </Link>
+      </section>
 
-    <section className="wb-home-connectionSection" aria-labelledby="connection-title">
-      <div className="wb-home-connectionVisual"><Image src="/images/home/collaboration.jpg" alt="전문가들이 함께 일하는 공간" fill sizes="(max-width: 800px) 100vw, 50vw" />
-        <div className="wb-home-journeyCard"><p>프로젝트의 모든 순간을 함께</p>{["나에게 맞는 파트너 발견", "조건 합의와 전자 계약", "작업 완료 보고와 완료 승인"].map((text, i) => <div key={text}><span><Check size={12} aria-hidden="true" /></span>{text}<small>0{i + 1}</small></div>)}</div>
-      </div>
-      <div className="wb-home-connectionCopy"><p className="wb-home-eyebrow">ONE BRIDGE. EVERY STEP.</p><h2 id="connection-title">시작은 아이디어로.<br />완성은 함께.</h2><p>새로운 서비스를 만들고 싶은 팀도,<br />더 큰 도전을 찾는 프리랜서도.<br />서로의 가능성을 발견하고, 다음을 만들어가세요.</p><div className="wb-home-connectionLinks"><Link href="/projects/new">프로젝트를 맡기고 싶어요 <ArrowUpRight size={18} aria-hidden="true" /></Link><Link href="/projects">함께 일하고 싶어요 <ArrowUpRight size={18} aria-hidden="true" /></Link></div></div>
-    </section>
+      {/* Live Animated Duo Relay Board (Real User Status when Logged In, Animated Preview otherwise) */}
+      <section
+        id="home-relay"
+        data-wb-reveal
+        className="mx-auto w-full max-w-6xl px-5 pb-14 pt-12 sm:pb-20 sm:pt-16"
+        aria-label="실시간 듀오 릴레이 현황"
+      >
+        <Suspense fallback={null}>
+          <HomeLiveRelay />
+        </Suspense>
+      </section>
 
-    <section className="wb-home-similarSection" aria-labelledby="similar-title"><div className="wb-home-similarIcon"><Sparkles size={26} strokeWidth={1.4} aria-hidden="true" /></div><div><p className="wb-home-eyebrow">A LITTLE INSPIRATION</p><h2 id="similar-title">막연한 아이디어도, 좋은 시작이 될 수 있어요.</h2><p>만들고 싶은 것을 적으면 비슷한 프로젝트를 찾아드려요.</p></div><form action="/projects/similar" method="get" className="wb-home-similarForm"><label><span className="sr-only">만들고 싶은 것</span><input name="text" required maxLength={500} placeholder="예: 상품을 추천하는 쇼핑몰" /></label><button type="submit" aria-label="비슷한 프로젝트 찾기"><Search size={19} aria-hidden="true" /></button></form></section>
+      {/* Radiant 3D Generative AI Promise Cards */}
+      <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pb-16 sm:pb-24" aria-label="핵심 약속">
+        <div className="grid gap-5 md:grid-cols-3">
+          {TRUST_STATS.map((stat) => (
+            <article
+              key={stat.value}
+              className="wb-card-interactive group relative overflow-hidden rounded-[28px] border border-wb-line bg-white"
+            >
+              <figure className={`relative flex h-48 items-center justify-center overflow-hidden bg-gradient-to-br ${stat.accent} p-4`}>
+                <span
+                  className={`absolute left-4 top-4 z-10 rounded-full px-3 py-1 text-[10px] font-extrabold tracking-wider shadow-xs ${stat.badgeClass}`}
+                >
+                  {stat.tag}
+                </span>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={stat.image}
+                  alt={stat.alt}
+                  width={176}
+                  height={176}
+                  loading="lazy"
+                  decoding="async"
+                  className="h-44 w-44 object-contain transition-transform duration-500 ease-out group-hover:scale-110 group-hover:-translate-y-1.5"
+                />
+              </figure>
+              <div className="p-6 sm:p-7">
+                <p className="bg-gradient-to-r from-wb-ink via-wb-ink to-wb-coral bg-clip-text text-4xl font-extrabold tracking-tight text-transparent sm:text-[42px]">
+                  {stat.value}
+                </p>
+                <p className="mt-2.5 text-sm font-medium leading-6 text-wb-muted">{stat.label}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
-    <section className="wb-home-finalCta" aria-labelledby="start-title"><div><p>LET’S BUILD WHAT’S NEXT.</p><h2 id="start-title">당신의 다음 가능성,<br />여기서 시작하세요.</h2></div><Link href="/signup">빌드업 시작하기 <ArrowUpRight size={22} aria-hidden="true" /></Link><span className="wb-home-ctaDecoration" aria-hidden="true">↗</span></section>
-  </main>;
+      {/* Mid-Page Christmas Promotional Banner */}
+      <section className="mx-auto w-full max-w-6xl px-5 pb-16 sm:pb-20" aria-label="크리스마스 프로모션 안내">
+        <ChristmasPromoBanner variant="founder" />
+      </section>
+
+      {/* Latest Recruiting Projects */}
+      <section data-wb-reveal className="mx-auto w-full max-w-6xl px-5 pb-16 sm:pb-24" aria-labelledby="latest-title">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="text-xs font-bold text-wb-coral">지금 함께 만들 팀을 찾고 있어요</p>
+            <h2 id="latest-title" className="mt-1.5 text-2xl font-bold tracking-tight text-wb-ink sm:text-3xl">
+              따끈따끈한 최신 프로젝트
+            </h2>
+          </div>
+          <Link
+            href="/projects"
+            className="wb-btn-pop inline-flex rounded-full border border-wb-line bg-white px-4 py-2 text-xs font-bold text-wb-ink hover:bg-wb-cream"
+          >
+            프로젝트 전체 보기
+          </Link>
+        </div>
+        <Suspense fallback={null}>
+          <LatestProjects />
+        </Suspense>
+      </section>
+
+      {/* Bottom Joyful Holiday Launch CTA Banner (Full-Bleed Slim) */}
+      <section data-wb-reveal className="w-full" aria-labelledby="start-title">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#233127] via-wb-forest to-[#2f2321] text-white">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-wb-coral/20 blur-3xl" />
+          <div aria-hidden="true" className="pointer-events-none absolute -bottom-10 left-1/3 h-36 w-36 rounded-full bg-[#f6c967]/15 blur-3xl" />
+          <div className="relative mx-auto flex w-full max-w-6xl flex-col items-start justify-between gap-5 px-5 py-7 sm:flex-row sm:items-center sm:py-9">
+            <div>
+              <p className="inline-flex items-center gap-1.5 text-xs font-bold text-[#f6c967]">
+                <span aria-hidden="true">✨</span>
+                Merry 빌드업 · 첫 출시, 생각보다 가까워요
+              </p>
+              <h2 id="start-title" className="mt-1.5 text-xl font-bold leading-snug tracking-tight sm:text-2xl">
+                다음에 만들자고 미뤄둔 아이디어, 올겨울 진짜 시작해 볼까요?
+              </h2>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2.5">
+              <Link
+                href="/studio"
+                className="wb-btn-primary px-5 py-3 text-xs sm:text-sm"
+              >
+                🎄 20% 할인 받고 기획서 써보기
+              </Link>
+              <Link
+                href="/partners"
+                className="wb-btn-pop inline-flex items-center justify-center rounded-full border border-white/25 bg-white/10 px-5 py-3 text-xs font-bold text-white hover:bg-white/20 sm:text-sm"
+              >
+                빌더 먼저 둘러보기
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  );
+}
+
+async function HomeActivePopup() {
+  await connection();
+  if (!isSupabaseConfigured()) return null;
+  try {
+    const supabase = await createClient();
+    const { data } = await supabase
+      .from("site_popups")
+      .select("id, title, subtitle, image_url, html_content, link_url, cta_label")
+      .eq("is_active", true)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: true })
+      .limit(3);
+    if (!data || data.length === 0) return null;
+    return <SitePopupModal popups={data as SitePopupData[]} />;
+  } catch {
+    return null;
+  }
+}
+
+async function HomeLiveRelay() {
+  await connection();
+
+  const defaultPreview: LiveRelayItem = {
+    mode: "preview",
+    badgeLabel: "AI 기획서 · 듀오 릴레이",
+    title: "기획서 초안 정리 완료 · 바통 터치 미리보기",
+    budgetLabel: "예상 예산 380만원",
+    durationLabel: "예상 기간 3주",
+    activeStageIndex: 1,
+    progressPercent: 55,
+    href: "/studio",
+    ctaLabel: "내 아이디어로 시작하기",
+    statusNote: "단계를 눌러 듀오 릴레이 흐름을 미리 체험해 보세요.",
+  };
+
+  if (!isSupabaseConfigured()) {
+    return <LiveRelayBanner item={defaultPreview} />;
+  }
+
+  try {
+    const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+      return <LiveRelayBanner item={defaultPreview} />;
+    }
+
+    // 1. Check signed-in user's most recent active project (as client)
+    const { data: myProject } = await supabase
+      .from("projects")
+      .select("id, title, status, budget, monthly_amount, project_type, launch_pack")
+      .eq("client_id", user.id)
+      .in("status", ["recruiting", "in_progress"])
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (myProject) {
+      const inProgress = myProject.status === "in_progress";
+      const amount = myProject.project_type === "term" ? myProject.monthly_amount ?? 0 : myProject.budget ?? 0;
+      const weeks =
+        myProject.launch_pack === "landing_1w"
+          ? 1
+          : myProject.launch_pack === "app_launch_4w"
+            ? 4
+            : 3;
+      const liveItem: LiveRelayItem = {
+        mode: "live",
+        badgeLabel: "내 진행 중 프로젝트 · 듀오 릴레이",
+        title: myProject.title,
+        budgetLabel: `예산 ${money(Number(amount))}`,
+        durationLabel: `예상 기간 ${weeks}주`,
+        activeStageIndex: inProgress ? 3 : 1,
+        progressPercent: inProgress ? 82 : 45,
+        href: `/projects/${myProject.id}`,
+        ctaLabel: "내 프로젝트 바로 보기",
+        statusNote: inProgress
+          ? "계약이 체결되어 빌더와 릴레이가 활발히 진행 중이에요."
+          : "지원 중인 빌더를 확인하고 바통을 넘길 준비를 해 보세요.",
+      };
+      return <LiveRelayBanner item={liveItem} />;
+    }
+
+    // 2. Check signed-in user's most recent AI blueprint
+    const { data: myBlueprint } = await supabase
+      .from("project_blueprints")
+      .select("id, title, total_amount, estimated_days")
+      .eq("author_id", user.id)
+      .is("deleted_at", null)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
+    if (myBlueprint) {
+      const days = myBlueprint.estimated_days ?? 21;
+      const liveItem: LiveRelayItem = {
+        mode: "live",
+        badgeLabel: "내 AI 기획서 · 듀오 릴레이",
+        title: `${myBlueprint.title} · 기획서 정리 완료`,
+        budgetLabel: `예상 예산 ${money(Number(myBlueprint.total_amount ?? 0))}`,
+        durationLabel: `예상 기간 ${Math.max(1, Math.round(days / 7))}주`,
+        activeStageIndex: 0,
+        progressPercent: 25,
+        href: `/studio/${myBlueprint.id}`,
+        ctaLabel: "기획서 이어서 발주하기",
+        statusNote: "AI 기획서가 준비됐어요! 이제 디자인·개발 빌더에게 바통을 넘겨 보세요.",
+      };
+      return <LiveRelayBanner item={liveItem} />;
+    }
+  } catch {
+    /* Fall back gracefully to preview */
+  }
+
+  return <LiveRelayBanner item={defaultPreview} />;
 }
 
 async function LatestProjects() {
   await connection();
   let result: { items: Project[] } | null = null;
-  try { result = await searchProjects(LATEST, 3); } catch { /* Keep the landing usable when the project service is unavailable. */ }
-  if (!result) return <div className="wb-home-emptyState" role="status"><p>지금은 프로젝트를 불러오지 못했어요.</p><Link href="/projects">프로젝트 목록에서 다시 확인하기 <ArrowRight size={16} aria-hidden="true" /></Link></div>;
+  try {
+    result = await searchProjects(LATEST, 12);
+  } catch {
+    /* Keep home usable when project query fails */
+  }
+  if (!result) {
+    return (
+      <div className="wb-surface p-8 text-center" role="status">
+        <p className="text-sm text-wb-muted">잠시 프로젝트 목록을 불러오지 못했어요.</p>
+        <Link href="/projects" className="wb-btn-primary mt-4 px-5 py-2.5 text-xs">
+          프로젝트 목록에서 확인하기
+        </Link>
+      </div>
+    );
+  }
   const { items } = result;
-  return <>
-    {!isSupabaseConfigured() && <p className="wb-home-previewNote">미리보기용 프로젝트입니다. 서비스 연결 후 실제 모집 정보를 보여드려요.</p>}
-    {items.length ? <div className="wb-home-projectGrid">{items.map(project => <HomeProjectCard key={project.id} project={project} />)}</div> : <div className="wb-home-emptyState"><Search size={26} aria-hidden="true" /><h3>새로운 프로젝트를 준비하고 있어요.</h3><p>먼저 프로젝트를 등록하고 함께할 파트너를 만나보세요.</p><Link href="/projects/new">프로젝트 등록하기 <ArrowRight size={16} aria-hidden="true" /></Link></div>}
-  </>;
+  if (!items.length) {
+    return (
+      <div className="wb-surface p-10 text-center">
+        <h3 className="text-lg font-bold text-wb-ink">아직 첫 프로젝트가 없네요!</h3>
+        <p className="mt-2 text-sm text-wb-muted">
+          거창한 계획이 없어도 괜찮아요. 지금 떠오른 생각부터 가볍게 꺼내 볼까요?
+        </p>
+        <Link
+          href="/studio"
+          className="wb-btn-primary mt-5 px-6 py-3 text-xs"
+        >
+          첫 아이디어 정리하러 가기
+        </Link>
+      </div>
+    );
+  }
+  return (
+    <>
+      {!isSupabaseConfigured() && (
+        <p className="mb-4 text-xs text-wb-muted">미리보기용 프로젝트입니다. 서비스 연결 후 실제 모집 정보를 보여드려요.</p>
+      )}
+      <div className="grid gap-5 md:grid-cols-3">
+        {items.slice(0, 3).map((project) => (
+          <HomeProjectCard key={project.id} project={project} />
+        ))}
+      </div>
+      {items.length > 3 && <ProjectPortfolioMarquee projects={items} />}
+    </>
+  );
 }
+
 function HomeProjectCard({ project }: { project: Project }) {
   const term = project.project_type === "term";
-  return <Link href={`/projects/${project.id}`} className="wb-home-projectCard">
-    <div className="wb-home-projectTop"><span className="wb-home-status"><span />모집 중</span><span>{term ? "기간제" : "외주"} · {project.category}</span></div>
-    <h3>{project.title}</h3><p className="wb-home-projectDescription">{project.description}</p>
-    <div className="wb-home-projectSkills">{project.skills.slice(0, 3).map(skill => <span key={skill}>{skill}</span>)}{project.skills.length > 3 && <span>+{project.skills.length - 3}</span>}</div>
-    <div className="wb-home-projectBottom"><div><span>{term ? "월 금액" : "프로젝트 예산"}</span><strong>{money(term ? project.monthly_amount ?? 0 : project.budget)}{term && <small> / 월</small>}</strong></div><span className="wb-home-projectArrow"><ArrowUpRight size={21} aria-hidden="true" /></span></div>
-    <div className="wb-home-projectMeta"><span>{remainingText(project.recruit_end_at)}</span><span>지원자 {project.applicant_count}명</span></div>
-  </Link>;
+  return (
+    <article className="wb-card-interactive flex flex-col justify-between">
+      <Link href={`/projects/${project.id}`} className="flex flex-1 flex-col justify-between p-6">
+        <div>
+          <header className="flex items-center justify-between gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fff4f1] px-2.5 py-0.5 font-bold text-wb-coral">
+              <span className="relative inline-flex h-2 w-2 items-center justify-center" aria-hidden="true">
+                <span className="wb-pulse-ring absolute inline-flex h-full w-full rounded-full bg-wb-coral/60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-wb-coral" />
+              </span>
+              모집 중
+            </span>
+            <span className="text-wb-muted">
+              {term ? "기간제" : "외주"} · {project.category}
+            </span>
+          </header>
+          <h3 className="mt-3 line-clamp-2 text-base font-bold leading-snug text-wb-ink">{project.title}</h3>
+          <p className="mt-2 line-clamp-2 text-xs leading-5 text-wb-muted">{project.description}</p>
+          {project.skills.length > 0 && (
+            <ul className="mt-3.5 flex flex-wrap gap-1.5" aria-label="필요 기술">
+              {project.skills.slice(0, 3).map((skill) => (
+                <li key={skill} className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-medium text-wb-ink">
+                  {skill}
+                </li>
+              ))}
+              {project.skills.length > 3 && (
+                <li className="rounded-full bg-wb-cream px-2.5 py-0.5 text-[11px] font-medium text-wb-muted">
+                  +{project.skills.length - 3}
+                </li>
+              )}
+            </ul>
+          )}
+        </div>
+
+        <footer className="mt-5 border-t border-wb-line pt-4">
+          <div className="flex items-end justify-between gap-2">
+            <div>
+              <span className="block text-[11px] text-wb-muted">{term ? "월 금액" : "프로젝트 예산"}</span>
+              <strong className="text-base font-extrabold text-wb-ink">
+                {money(term ? project.monthly_amount ?? 0 : project.budget)}
+                {term && <small className="font-semibold text-wb-muted"> / 월</small>}
+              </strong>
+            </div>
+            <span className="rounded-full bg-wb-cream px-3 py-1 text-[11px] font-semibold text-wb-ink">
+              살펴보기
+            </span>
+          </div>
+          <div className="mt-2.5 flex items-center justify-between text-[11px] text-wb-muted">
+            <span className="font-semibold text-wb-coral">{remainingText(project.recruit_end_at)}</span>
+            <span>지원자 {project.applicant_count}명</span>
+          </div>
+        </footer>
+      </Link>
+    </article>
+  );
 }

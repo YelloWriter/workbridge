@@ -8,7 +8,7 @@ import { Section, Notice, SetupNotice } from "@/components/applications/section"
 import { ApplyForm } from "@/components/applications/apply-form";
 
 export default function ApplyPage(props: { params: Promise<{ id: string }> }) {
-  return <Suspense fallback={<Section title="프로젝트 지원" description="프로젝트를 확인하고 있습니다."><Notice>불러오는 중…</Notice></Section>}><ApplyContent {...props} /></Suspense>;
+  return <Suspense fallback={null}><ApplyContent {...props} /></Suspense>;
 }
 async function ApplyContent({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,7 +16,7 @@ async function ApplyContent({ params }: { params: Promise<{ id: string }> }) {
   if (!isSupabaseConfigured()) return <Section title="프로젝트 지원" description="경험과 제안을 전해 주세요."><SetupNotice /></Section>;
   const path = `/projects/${id}/apply`;
   const { supabase, user, profile, now } = await requireMember(path);
-  if (profile.role !== "freelancer") return <Section title="프로젝트 지원" description="프리랜서 전용 메뉴입니다."><Notice>프리랜서 계정으로 이용해 주세요.</Notice></Section>;
+  if (profile.role !== "freelancer") return <Section title="프로젝트 지원" description="빌더 전용 메뉴입니다."><Notice>빌더 계정으로 이용해 주세요.</Notice></Section>;
   if (freelancerProfileMissing(profile).length > 0) redirect(`/me/profile?next=${encodeURIComponent(path)}`);
   const [{ data: project, error }, { data: existing, error: applicationError }] = await Promise.all([
     supabase.from("projects").select("id,title,status,client_id,recruit_start_at,recruit_end_at").eq("id", id).is("deleted_at", null).maybeSingle(),

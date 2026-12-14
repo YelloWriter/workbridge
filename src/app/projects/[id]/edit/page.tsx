@@ -11,7 +11,7 @@ import { deleteProject, updateProject } from "@/app/projects/actions";
 export default function EditProjectPage({ params }: { params: Promise<{ id: string }> }) {
   return (
     <PageShell title="프로젝트 수정" description="내가 등록한 프로젝트만 고칠 수 있어요.">
-      <Suspense fallback={<Notice>불러오고 있어요…</Notice>}>
+      <Suspense fallback={null}>
         <EditProjectContent params={params} />
       </Suspense>
     </PageShell>
@@ -28,7 +28,7 @@ async function EditProjectContent({ params }: { params: Promise<{ id: string }> 
   if (!preview) {
     const viewer = await getViewer();
     if (!viewer.id) redirect(`/login?next=${encodeURIComponent(next)}`);
-    if (viewer.role !== "client") return <Notice>프로젝트 수정은 의뢰인 계정에서 할 수 있어요.</Notice>;
+    if (viewer.role !== "client") return <Notice>프로젝트 수정은 창업가 계정에서 할 수 있어요.</Notice>;
   }
   const project = await getProject(id);
   if (!project) notFound();

@@ -1,6 +1,6 @@
 export const statusLabels = { pending: "검토중", accepted: "수락", rejected: "거절" } as const;
 export const reasonLabels = {
-  manual: "의뢰인이 직접 거절했습니다.",
+  manual: "창업가가 직접 거절했습니다.",
   auto: "다른 지원자가 선정되었습니다.",
   closed: "프로젝트 모집이 마감되었습니다.",
   negotiation_failed: "금액 합의가 성사되지 않았습니다.",
@@ -26,8 +26,8 @@ export function dateTime(value: string) {
 export function rpcError(message: string) {
   const errors: Record<string, string> = {
     AUTH_REQUIRED: "로그인한 후 다시 시도해 주세요.",
-    FREELANCER_REQUIRED: "프리랜서 계정으로 지원할 수 있습니다.",
-    OWNER_REQUIRED: "이 프로젝트를 등록한 의뢰인만 처리할 수 있습니다.",
+    FREELANCER_REQUIRED: "빌더 계정으로 지원할 수 있습니다.",
+    OWNER_REQUIRED: "이 프로젝트를 등록한 창업가만 처리할 수 있습니다.",
     PROJECT_NOT_FOUND: "프로젝트를 찾을 수 없습니다.",
     APPLICATION_NOT_FOUND: "지원서를 찾을 수 없습니다.",
     PROFILE_INCOMPLETE: "지원하려면 먼저 내 프로필을 완성해 주세요.",

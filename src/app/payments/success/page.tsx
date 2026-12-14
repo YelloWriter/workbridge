@@ -3,7 +3,7 @@ import { PaymentSuccessResult } from "./result";
 
 export default function SuccessPage({ searchParams }: { searchParams: Promise<{ paymentKey?: string; orderId?: string; amount?: string }> }) {
   return (
-    <Suspense fallback={<p className="p-8 text-center">결제 결과를 확인하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <SuccessContent searchParams={searchParams} />
     </Suspense>
   );

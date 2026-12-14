@@ -9,7 +9,7 @@ import { TABLE_HINT } from "./view";
 
 export default function AdminHomePage() {
   return (
-    <Suspense fallback={<p className="wb-admin-wait">관리 목록을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <AdminHome />
     </Suspense>
   );
@@ -26,9 +26,17 @@ async function AdminHome() {
     <main className="wb-admin-page">
       <p className="wb-admin-kicker">빌드업</p>
       <h1>관리</h1>
-      <p className="wb-admin-lede">
-        회원, 프로젝트, 지원, 계약, 결제를 나누어 보여 줍니다. 한 목록은 최근 50건까지이고, 지운 항목은 흐리게 남습니다. 비밀번호와 비밀 키는 여기 없습니다.
-      </p>
+      <section className="wb-admin-section" aria-label="마케팅 · 팝업">
+        <h2>마케팅 · 팝업</h2>
+        <ul className="wb-admin-grid">
+          <li>
+            <Link href="/admin/popups" className="wb-admin-card">
+              <span className="wb-admin-card-label">메인 팝업 관리</span>
+              <span className="wb-admin-card-hint">메인 페이지 이벤트·프로모션 팝업 등록 및 게시 ON/OFF</span>
+            </Link>
+          </li>
+        </ul>
+      </section>
       {groups.map((group) => (
         <section key={group} className="wb-admin-section" aria-label={group}>
           <h2>{group}</h2>

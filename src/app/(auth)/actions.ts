@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { serviceClient } from "@/lib/admin";
 import { isSupabaseConfigured, pathAfterLogin, safeNext } from "@/lib/supabase/profile";
 import { authSiteOrigin } from "@/lib/supabase/site-url";
 
@@ -21,32 +22,53 @@ async function siteUrl() {
   });
 }
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 function signupMessage(raw: string) {
   const text = raw.toLowerCase();
-  if (text.includes("already")) {
+  if (text.includes("already") || text.includes("registered") || text.includes("exists") || text.includes("duplicate")) {
     return "이미 가입된 이메일입니다. 로그인해 주세요. 구글로 먼저 가입했다면 구글로 로그인해 주세요.";
   }
   if (text.includes("rate limit")) {
-    return "가입 메일을 너무 자주 요청했습니다. 잠시 뒤 다시 시도해 주세요.";
+    return "가입 요청이 잠시 많습니다. 잠시 뒤 다시 시도해 주세요.";
   }
-  if (text.includes("invalid")) return "사용할 수 없는 이메일입니다. 받을 수 있는 메일 주소를 적어 주세요.";
   if (text.includes("password")) return "비밀번호는 8자 이상이어야 합니다.";
-  return "회원가입에 실패했습니다. 입력한 내용을 다시 확인해 주세요.";
+  if (text.includes("email") && text.includes("invalid")) {
+    return "이메일 형식을 다시 확인해 주세요. (예: name@gmail.com)";
+  }
+  return "회원가입 처리 중 오류가 발생했습니다. 잠시 뒤 다시 시도해 주세요.";
 }
 
 export async function signUp(_state: AuthState, formData: FormData): Promise<AuthState> {
   if (!isSupabaseConfigured()) return { message: "Supabase 연결 정보가 아직 없습니다." };
 
-  const email = String(formData.get("email") ?? "").trim();
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
   const confirm = String(formData.get("confirm") ?? "");
   const next = safeNext(String(formData.get("next") ?? ""));
 
-  if (!email.includes("@")) return { message: "이메일 형식을 확인해 주세요." };
+  if (!EMAIL_PATTERN.test(email)) return { message: "올바른 이메일 형식을 입력해 주세요." };
   if (password.length < 8) return { message: "비밀번호는 8자 이상이어야 합니다." };
   if (password !== confirm) return { message: "비밀번호 확인이 비밀번호와 다릅니다." };
 
   const supabase = await createClient();
+  const admin = serviceClient();
+
+  if (admin) {
+    const { error: createError } = await admin.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: true,
+    });
+    if (createError) return { message: signupMessage(createError.message) };
+
+    const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+    if (signInError) {
+      return { message: "가입은 완료되었지만 자동 로그인에 실패했습니다. 로그인 화면에서 다시 시도해 주세요." };
+    }
+    redirect(await pathAfterLogin(supabase, next));
+  }
+
   const origin = await siteUrl();
   const { data, error } = await supabase.auth.signUp({
     email,

@@ -5,7 +5,7 @@ import { markPaymentFailed } from "@/app/payments/actions";
 
 export default function FailPage({ searchParams }: { searchParams: Promise<{ orderId?: string; code?: string; saved?: string }> }) {
   return (
-    <Suspense fallback={<p className="p-8 text-center">결제 실패를 기록하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <FailContent searchParams={searchParams} />
     </Suspense>
   );
