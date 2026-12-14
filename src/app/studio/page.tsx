@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 import { StudioForm } from "@/components/studio/studio-form";
+import { StudioIntroduction } from "@/components/studio/studio-introduction";
 import { LAUNCH_PACK_LABELS, type LaunchPack } from "@/components/studio/blueprint-schema";
 
 export const maxDuration = 60;
@@ -28,20 +29,21 @@ export default function StudioPage({
 }) {
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-10 sm:py-16">
-      <header className="mb-8 rounded-3xl border border-wb-line bg-wb-cream px-6 py-8 sm:px-10 sm:py-10">
-        <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-3.5 py-1 text-xs font-semibold text-wb-coral border border-wb-line">
-          빌드업 · AI 런칭 스튜디오
-        </p>
-        <h1 className="mt-4 text-3xl font-bold tracking-tight text-wb-ink sm:text-4xl">
-          어떻게 시작할지 막막해도 괜찮아요.
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-6 text-wb-muted sm:text-base">
-          머릿속에 떠오른 대로 편하게 적어 주세요. 빌더들이 바로 알아듣는 기획서와 적정 예산, 화면 구상까지 보기 좋게 다듬어 놓을게요.
-        </p>
-      </header>
-      <Suspense fallback={null}>
-        <StudioContent searchParams={searchParams} />
-      </Suspense>
+      <StudioIntroduction />
+      <section id="studio-start" aria-labelledby="studio-start-title" tabIndex={-1} className="scroll-mt-40">
+        <div className="mb-6 max-w-2xl">
+          <p className="text-xs font-bold tracking-widest text-wb-coral">START YOUR IDEA</p>
+          <h2 id="studio-start-title" className="mt-3 text-2xl font-bold tracking-tight text-wb-ink sm:text-3xl">
+            이제, 내 아이디어로 시작해 볼까요?
+          </h2>
+          <p className="mt-3 text-sm leading-6 text-wb-muted">
+            아이디어를 적고, 사용할 기기와 런칭 팩을 선택하면 준비 끝이에요. AI가 정리한 기획서를 확인한 뒤 프로젝트 진행을 결정해 주세요.
+          </p>
+        </div>
+        <Suspense fallback={<p className="rounded-2xl border border-wb-line p-6 text-sm text-wb-muted" role="status">아이디어 입력란을 준비하고 있어요…</p>}>
+          <StudioContent searchParams={searchParams} />
+        </Suspense>
+      </section>
     </main>
   );
 }
