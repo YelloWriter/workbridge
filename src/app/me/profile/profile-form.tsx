@@ -17,7 +17,7 @@ export function ProfileForm({
 }) {
   const [state, formAction] = useActionState(updateProfile, null as ProfileState);
   const [pending, startTransition] = useTransition();
-  const [role, setRole] = useState<UserRole>(profile.role ?? "client");
+  const role: UserRole = profile.role ?? "client";
   const applying = role === "freelancer" && isApplicationReturnPath(next);
   const [uploadError, setUploadError] = useState("");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
@@ -121,23 +121,18 @@ export function ProfileForm({
         </div>
       </div>
 
-      <fieldset className="space-y-2">
-        <legend className="text-sm font-medium text-slate-800">역할</legend>
-        <div className="flex gap-4">
-          {ROLES.map((item) => (
-            <label key={item.value} className="flex items-center gap-2 text-sm">
-              <input
-                type="radio"
-                name="role"
-                value={item.value}
-                checked={role === item.value}
-                onChange={() => setRole(item.value)}
-              />
-              {item.label}
-            </label>
-          ))}
+      <div className="rounded-2xl border border-wb-line bg-wb-cream/50 px-4 py-3.5">
+        <input type="hidden" name="role" value={role} />
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-wb-muted">가입 역할</span>
+            <span className="rounded-full bg-wb-forest px-3 py-0.5 text-xs font-bold text-white">
+              {ROLES.find((item) => item.value === role)?.label ?? (role === "freelancer" ? "빌더" : "창업가")}
+            </span>
+          </div>
+          <span className="text-[11px] text-wb-muted">처음 가입한 역할은 변경할 수 없습니다.</span>
         </div>
-      </fieldset>
+      </div>
       <Field label="이름" name="name" required defaultValue={profile.name ?? ""} maxLength={40} />
       <label className="block text-sm font-medium text-slate-800">
         소개
@@ -183,7 +178,14 @@ export function ProfileForm({
             </div>
           </fieldset>
           <Field label="경력 연수" name="career_years" required={applying} defaultValue={profile.career_years?.toString() ?? ""} inputMode="numeric" />
-          <Field label="시간당 금액 (원)" name="hourly_rate" required={applying} defaultValue={profile.hourly_rate?.toString() ?? ""} inputMode="numeric" />
+          <Field
+            label="시간당 금액 (원)"
+            name="hourly_rate"
+            required={applying}
+            defaultValue={profile.hourly_rate != null ? profile.hourly_rate.toLocaleString("ko-KR") : ""}
+            inputMode="numeric"
+            formatComma
+          />
           <Field label="포트폴리오 주소 (선택)" name="portfolio_url" defaultValue={profile.portfolio_url ?? ""} placeholder="https://" />
         </>
       )}
@@ -210,6 +212,7 @@ function Field({
   maxLength,
   placeholder,
   inputMode,
+  formatComma,
 }: {
   label: string;
   name: string;
@@ -218,19 +221,37 @@ function Field({
   maxLength?: number;
   placeholder?: string;
   inputMode?: "numeric";
+  formatComma?: boolean;
 }) {
+  const [val, setVal] = useState(defaultValue);
   return (
     <label className="block text-sm font-medium text-slate-800">
       {label}
-      <input
-        name={name}
-        required={required}
-        defaultValue={defaultValue}
-        maxLength={maxLength}
-        placeholder={placeholder}
-        inputMode={inputMode}
-        className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
-      />
+      {formatComma ? (
+        <input
+          name={name}
+          required={required}
+          value={val}
+          onChange={(e) => {
+            const digits = e.target.value.replace(/[^\d]/g, "");
+            setVal(digits ? Number(digits).toLocaleString("ko-KR") : "");
+          }}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          inputMode={inputMode}
+          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+        />
+      ) : (
+        <input
+          name={name}
+          required={required}
+          defaultValue={defaultValue}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          inputMode={inputMode}
+          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2"
+        />
+      )}
     </label>
   );
 }

@@ -63,10 +63,9 @@ export function blankToNull(value: FormDataEntryValue | null) {
 }
 
 
-/** Explicit return paths win; freelancers otherwise start with project discovery. */
-export function pathForRole(role: string | null | undefined, next: string) {
-  const path = safeNext(next);
-  return role === "freelancer" && path === "/" ? "/projects" : path;
+/** Both founders (client) and builders (freelancer) return to Home ("/") unless an explicit next path is requested. */
+export function pathForRole(_role: string | null | undefined, next: string) {
+  return safeNext(next, "/");
 }
 
 export function isApplicationReturnPath(path: string) {

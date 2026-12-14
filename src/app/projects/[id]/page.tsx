@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
@@ -21,6 +22,70 @@ import {
   type LaunchPack,
   type PackStage,
 } from "@/components/studio/blueprint-schema";
+
+function pickProjectOgImage(title: string, category: string): string {
+  const text = `${title} ${category}`;
+  if (/반려|강아지|펫|파충류|동물/i.test(text)) return "/images/portfolio/pf-pet-app.png";
+  if (/커피|쇼핑몰|커머스|구독|분양/i.test(text)) return "/images/portfolio/pf-coffee-commerce.png";
+  if (/AI|데이터|대시보드|챗봇/i.test(text)) return "/images/portfolio/pf-ai-dashboard.png";
+  if (/앱|Flutter|iOS|Android/i.test(text)) return "/images/portfolio/pf-pet-app.png";
+  if (/디자인|브랜딩/i.test(text)) return "/images/portfolio/pf-design-kit.png";
+  if (/기획|SaaS/i.test(text)) return "/images/portfolio/pf-saas-plan.png";
+  return "/images/home/hero-poster.jpg";
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}): Promise<Metadata> {
+  const { id } = await params;
+  if (!uuidPattern.test(id)) {
+    return { title: "프로젝트 상세" };
+  }
+  const project = await getProject(id).catch(() => null);
+  if (!project) {
+    return { title: "프로젝트를 찾을 수 없습니다" };
+  }
+
+  const budgetLabel =
+    project.project_type === "term"
+      ? `월 ${money(project.monthly_amount ?? 0)}`
+      : money(project.budget);
+  const rawDesc = project.description.replace(/\s+/g, " ").trim();
+  const description = `${project.category} · 예산 ${budgetLabel} — ${rawDesc.slice(0, 120)}`;
+  const ogImage = pickProjectOgImage(project.title, project.category);
+
+  return {
+    title: project.title,
+    description,
+    alternates: {
+      canonical: `/projects/${project.id}`,
+    },
+    openGraph: {
+      title: `${project.title} | WorkBridge`,
+      description,
+      url: `/projects/${project.id}`,
+      type: "article",
+      locale: "ko_KR",
+      siteName: "WorkBridge",
+      images: [
+        {
+          url: ogImage,
+          width: 1200,
+          height: 630,
+          alt: project.title,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${project.title} | WorkBridge`,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 export default function ProjectDetailPage({ params }: { params: Promise<{ id: string }> }) {
   return (
@@ -66,8 +131,30 @@ async function ProjectDetail({ params }: { params: Promise<{ id: string }> }) {
     }
   }
 
+  const projectJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: project.title,
+    description: project.description.slice(0, 200),
+    serviceType: project.category,
+    provider: {
+      "@type": "Organization",
+      name: "WorkBridge",
+      url: "https://workbridge-theta-one.vercel.app",
+    },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "KRW",
+      price: project.project_type === "term" ? project.monthly_amount ?? 0 : project.budget,
+    },
+  };
+
   return (
     <main className="mx-auto w-full max-w-5xl px-5 py-10 sm:py-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
+      />
       {!isSupabaseConfigured() && <PreviewNotice />}
       <nav aria-label="경로" className="mb-6 text-sm text-slate-600"><Link href="/projects" className="hover:underline">← 프로젝트 찾기</Link></nav>
 
@@ -191,8 +278,14 @@ function ViewerButtons({ project, viewer, bookmarked }: { project: Project; view
       <>
         {open ? <Link href={`${next}/apply`} className={`${buttonClass} w-full`}>지원하기</Link>
           : <span className={`${subButtonClass} w-full cursor-not-allowed opacity-60`}>모집이 끝났어요</span>}
-        <ActionButton action={toggleBookmark.bind(null, project.id, !bookmarked)} ariaPressed={bookmarked}
-          label={bookmarked ? "★ 북마크 해제" : "☆ 북마크"} pendingLabel="저장하고 있어요…" className={`${subButtonClass} w-full`} />
+        <ActionButton
+          action={toggleBookmark.bind(null, project.id, !bookmarked)}
+          ariaPressed={bookmarked}
+          label={bookmarked ? "★ 북마크 해제" : "☆ 북마크"}
+          optimisticLabel={bookmarked ? "☆ 북마크" : "★ 북마크 해제"}
+          optimisticPressed={!bookmarked}
+          className={`${subButtonClass} w-full`}
+        />
       </>
     );
   }

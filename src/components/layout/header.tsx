@@ -18,30 +18,53 @@ import {
 import "./shell.css";
 
 type HeaderRole = UserRole | "admin";
-type SessionState = { status: "out" } | { status: "in"; role: HeaderRole | null };
+export type HeaderSessionState = { status: "out" } | { status: "in"; role: HeaderRole | null };
 const GUIDE = [
   { href: "/help", label: "이용방법" }, { href: "/pricing", label: "요금표" },
   { href: "/reviews", label: "이용후기" }, { href: "/support", label: "고객센터" },
 ];
 
-export function Header() {
+type HeaderProps = {
+  initialSession?: HeaderSessionState;
+  initialHighlights?: Record<NavMenuKey, NavHighlightItem>;
+};
+
+export function Header({ initialSession, initialHighlights }: HeaderProps) {
   const pathname = usePathname();
-  return pathname === "/" ? null : <SiteHeader />;
+  return pathname === "/" ? null : (
+    <SiteHeader initialSession={initialSession} initialHighlights={initialHighlights} />
+  );
 }
 
-export function HeroHeader() {
-  return <SiteHeader hero />;
+export function HeroHeader({ initialSession, initialHighlights }: HeaderProps) {
+  return <SiteHeader hero initialSession={initialSession} initialHighlights={initialHighlights} />;
 }
 
-function SiteHeader({ hero = false }: { hero?: boolean }) {
+function SiteHeader({
+  hero = false,
+  initialSession,
+  initialHighlights,
+}: {
+  hero?: boolean;
+  initialSession?: HeaderSessionState;
+  initialHighlights?: Record<NavMenuKey, NavHighlightItem>;
+}) {
   const pathname = usePathname();
-  const [session, setSession] = useState<SessionState>({ status: "out" });
-  const [highlights, setHighlights] = useState<Record<NavMenuKey, NavHighlightItem>>(() =>
-    toNavHighlightMap()
+  const [session, setSession] = useState<HeaderSessionState>(initialSession ?? { status: "out" });
+  const [highlights, setHighlights] = useState<Record<NavMenuKey, NavHighlightItem>>(
+    () => initialHighlights ?? toNavHighlightMap()
   );
   const [openPath, setOpenPath] = useState<string | null>(null);
   const open = openPath === pathname;
   const closeMenu = () => setOpenPath(null);
+
+  useEffect(() => {
+    if (initialSession) setSession(initialSession);
+  }, [initialSession]);
+
+  useEffect(() => {
+    if (initialHighlights) setHighlights(initialHighlights);
+  }, [initialHighlights]);
 
   useEffect(() => {
     if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return;
