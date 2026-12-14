@@ -12,7 +12,7 @@ const GROUPS = [
     { href: "/projects", label: "프로젝트 찾기" }, { href: "/me/applications", label: "내 지원 현황" },
     { href: "/me/requests", label: "받은 지원 요청" },
   ] },
-  { title: "WorkBridge", links: [
+  { title: "빌드업", links: [
     { href: "/help", label: "이용방법" }, { href: "/pricing", label: "요금표" },
     { href: "/reviews", label: "이용후기" }, { href: "/support", label: "고객센터" },
   ] },
@@ -34,7 +34,7 @@ export function Footer() {
         </nav>
       </div>
       <div className="wb-shell-footerBottom">
-        <p>© WorkBridge. Built for better connections.</p>
+        <p>© 빌드업. Built for better connections.</p>
         <div><span>외주 매칭 플랫폼 프로젝트</span><Link href="/forgot-password">비밀번호 찾기</Link></div>
       </div>
     </div>

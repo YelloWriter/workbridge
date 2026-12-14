@@ -6,7 +6,7 @@ import { AccountForms } from "@/app/me/account/account-forms";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 
-export const metadata: Metadata = { title: "계정 · WorkBridge" };
+export const metadata: Metadata = { title: "계정 · 빌드업" };
 
 export default function AccountPage() {
   return (

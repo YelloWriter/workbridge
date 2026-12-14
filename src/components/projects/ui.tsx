@@ -17,7 +17,7 @@ export function PageShell({ title, description, actions, children }: { title: st
     <main className="mx-auto w-full max-w-5xl px-5 py-10 sm:py-14">
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="mb-2 text-sm font-semibold text-teal-700">WorkBridge</p>
+          <p className="mb-2 text-sm font-semibold text-teal-700">빌드업</p>
           <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
           {description && <p className="mt-3 text-slate-600">{description}</p>}
         </div>

@@ -10,7 +10,7 @@ export function Section({ title, description, role = "freelancer", children }: {
         <><Link href="/projects">프로젝트 찾기</Link><Link href="/me/applications">내 지원 현황</Link><Link href="/notifications">알림</Link></>
       )}
     </nav>
-    <p className="mb-2 text-sm font-semibold text-teal-700">WorkBridge</p>
+    <p className="mb-2 text-sm font-semibold text-teal-700">빌드업</p>
     <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
     <p className="mt-3 mb-8 text-slate-600">{description}</p>
     {children}

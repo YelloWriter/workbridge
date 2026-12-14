@@ -16,7 +16,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "WorkBridge",
+  title: "빌드업",
   description: "의뢰인과 프리랜서를 연결하는 외주 매칭",
 };
 

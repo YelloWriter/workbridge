@@ -6,7 +6,7 @@ import { AdminNav } from "./nav";
 import "./admin.css";
 
 export const metadata: Metadata = {
-  title: "관리 · WorkBridge",
+  title: "관리 · 빌드업",
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

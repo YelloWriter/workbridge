@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
-export const metadata: Metadata = { title: "요금표 · WorkBridge" };
+export const metadata: Metadata = { title: "요금표 · 빌드업" };
 
 export default function PricingPage() {
   return (
