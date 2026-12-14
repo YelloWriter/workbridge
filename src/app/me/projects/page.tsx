@@ -17,7 +17,7 @@ export default function MyProjectsPage() {
       description="내가 등록한 프로젝트와 거래 단계를 한눈에 확인해요."
       actions={<Link href="/projects/new" className={buttonClass}>프로젝트 등록</Link>}
     >
-      <Suspense fallback={<Notice>불러오고 있어요…</Notice>}>
+      <Suspense fallback={null}>
         <MyProjects />
       </Suspense>
     </PageShell>
@@ -32,7 +32,7 @@ async function MyProjects() {
     const viewer = await getViewer();
     if (!viewer.id) redirect("/login?next=%2Fme%2Fprojects");
     if (!viewer.role) redirect("/onboarding/role?next=%2Fme%2Fprojects");
-    if (viewer.role !== "client") return <Notice>내 프로젝트는 의뢰인 계정에서 볼 수 있어요. 프리랜서는 <Link href="/me/applications" className="underline">내 지원 현황</Link>을 이용해 주세요.</Notice>;
+    if (viewer.role !== "client") return <Notice>내 프로젝트는 창업가 계정에서 볼 수 있어요. 빌더는 <Link href="/me/applications" className="underline">내 지원 현황</Link>을 이용해 주세요.</Notice>;
     userId = viewer.id;
   }
 
@@ -61,7 +61,20 @@ async function MyProjects() {
     <>
       {preview && <PreviewNotice />}
       {projects.length === 0 ? (
-        <Notice>아직 등록한 프로젝트가 없어요. <Link href="/projects/new" className="underline">첫 프로젝트 등록하기</Link></Notice>
+        <div className="wb-surface p-8 text-center">
+          <p className="text-base font-bold text-wb-ink">아직 첫 프로젝트가 없네요!</p>
+          <p className="mt-1.5 text-sm text-wb-muted">
+            거창한 계획이 없어도 괜찮아요. 지금 떠오른 생각부터 가볍게 꺼내 볼까요?
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <Link href="/studio" className="rounded-full bg-wb-coral px-5 py-2.5 text-xs font-bold text-white hover:bg-wb-coral-hover">
+              첫 아이디어 정리하러 가기
+            </Link>
+            <Link href="/projects/new" className="rounded-full border border-wb-line bg-white px-5 py-2.5 text-xs font-semibold text-wb-ink hover:bg-wb-cream">
+              직접 프로젝트 등록
+            </Link>
+          </div>
+        </div>
       ) : (
         <div className="space-y-4">
           {projects.map((project) => {

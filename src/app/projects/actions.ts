@@ -39,10 +39,10 @@ async function requireMember(next: string) {
   return { supabase, user, profile };
 }
 
-/** 의뢰인만. 이름이 비어 있으면 프로필 화면으로 보낸다. (1번 명세: "이름이 비어 있음"이 기준) */
+/** 창업가만. 이름이 비어 있으면 프로필 화면으로 보낸다. (1번 명세: "이름이 비어 있음"이 기준) */
 async function requireClient(next: string) {
   const member = await requireMember(next);
-  if (member.profile.role !== "client") return { error: "의뢰인 계정으로 이용해 주세요." } as const;
+  if (member.profile.role !== "client") return { error: "창업가 계정으로 이용해 주세요." } as const;
   if (!member.profile.name?.trim()) redirect(`/me/profile?next=${encodeURIComponent(next)}`);
   return member;
 }
@@ -58,15 +58,62 @@ export async function createProject(_prev: FormState, form: FormData): Promise<F
 
   // 등록할 때의 상태: 시작일이 앞으로이면 모집 예정, 아니면 모집 중 (TEAM.md)
   const status = new Date(kstDayStart(v.startDate)).getTime() > Date.now() ? "scheduled" : "recruiting";
-  const row = {
+  const rawPack = String(form.get("launch_pack") ?? "custom");
+  const launchPack = ["custom", "landing_1w", "web_mvp_3w", "app_launch_4w"].includes(rawPack) ? rawPack : "custom";
+  const rawBlueprintId = String(form.get("blueprint_id") ?? "").trim();
+  const blueprintId = uuidPattern.test(rawBlueprintId) ? rawBlueprintId : null;
+  const relayMode = String(form.get("relay_mode") ?? "single") === "relay";
+
+  const baseRow = {
     client_id: member.user.id,
     title: v.title, description: v.description, category: v.category, skills: v.skills, budget: v.budget,
     recruit_start_at: kstDayStart(v.startDate), recruit_end_at: kstDayEnd(v.endDate), status,
   };
-  let { data, error } = await member.supabase.from("projects").insert({ ...row, ...v.terms }).select("id").single();
+
+  if (relayMode) {
+    const designBudget = Math.max(10000, Math.round((v.budget * 0.3) / 10000) * 10000);
+    const devBudget = Math.max(10000, v.budget - designBudget);
+    const designTitle = `[디자인] ${v.title}`.slice(0, 100);
+    const devTitle = `[개발] ${v.title}`.slice(0, 100);
+    const designSkills = Array.from(new Set(["Figma", ...v.skills])).slice(0, 10);
+
+    const { error: relayError } = await member.supabase.from("projects").insert([
+      {
+        ...baseRow,
+        ...v.terms,
+        title: designTitle,
+        category: "디자인",
+        skills: designSkills,
+        budget: designBudget,
+        launch_pack: launchPack,
+        pack_stage: "design",
+        blueprint_id: blueprintId,
+      },
+      {
+        ...baseRow,
+        ...v.terms,
+        title: devTitle,
+        budget: devBudget,
+        launch_pack: launchPack,
+        pack_stage: "development",
+        blueprint_id: blueprintId,
+      },
+    ]);
+    if (relayError) {
+      return { error: "듀오 릴레이 프로젝트를 등록하지 못했습니다. 0700 SQL이 적용되었는지 확인해 주세요." };
+    }
+    refresh();
+    redirect("/me/projects");
+  }
+
+  let { data, error } = await member.supabase
+    .from("projects")
+    .insert({ ...baseRow, ...v.terms, launch_pack: launchPack, pack_stage: "single", blueprint_id: blueprintId })
+    .select("id")
+    .single();
   if (isMissingColumn(error)) {
     if (!isPlainTerms(v.terms)) return TERMS_NOT_READY;
-    ({ data, error } = await member.supabase.from("projects").insert(row).select("id").single());
+    ({ data, error } = await member.supabase.from("projects").insert(baseRow).select("id").single());
   }
   if (error || !data) return { error: "프로젝트를 등록하지 못했습니다. 입력 내용을 확인하고 다시 시도해 주세요." };
   refresh();
@@ -121,7 +168,7 @@ export async function updateProject(projectId: string, _prev: FormState, form: F
   redirect(`/projects/${projectId}`);
 }
 
-/** 의뢰인의 "모집 마감" 버튼. projects.status 를 직접 바꾸지 않고 3번의 close_project_applications 함수 하나를 부른다. */
+/** 창업가의 "모집 마감" 버튼. projects.status 를 직접 바꾸지 않고 3번의 close_project_applications 함수 하나를 부른다. */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState 가 넘기는 자리 인자
 export async function closeProject(projectId: string, _prev: FormState, _form: FormData): Promise<FormState> {
   if (!isSupabaseConfigured()) return NOT_CONNECTED;
@@ -158,13 +205,13 @@ export async function deleteProject(projectId: string, _prev: FormState, _form: 
   redirect("/me/projects");
 }
 
-/** 북마크 켜기/끄기. 프리랜서만. wanted 가 true 이면 추가, false 이면 삭제 */
+/** 북마크 켜기/끄기. 빌더만. wanted 가 true 이면 추가, false 이면 삭제 */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars -- useActionState 가 넘기는 자리 인자
 export async function toggleBookmark(projectId: string, wanted: boolean, _prev: FormState, _form: FormData): Promise<FormState> {
   if (!isSupabaseConfigured()) return NOT_CONNECTED;
   if (!uuidPattern.test(projectId)) return { error: "올바른 프로젝트가 아닙니다." };
   const { supabase, user, profile } = await requireMember(`/projects/${projectId}`);
-  if (profile.role !== "freelancer") return { error: "북마크는 프리랜서 계정에서 쓸 수 있습니다." };
+  if (profile.role !== "freelancer") return { error: "북마크는 빌더 계정에서 쓸 수 있습니다." };
   const result = wanted
     ? await supabase.from("bookmarks").upsert({ user_id: user.id, project_id: projectId }, { onConflict: "user_id,project_id", ignoreDuplicates: true })
     : await supabase.from("bookmarks").delete().eq("user_id", user.id).eq("project_id", projectId);

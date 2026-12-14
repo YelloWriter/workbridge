@@ -6,7 +6,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/profile";
 
 export default function RequestsPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-center">지원 요청을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <Requests />
     </Suspense>
   );
@@ -28,7 +28,7 @@ async function Requests() {
     clientIds.length ? supabase.from("profiles").select("id, company_name, name").in("id", clientIds) : Promise.resolve({ data: [] }),
   ]);
   const titles = new Map((projects ?? []).map((project) => [project.id, project.title as string]));
-  const senders = new Map((clients ?? []).map((client) => [client.id, (client.company_name as string | null)?.trim() || (client.name as string | null)?.trim() || "의뢰인"]));
+  const senders = new Map((clients ?? []).map((client) => [client.id, (client.company_name as string | null)?.trim() || (client.name as string | null)?.trim() || "창업가"]));
   return (
     <main className="mx-auto w-full max-w-xl px-4 py-12">
       <p className="text-sm font-semibold text-teal-700">빌드업</p>
@@ -39,7 +39,7 @@ async function Requests() {
         {rows.map((row) => (
           <li key={row.id} className="rounded-lg border border-slate-200 p-4 text-sm">
             <p className="text-base font-semibold text-slate-900">{titles.get(row.project_id) || "프로젝트"}</p>
-            <p className="mt-1 text-slate-600">보낸 의뢰인 {senders.get(row.client_id) || "의뢰인"}</p>
+            <p className="mt-1 text-slate-600">보낸 창업가 {senders.get(row.client_id) || "창업가"}</p>
             <p className="mt-3 whitespace-pre-wrap leading-6">{row.message}</p>
             <Link href={`/projects/${row.project_id}/apply`} className="mt-3 inline-flex rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-900">이 프로젝트에 지원하기</Link>
           </li>

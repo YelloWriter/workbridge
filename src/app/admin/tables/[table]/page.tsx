@@ -14,7 +14,7 @@ export default function AdminTablePage({
   searchParams: Promise<{ status?: string }>;
 }) {
   return (
-    <Suspense fallback={<p className="wb-admin-wait">목록을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <TableList params={params} searchParams={searchParams} />
     </Suspense>
   );

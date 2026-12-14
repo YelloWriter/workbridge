@@ -1,16 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { Brand } from "./brand";
 import "./shell.css";
 
 const GROUPS = [
-  { title: "프로젝트를 맡기고 싶어요", links: [
-    { href: "/projects/new", label: "프로젝트 등록" }, { href: "/partners", label: "파트너 찾기" },
-    { href: "/projects/similar", label: "비슷한 사례 찾기" },
+  { title: "창업가", links: [
+    { href: "/studio", label: "AI 런칭 스튜디오" }, { href: "/projects/new", label: "프로젝트 등록" },
+    { href: "/partners", label: "빌더 찾기" }, { href: "/projects/similar", label: "비슷한 사례 찾기" },
   ] },
-  { title: "함께 일하고 싶어요", links: [
-    { href: "/projects", label: "프로젝트 찾기" }, { href: "/me/applications", label: "내 지원 현황" },
-    { href: "/me/requests", label: "받은 지원 요청" },
+  { title: "빌더", links: [
+    { href: "/projects", label: "프로젝트 찾기" }, { href: "/builder-benefits", label: "빌더 전용 혜택" },
+    { href: "/me/applications", label: "내 지원 현황" }, { href: "/me/requests", label: "받은 지원 요청" },
   ] },
   { title: "빌드업", links: [
     { href: "/help", label: "이용방법" }, { href: "/pricing", label: "요금표" },
@@ -24,8 +23,8 @@ export function Footer() {
       <div className="wb-shell-footerTop">
         <div className="wb-shell-footerIntro">
           <Brand light />
-          <p>좋은 일은, 좋은 연결에서.<br />당신의 다음 프로젝트를 함께 만듭니다.</p>
-          <Link href="/support" className="wb-shell-footerContact">궁금한 점이 있나요? <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <p>첫 사업을 여는 가장 기분 좋은 방법, 빌드업.<br />머릿속 아이디어를 함께 진짜 서비스로 만들어요.</p>
+          <Link href="/support" className="wb-shell-footerContact">궁금한 점이 있나요?</Link>
         </div>
         <nav className="wb-shell-footerGroups" aria-label="바닥 메뉴">
           {GROUPS.map(group => <div key={group.title}><h2>{group.title}</h2>
@@ -34,8 +33,12 @@ export function Footer() {
         </nav>
       </div>
       <div className="wb-shell-footerBottom">
-        <p>© 빌드업. Built for better connections.</p>
-        <div><span>외주 매칭 플랫폼 프로젝트</span><Link href="/forgot-password">비밀번호 찾기</Link></div>
+        <p>© 빌드업. Built for faster launches.</p>
+        <div>
+          <Link href="/terms">이용약관</Link>
+          <Link href="/privacy">개인정보처리방침</Link>
+          <Link href="/forgot-password">비밀번호 찾기</Link>
+        </div>
       </div>
     </div>
   </footer>;

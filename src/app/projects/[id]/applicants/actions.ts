@@ -8,7 +8,7 @@ export async function decideApplication(projectId: string, applicationId: string
   if (!isSupabaseConfigured()) return { error: "서비스 연결을 준비하고 있습니다." };
   if (!uuidPattern.test(projectId) || !uuidPattern.test(applicationId) || !["accept", "reject"].includes(decision)) return { error: "올바른 요청이 아닙니다." };
   const { supabase, user, profile } = await requireMember(`/projects/${projectId}/applicants`);
-  if (profile.role !== "client") return { error: "의뢰인만 처리할 수 있습니다." };
+  if (profile.role !== "client") return { error: "창업가만 처리할 수 있습니다." };
   const { data: project, error: projectError } = await supabase.from("projects").select("client_id").eq("id", projectId).is("deleted_at", null).maybeSingle();
   if (projectError || !project || project.client_id !== user.id) return { error: "본인이 등록한 프로젝트만 처리할 수 있습니다." };
   const { data: application } = await supabase.from("applications").select("id").eq("id", applicationId).eq("project_id", projectId).maybeSingle();
@@ -38,7 +38,7 @@ export async function reproposeAmount(
   if (!isSupabaseConfigured()) return { error: "서비스 연결을 준비하고 있습니다." };
   if (!uuidPattern.test(projectId) || !uuidPattern.test(applicationId)) return { error: "올바른 요청이 아닙니다." };
   const { supabase, user, profile } = await requireMember(`/projects/${projectId}/applicants`);
-  if (profile.role !== "client") return { error: "의뢰인만 처리할 수 있습니다." };
+  if (profile.role !== "client") return { error: "창업가만 처리할 수 있습니다." };
   const { data: project, error: projectError } = await supabase
     .from("projects")
     .select("client_id")

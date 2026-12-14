@@ -20,7 +20,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 export default function ContractPage({ params }: { params: Promise<{ id: string }> }) {
   return (
-    <Suspense fallback={<Shell title="계약서"><p className="text-sm text-slate-600">불러오고 있어요…</p></Shell>}>
+    <Suspense fallback={null}>
       <ContractContent params={params} />
     </Suspense>
   );
@@ -44,7 +44,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
   if (!profile.name?.trim()) redirect(`/me/profile?next=${encodeURIComponent(next)}`);
 
   const { data: contract, error } = await supabase.from("contracts")
-    .select("id, project_id, client_id, freelancer_id, agreed_amount, status, client_signed_at, freelancer_signed_at, start_date, end_date")
+    .select("id, project_id, client_id, freelancer_id, agreed_amount, status, client_signed_at, freelancer_signed_at, client_stamp_url, freelancer_stamp_url, start_date, end_date")
     .eq("id", id)
     .is("deleted_at", null)
     .maybeSingle();
@@ -100,13 +100,13 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
           <Fact label="합의 금액" value={won(Number(contract.agreed_amount))} />
           <Fact label="시작일" value={formatDay(contract.start_date)} />
           <Fact label="종료일" value={formatDay(contract.end_date)} />
-          <Fact label="의뢰인" value={personLabel(client?.name, client?.company_name)} />
-          <Fact label="프리랜서" value={personLabel(freelancer?.name, null)} />
-          <Fact label="의뢰인 서명" value={signedAt(contract.client_signed_at)} />
-          <Fact label="프리랜서 서명" value={signedAt(contract.freelancer_signed_at)} />
+          <Fact label="창업가" value={personLabel(client?.name, client?.company_name)} />
+          <Fact label="빌더" value={personLabel(freelancer?.name, null)} />
+          <Fact label="창업가 서명" value={signedAt(contract.client_signed_at)} />
+          <Fact label="빌더 서명" value={signedAt(contract.freelancer_signed_at)} />
         </dl>
         {contract.status === "signing" && !mySignedAt && (
-          <SignForm contractId={contract.id} roleLabel={mineIsClient ? "의뢰인" : "프리랜서"} />
+          <SignForm contractId={contract.id} roleLabel={mineIsClient ? "창업가" : "빌더"} />
         )}
         {contract.status === "signing" && mySignedAt && (
           <p className="mt-6 text-sm text-slate-700">내 서명은 기록되었습니다. 상대방의 서명을 기다리고 있습니다.</p>
@@ -117,7 +117,7 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
             <Link href={`/payments/${contract.id}`} className="inline-flex items-center justify-center rounded-lg bg-teal-800 px-5 py-3 text-sm font-semibold text-white hover:bg-teal-900">
               결제 화면으로 이동
             </Link>
-            <p className="text-xs leading-5 text-slate-500">의뢰인이 대금을 넣는 화면입니다. 결제가 끝나야 작업이 시작됩니다.</p>
+            <p className="text-xs leading-5 text-slate-500">창업가가 대금을 넣는 화면입니다. 결제가 끝나야 작업이 시작됩니다.</p>
           </div>
         )}
         <p className="mt-4 text-sm">
@@ -125,7 +125,30 @@ async function ContractContent({ params }: { params: Promise<{ id: string }> }) 
           {" · "}
           <Link href="/meetings" className="text-teal-800 underline">미팅</Link>
         </p>
-        <StampForm contractId={contract.id} />
+        {signed && project && ["in_progress", "delivered", "completed"].includes(project.status) && (
+          <div className="mt-6 rounded-xl border border-teal-200 bg-teal-50/70 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold text-teal-950">체크포인트 보드 (보고 → 확인 · 작업물 · AI 런칭 검수)</p>
+                <p className="mt-1 text-xs text-teal-900">
+                  {project.status === "completed"
+                    ? "작업 완료 후 작업 로그는 7일, 최종 작업물은 30일 이내에 다운로드할 수 있으며 기간 만료 시 자동 삭제됩니다."
+                    : "빌더의 진행 보고를 확인하고, 확정된 방향으로 다음 단계를 진행하세요. 2인 릴레이 디자인 전달도 여기에서 처리합니다."}
+                </p>
+              </div>
+              <Link
+                href={`/contracts/${contract.id}/workspace`}
+                className="inline-flex shrink-0 items-center justify-center rounded-lg bg-teal-800 px-4 py-2.5 text-sm font-semibold text-white hover:bg-teal-900"
+              >
+                {project.status === "completed" ? "작업 로그 · 작업물 백업하기" : "체크포인트 보드 열기"}
+              </Link>
+            </div>
+          </div>
+        )}
+        <StampForm
+          contractId={contract.id}
+          existingStampUrl={mineIsClient ? contract.client_stamp_url : contract.freelancer_stamp_url}
+        />
         {signed && !mineIsClient && <FreelancerProgress contractId={contract.id} projectStatus={project?.status ?? ""} payment={payment} />}
         <DeliveryActions
           contractId={contract.id}

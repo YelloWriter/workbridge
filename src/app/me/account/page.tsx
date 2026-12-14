@@ -6,11 +6,11 @@ import { AccountForms } from "@/app/me/account/account-forms";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/profile";
 
-export const metadata: Metadata = { title: "계정 · 빌드업" };
+export const metadata: Metadata = { title: "계정 설정 · 빌드업" };
 
 export default function AccountPage() {
   return (
-    <Suspense fallback={<p className="p-8 text-center text-slate-500">계정을 준비하고 있습니다.</p>}>
+    <Suspense fallback={null}>
       <AccountContent />
     </Suspense>
   );
@@ -28,11 +28,26 @@ async function AccountContent() {
   } = await supabase.auth.getUser();
   if (!user) redirect("/login?next=/me/account");
 
+  const meta = (user.user_metadata ?? {}) as Record<string, unknown>;
+  const initialConsent = {
+    marketing: meta.marketing_consent !== false,
+    email: meta.email_consent !== false,
+    sms: meta.sms_consent !== false,
+    night: Boolean(meta.night_consent),
+  };
+
   return (
-    <main className="wb-page py-14">
-      <p className="text-sm font-medium text-wb-accent">계정</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-wb-ink">이메일과 탈퇴</h1>
-      <AccountForms email={user.email ?? ""} />
+    <main className="mx-auto w-full max-w-3xl px-5 py-12 sm:py-16">
+      <p className="text-xs font-bold text-wb-coral">빌드업 · 계정 설정</p>
+      <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-wb-ink">계정 · 보안 · 알림 설정</h1>
+      <p className="mt-2 text-sm text-wb-muted">
+        비밀번호와 이메일, 마케팅·이메일·SMS 알림 수신 동의를 한 곳에서 편하게 관리할 수 있어요.
+      </p>
+      <AccountForms
+        email={user.email ?? ""}
+        lastSignInAt={user.last_sign_in_at ?? null}
+        initialConsent={initialConsent}
+      />
     </main>
   );
 }

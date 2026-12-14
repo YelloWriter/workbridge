@@ -12,7 +12,7 @@ const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{1
 
 export default function AiEstimatePage({ params }: { params: Promise<{ projectId: string }> }) {
   return (
-    <Suspense fallback={<Shell title="AI 단가 분석"><p className="text-sm text-slate-600">불러오고 있어요…</p></Shell>}>
+    <Suspense fallback={null}>
       <AiEstimateContent params={params} />
     </Suspense>
   );

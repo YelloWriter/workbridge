@@ -42,8 +42,8 @@ export const ADMIN_TABLES: AdminTable[] = [
       text("id", "아이디", "readonly"), text("email", "이메일", "readonly"),
       select("role", "역할", [
         { value: "", label: "비어 있음" },
-        { value: "client", label: "의뢰인" },
-        { value: "freelancer", label: "프리랜서" },
+        { value: "client", label: "창업가" },
+        { value: "freelancer", label: "빌더" },
         { value: "admin", label: "관리자" },
       ]),
       text("name", "이름"), text("bio", "소개", "textarea"),
@@ -71,7 +71,7 @@ export const ADMIN_TABLES: AdminTable[] = [
     key: "projects", label: "프로젝트", group: "프로젝트", pk: ["id"], order: "created_at",
     list: ["title", "status", "budget", "client_id", "deleted_at"], softDelete: true,
     fields: [
-      text("client_id", "의뢰인", "readonly"), text("title", "제목"), text("description", "설명", "textarea"),
+      text("client_id", "창업가", "readonly"), text("title", "제목"), text("description", "설명", "textarea"),
       text("category", "분야"), { key: "skills", label: "기술", kind: "text", array: true },
       text("budget", "예산", "number"), select("status", "상태", PROJECT_STATUS),
       text("recruit_start_at", "모집 시작"), text("recruit_end_at", "모집 마감"),
@@ -91,7 +91,7 @@ export const ADMIN_TABLES: AdminTable[] = [
     key: "applications", label: "지원", group: "지원", pk: ["id"], order: "created_at",
     list: ["project_id", "freelancer_id", "status", "proposed_amount", "deleted_at"], softDelete: true,
     fields: [
-      text("project_id", "프로젝트", "readonly"), text("freelancer_id", "프리랜서", "readonly"),
+      text("project_id", "프로젝트", "readonly"), text("freelancer_id", "빌더", "readonly"),
       text("cover_letter", "소개", "textarea"), text("proposed_amount", "제안 금액", "number"),
       text("proposed_days", "제안 일수", "number"),
       select("status", "상태", [
@@ -112,8 +112,8 @@ export const ADMIN_TABLES: AdminTable[] = [
     key: "application_requests", label: "지원 요청", group: "지원", pk: ["id"], order: "created_at",
     list: ["project_id", "client_id", "freelancer_id", "deleted_at"], softDelete: true,
     fields: [
-      text("project_id", "프로젝트", "readonly"), text("client_id", "의뢰인", "readonly"),
-      text("freelancer_id", "프리랜서", "readonly"), text("message", "내용", "textarea"),
+      text("project_id", "프로젝트", "readonly"), text("client_id", "창업가", "readonly"),
+      text("freelancer_id", "빌더", "readonly"), text("message", "내용", "textarea"),
     ],
   },
   {
@@ -133,7 +133,7 @@ export const ADMIN_TABLES: AdminTable[] = [
     key: "ai_estimates", label: "참고 견적", group: "계약", pk: ["id"], order: "created_at",
     list: ["project_id", "client_id", "total_amount", "deleted_at"], softDelete: true,
     fields: [
-      text("project_id", "프로젝트", "readonly"), text("client_id", "의뢰인", "readonly"),
+      text("project_id", "프로젝트", "readonly"), text("client_id", "창업가", "readonly"),
       text("items", "항목 JSON", "textarea"), text("total_amount", "총액", "number"),
     ],
   },
@@ -141,8 +141,8 @@ export const ADMIN_TABLES: AdminTable[] = [
     key: "contracts", label: "계약", group: "계약", pk: ["id"], order: "created_at",
     list: ["project_id", "status", "agreed_amount", "deleted_at"], softDelete: true,
     fields: [
-      text("project_id", "프로젝트", "readonly"), text("client_id", "의뢰인", "readonly"),
-      text("freelancer_id", "프리랜서", "readonly"), text("agreed_amount", "합의 금액", "number"),
+      text("project_id", "프로젝트", "readonly"), text("client_id", "창업가", "readonly"),
+      text("freelancer_id", "빌더", "readonly"), text("agreed_amount", "합의 금액", "number"),
       select("status", "상태", [
         { value: "negotiating", label: "금액 합의 중" },
         { value: "signing", label: "서명 중" },
@@ -150,16 +150,16 @@ export const ADMIN_TABLES: AdminTable[] = [
         { value: "cancelled", label: "취소" },
       ]),
       text("start_date", "시작일"), text("end_date", "종료일"),
-      text("client_signed_at", "의뢰인 서명"), text("freelancer_signed_at", "프리랜서 서명"),
-      text("client_stamp_url", "의뢰인 도장"), text("freelancer_stamp_url", "프리랜서 도장"),
+      text("client_signed_at", "창업가 서명"), text("freelancer_signed_at", "빌더 서명"),
+      text("client_stamp_url", "창업가 도장"), text("freelancer_stamp_url", "빌더 도장"),
     ],
   },
   {
     key: "meetings", label: "미팅", group: "계약", pk: ["id"], order: "created_at",
     list: ["project_id", "status", "meet_at", "deleted_at"], softDelete: true,
     fields: [
-      text("project_id", "프로젝트", "readonly"), text("client_id", "의뢰인", "readonly"),
-      text("freelancer_id", "프리랜서", "readonly"),
+      text("project_id", "프로젝트", "readonly"), text("client_id", "창업가", "readonly"),
+      text("freelancer_id", "빌더", "readonly"),
       select("status", "상태", [
         { value: "scheduled", label: "미팅 예정" },
         { value: "discussing", label: "논의 중" },
