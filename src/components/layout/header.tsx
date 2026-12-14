@@ -160,7 +160,7 @@ function SiteHeader({
                 >
                   {badge && (
                     <span
-                      className={`wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-tight shadow-sm md:absolute md:-top-5 md:left-1/2 md:inline-flex md:-translate-x-1/2 ${style.badge}`}
+                      className={`wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-tight shadow-sm md:absolute md:-bottom-5 md:left-1/2 md:inline-flex md:-translate-x-1/2 ${style.badge}`}
                     >
                       {badge}
                     </span>
@@ -204,7 +204,7 @@ function SiteHeader({
                 >
                   {guideHl.is_highlighted && guideBadge && (
                     <span
-                      className={`wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-tight shadow-sm md:absolute md:-top-5 md:left-1/2 md:inline-flex md:-translate-x-1/2 ${guideStyle.badge}`}
+                      className={`wb-animate-float pointer-events-none hidden whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-tight shadow-sm md:absolute md:-bottom-5 md:left-1/2 md:inline-flex md:-translate-x-1/2 ${guideStyle.badge}`}
                     >
                       {guideBadge}
                     </span>

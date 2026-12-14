@@ -79,7 +79,7 @@ export function NavHighlightsEditor({ initialItems }: { initialItems: NavHighlig
                   >
                     {badge && (
                       <span
-                        className={`pointer-events-none absolute -top-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-tight shadow-sm ${style.badge}`}
+                        className={`pointer-events-none absolute -bottom-5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full px-2 py-0.5 text-[10px] font-extrabold leading-tight shadow-sm ${style.badge}`}
                       >
                         {badge}
                       </span>
