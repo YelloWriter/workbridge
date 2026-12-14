@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Suspense } from "react";
+import { cache, Suspense } from "react";
 import { connection } from "next/server";
 import {
   ChevronDown,
@@ -22,6 +22,15 @@ import { BASE_LIST_PARAMS, money, remainingText, type ListParams, type Project }
 import "@/components/home/home.css";
 
 const LATEST: ListParams = { ...BASE_LIST_PARAMS, status: "recruiting" };
+
+// Share one fresh project query between the showcase and the latest-project list per request.
+const getHomeProjects = cache(async () => {
+  try {
+    return await searchProjects(LATEST, 12);
+  } catch {
+    return null;
+  }
+});
 
 const QUICK_CHIPS = [
   { label: "아이디어부터 정리하기", href: "/studio", icon: Sparkles, accent: true },
@@ -139,7 +148,7 @@ export default function Home() {
 
         {/* Prominent Floating Scroll Cue */}
         <a
-          href="#home-relay"
+          href="#home-showcase"
           aria-label="아래로 내려서 살펴보기"
           className="wb-animate-float absolute bottom-7 left-1/2 z-10 hidden -translate-x-1/2 items-center gap-2 rounded-full border border-white/35 bg-black/35 px-6 py-3 text-sm font-bold text-white shadow-[0_10px_28px_rgba(0,0,0,0.28)] backdrop-blur-md transition hover:bg-black/50 sm:inline-flex"
         >
@@ -181,8 +190,8 @@ export default function Home() {
 
             {/* Responsive CTA + Seamless 3D Artwork */}
             <div className="flex shrink-0 items-center gap-4 sm:gap-6">
-              <span className="wb-btn-primary hidden px-5 py-2.5 text-xs md:inline-flex">
-                할인 받고 시작하기
+              <span className="hidden md:block">
+                <span className="wb-btn-primary px-5 py-2.5 text-xs">할인 받고 시작하기</span>
               </span>
               <figure
                 className="relative h-24 w-28 shrink-0 overflow-hidden sm:h-32 sm:w-40 lg:h-36 lg:w-48"
@@ -204,6 +213,13 @@ export default function Home() {
             </div>
           </div>
         </Link>
+      </section>
+
+      {/* Project showcase: directly after the holiday offer, before the relay preview. */}
+      <section id="home-showcase" className="mx-auto w-full max-w-6xl scroll-mt-28 px-5 pt-12 sm:pt-16" aria-label="빌드업 프로젝트 쇼케이스">
+        <Suspense fallback={<p className="py-10 text-sm text-wb-muted" role="status">프로젝트 쇼케이스를 불러오고 있어요…</p>}>
+          <HomeProjectShowcase />
+        </Suspense>
       </section>
 
       {/* Live Animated Duo Relay Board (Real User Status when Logged In, Animated Preview otherwise) */}
@@ -319,6 +335,7 @@ export default function Home() {
 async function HomeActivePopup() {
   await connection();
   if (!isSupabaseConfigured()) return null;
+  let popups: SitePopupData[] = [];
   try {
     const supabase = await createClient();
     const { data } = await supabase
@@ -328,14 +345,19 @@ async function HomeActivePopup() {
       .is("deleted_at", null)
       .order("created_at", { ascending: true })
       .limit(3);
-    if (!data || data.length === 0) return null;
-    return <SitePopupModal popups={data as SitePopupData[]} />;
+    popups = (data ?? []) as SitePopupData[];
   } catch {
     return null;
   }
+  return popups.length > 0 ? <SitePopupModal popups={popups} /> : null;
 }
 
 async function HomeLiveRelay() {
+  const item = await getHomeRelayItem();
+  return <LiveRelayBanner item={item} />;
+}
+
+async function getHomeRelayItem(): Promise<LiveRelayItem> {
   await connection();
 
   const defaultPreview: LiveRelayItem = {
@@ -352,7 +374,7 @@ async function HomeLiveRelay() {
   };
 
   if (!isSupabaseConfigured()) {
-    return <LiveRelayBanner item={defaultPreview} />;
+    return defaultPreview;
   }
 
   try {
@@ -362,7 +384,7 @@ async function HomeLiveRelay() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return <LiveRelayBanner item={defaultPreview} />;
+      return defaultPreview;
     }
 
     // 1. Check signed-in user's most recent active project (as client)
@@ -398,7 +420,7 @@ async function HomeLiveRelay() {
           ? "계약이 체결되어 빌더와 릴레이가 활발히 진행 중이에요."
           : "지원 중인 빌더를 확인하고 바통을 넘길 준비를 해 보세요.",
       };
-      return <LiveRelayBanner item={liveItem} />;
+      return liveItem;
     }
 
     // 2. Check signed-in user's most recent AI blueprint
@@ -425,23 +447,33 @@ async function HomeLiveRelay() {
         ctaLabel: "기획서 이어서 발주하기",
         statusNote: "AI 기획서가 준비됐어요! 이제 디자인·개발 빌더에게 바통을 넘겨 보세요.",
       };
-      return <LiveRelayBanner item={liveItem} />;
+      return liveItem;
     }
   } catch {
     /* Fall back gracefully to preview */
   }
 
-  return <LiveRelayBanner item={defaultPreview} />;
+  return defaultPreview;
+}
+
+async function HomeProjectShowcase() {
+  await connection();
+  const result = await getHomeProjects();
+  if (!result) {
+    return <p className="py-6 text-sm text-wb-muted" role="status">프로젝트를 불러오지 못했어요. <Link href="/projects" className="font-semibold underline">프로젝트 목록에서 확인하기</Link></p>;
+  }
+  if (!result.items.length) return null;
+  return (
+    <>
+      {!isSupabaseConfigured() && <p className="mb-4 text-xs text-wb-muted">미리보기용 프로젝트입니다. 서비스 연결 후 실제 모집 정보를 보여드려요.</p>}
+      <ProjectPortfolioMarquee projects={result.items} className="" />
+    </>
+  );
 }
 
 async function LatestProjects() {
   await connection();
-  let result: { items: Project[] } | null = null;
-  try {
-    result = await searchProjects(LATEST, 12);
-  } catch {
-    /* Keep home usable when project query fails */
-  }
+  const result = await getHomeProjects();
   if (!result) {
     return (
       <div className="wb-surface p-8 text-center" role="status">
@@ -479,7 +511,6 @@ async function LatestProjects() {
           <HomeProjectCard key={project.id} project={project} />
         ))}
       </div>
-      {items.length > 3 && <ProjectPortfolioMarquee projects={items} />}
     </>
   );
 }
