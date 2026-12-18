@@ -56,11 +56,12 @@ async function TableList({
       </p>
       {statusField && !problem && (
         <div className="wb-admin-filters" aria-label="상태">
-          <Link href={`/admin/tables/${table.key}`} className={status ? undefined : "is-active"}>전체</Link>
+          <Link href={`/admin/tables/${table.key}`} scroll={false} className={status ? undefined : "is-active"}>전체</Link>
           {statusField.options?.filter((option) => option.value).map((option) => (
             <Link
               key={option.value}
               href={`/admin/tables/${table.key}?status=${encodeURIComponent(option.value)}`}
+              scroll={false}
               className={status === option.value ? "is-active" : undefined}
             >
               {option.label}

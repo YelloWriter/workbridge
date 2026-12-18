@@ -76,7 +76,7 @@ async function NotificationsContent({ searchParams }: { searchParams: Promise<{ 
     <NotificationLiveUpdates userId={user.id} initialCount={unread ?? 0} />
     <nav className="mb-4 flex flex-wrap gap-2 text-sm">
       {GROUPS.map((item) => (
-        <Link key={item.id} href={item.id === "all" ? "/notifications" : `/notifications?group=${item.id}`} className={`rounded-full border px-3 py-1 ${group === item.id ? "border-teal-800 bg-teal-800 text-white" : "border-slate-300 text-slate-700"}`}>{item.label}</Link>
+        <Link key={item.id} href={item.id === "all" ? "/notifications" : `/notifications?group=${item.id}`} scroll={false} className={`rounded-full border px-3 py-1 ${group === item.id ? "border-teal-800 bg-teal-800 text-white" : "border-slate-300 text-slate-700"}`}>{item.label}</Link>
       ))}
     </nav>
     <div className="mb-6 flex items-center justify-between gap-4"><p className="text-sm text-slate-600">안 읽은 알림 {unread ?? 0}개</p>

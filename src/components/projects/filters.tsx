@@ -1,14 +1,34 @@
+"use client";
+
+import type { FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { CATEGORIES, SKILLS } from "@/lib/constants";
 import { activeFilterCount, displayStatusLabels, LOCATIONS, projectTypeLabels, searchTargetLabels, type ListParams, type ProjectType, type SearchTarget } from "./model";
 import { buttonClass, inputClass, subButtonClass } from "./ui";
 
-/** 목록의 검색·필터 폼. 주소(?)로 보내는 일반 폼이라 자바스크립트 없이도 동작합니다. */
+/** 목록의 검색·필터 폼. 자바스크립트가 켜진 환경에서는 스크롤 위치를 유지한 채 주소(?)를 바꿉니다. */
 export function ProjectFilters({ params }: { params: ListParams }) {
+  const router = useRouter();
   const count = activeFilterCount(params);
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const search = new URLSearchParams();
+    for (const [key, rawValue] of formData.entries()) {
+      const value = String(rawValue).trim();
+      if (!value) continue;
+      if (key === "target" && value === "all") continue;
+      search.append(key, value);
+    }
+    const query = search.toString();
+    router.push(query ? `/projects?${query}` : "/projects", { scroll: false });
+  }
+
   return (
     // 주소 조건이 바뀌면 폼을 새로 그린다. "필터 초기화"(화면 이동 없이 주소만 바뀜) 뒤에 전 조건이 칸에 남지 않게 한다.
-    <form key={JSON.stringify(params)} action="/projects" method="get" className="wb-card mb-6 space-y-4 p-5 sm:p-6">
+    <form key={JSON.stringify(params)} action="/projects" method="get" onSubmit={handleSubmit} className="wb-card mb-6 space-y-4 p-5 sm:p-6">
       {params.sort !== "latest" && <input type="hidden" name="sort" value={params.sort} />}
       <div className="flex flex-wrap gap-3">
         <label className="shrink-0">
@@ -86,7 +106,7 @@ export function ProjectFilters({ params }: { params: ListParams }) {
         </fieldset>
         <div className="mt-5 flex flex-wrap gap-3">
           <button type="submit" className={buttonClass}>필터 적용</button>
-          <Link href="/projects" className={subButtonClass}>필터 초기화</Link>
+          <Link href="/projects" scroll={false} className={subButtonClass}>필터 초기화</Link>
         </div>
       </details>
     </form>

@@ -90,6 +90,7 @@ async function ProjectList({ searchParams }: { searchParams: SearchParams }) {
             <Link
               key={card.label}
               href={listHref(params, { category: card.id, page: 1 })}
+              scroll={false}
               aria-current={active ? "page" : undefined}
               className={`wb-btn-pop group flex flex-col justify-between rounded-[22px] border p-4 text-left transition-all ${
                 active
@@ -132,7 +133,7 @@ async function ProjectList({ searchParams }: { searchParams: SearchParams }) {
         <p className="text-sm text-wb-muted">총 <b className="text-wb-ink">{total.toLocaleString("ko-KR")}</b>개{params.page > 1 && ` · ${params.page}/${last} 페이지`}</p>
         <nav aria-label="정렬" className="flex gap-1.5 text-xs font-semibold">
           {(Object.keys(sortLabels) as SortKey[]).map((key) => (
-            <Link key={key} href={listHref(params, { sort: key, page: 1 })} aria-current={params.sort === key ? "true" : undefined}
+            <Link key={key} href={listHref(params, { sort: key, page: 1 })} scroll={false} aria-current={params.sort === key ? "true" : undefined}
               className={`rounded-full px-3.5 py-1.5 transition ${params.sort === key ? "bg-wb-forest text-white" : "border border-wb-line bg-white text-wb-muted hover:bg-wb-cream hover:text-wb-ink"}`}>
               {sortLabels[key]}
             </Link>
@@ -140,7 +141,7 @@ async function ProjectList({ searchParams }: { searchParams: SearchParams }) {
         </nav>
       </div>
       {items.length === 0 ? (
-        <Notice>조건에 맞는 프로젝트가 없어요. 검색어나 필터를 줄여 보세요. <Link href="/projects" className="underline">전체 보기</Link></Notice>
+        <Notice>조건에 맞는 프로젝트가 없어요. 검색어나 필터를 줄여 보세요. <Link href="/projects" scroll={false} className="underline">전체 보기</Link></Notice>
       ) : (
         <div className="grid gap-5 md:grid-cols-2">{items.map((project) => <ProjectCard key={project.id} project={project} />)}</div>
       )}
@@ -162,7 +163,7 @@ function SavedFilters({ params, saved }: { params: ListParams; saved: { id: stri
         <ul className="flex flex-wrap gap-2">
           {saved.map((f) => (
             <li key={f.id} className="flex items-center gap-1 rounded-full border border-slate-300 py-1 pl-3 pr-1 text-sm">
-              <Link href={`/projects?${f.query}`} className="font-semibold text-teal-800 hover:underline">{f.name}</Link>
+              <Link href={`/projects?${f.query}`} scroll={false} className="font-semibold text-teal-800 hover:underline">{f.name}</Link>
               <ActionButton action={removeSavedFilter.bind(null, f.id)} label="✕" pendingLabel="…"
                 className="rounded-full px-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900" />
             </li>

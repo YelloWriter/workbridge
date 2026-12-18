@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Maximize2 } from "lucide-react";
 import { DetailModal } from "@/components/ui/detail-modal";
+import { LinkifiedText } from "@/components/ui/linkified-text";
 import { PRIORITY_LABELS, type BlueprintFeature } from "@/components/studio/blueprint-schema";
 
 export function ProjectDescriptionCard({
@@ -35,12 +36,14 @@ export function ProjectDescriptionCard({
             isLong ? "line-clamp-5" : ""
           }`}
         >
-          {description}
+          {isLong ? description : <LinkifiedText text={description} />}
         </p>
       </section>
 
       <DetailModal open={open} onClose={() => setOpen(false)} title={`${title} · 상세 설명`}>
-        <p className="whitespace-pre-wrap break-words text-sm leading-7 text-wb-ink">{description}</p>
+        <p className="whitespace-pre-wrap break-words text-sm leading-7 text-wb-ink">
+          <LinkifiedText text={description} />
+        </p>
       </DetailModal>
     </>
   );

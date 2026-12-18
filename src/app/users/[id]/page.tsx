@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { ROLES } from "@/lib/constants";
 import { PublicReviews } from "@/components/reviews/public-reviews";
+import { LinkifiedText, safeHttpUrl } from "@/components/ui/linkified-text";
 import { RequestForm } from "./request-form";
 import { createClient } from "@/lib/supabase/server";
 import { PUBLIC_PROFILE_COLUMNS, isSupabaseConfigured, type Profile } from "@/lib/supabase/profile";
@@ -27,19 +28,19 @@ async function UserContent({ params }: { params: Promise<{ id: string }> }) {
   }
 
   const roleLabel = ROLES.find((role) => role.value === profile.role)?.label ?? profile.role;
-  const rows =
+  const rows: { label: string; value: string | null | undefined; isUrl?: boolean }[] =
     profile.role === "client"
       ? [
-          ["회사", profile.company_name],
-          ["업종", profile.business_field],
-          ["웹사이트", profile.website],
+          { label: "회사", value: profile.company_name },
+          { label: "업종", value: profile.business_field },
+          { label: "웹사이트", value: profile.website, isUrl: true },
         ]
       : [
-          ["분야", profile.category],
-          ["기술", profile.skills?.join(", ")],
-          ["경력", profile.career_years == null ? null : `${profile.career_years}년`],
-          ["시간당 금액", profile.hourly_rate == null ? null : `${profile.hourly_rate.toLocaleString("ko-KR")}원`],
-          ["포트폴리오", profile.portfolio_url],
+          { label: "분야", value: profile.category },
+          { label: "기술", value: profile.skills?.join(", ") },
+          { label: "경력", value: profile.career_years == null ? null : `${profile.career_years}년` },
+          { label: "시간당 금액", value: profile.hourly_rate == null ? null : `${profile.hourly_rate.toLocaleString("ko-KR")}원` },
+          { label: "포트폴리오", value: profile.portfolio_url, isUrl: true },
         ];
 
   return (
@@ -58,16 +59,35 @@ async function UserContent({ params }: { params: Promise<{ id: string }> }) {
           <p className="text-sm text-slate-600">{roleLabel}</p>
         </div>
       </div>
-      {profile.bio && <p className="mt-6 whitespace-pre-wrap text-sm leading-7 text-slate-700">{profile.bio}</p>}
+      {profile.bio && (
+        <p className="mt-6 whitespace-pre-wrap text-sm leading-7 text-slate-700">
+          <LinkifiedText text={profile.bio} />
+        </p>
+      )}
       <dl className="mt-6 space-y-3">
-        {rows.map(([label, value]) =>
-          value ? (
+        {rows.map(({ label, value, isUrl }) => {
+          if (!value) return null;
+          const safeHref = isUrl ? safeHttpUrl(value) : null;
+          return (
             <div key={label}>
               <dt className="text-xs text-slate-500">{label}</dt>
-              <dd className="text-sm text-slate-800">{value}</dd>
+              <dd className="text-sm text-slate-800">
+                {safeHref ? (
+                  <a
+                    href={safeHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-wb-coral underline underline-offset-2 break-all hover:text-wb-coral-hover"
+                  >
+                    {value}
+                  </a>
+                ) : (
+                  <LinkifiedText text={value} />
+                )}
+              </dd>
             </div>
-          ) : null,
-        )}
+          );
+        })}
       </dl>
       <ProfileEntries userId={profile.id} />
       <SupportRequest freelancerId={profile.id} role={profile.role} />
@@ -93,7 +113,11 @@ async function ProfileEntries({ userId }: { userId: string }) {
         <li key={entry.id}>
           <span className="text-slate-500">{ENTRY_LABEL[entry.kind] ?? entry.kind}</span> · {entry.title}
           {entry.year ? ` (${entry.year})` : ""}
-          {entry.detail ? <span className="block text-slate-600">{entry.detail}</span> : null}
+          {entry.detail ? (
+            <span className="block text-slate-600">
+              <LinkifiedText text={entry.detail} />
+            </span>
+          ) : null}
         </li>
       ))}
     </ul>

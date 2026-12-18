@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { DetailModal } from "@/components/ui/detail-modal";
 import { PartnerServiceCover } from "./partner-service-cover";
+import { LinkifiedText, safeHttpUrl } from "@/components/ui/linkified-text";
 import {
   EXPERIENCE_FILTERS,
   ROLE_FILTERS,
@@ -636,8 +637,25 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
             <div className="wb-card p-5">
               <p className="text-xs font-bold text-wb-muted">빌더 소개</p>
               <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-wb-ink">
-                {selected.bio || "아직 상세 소개가 등록되지 않았습니다."}
+                {selected.bio ? (
+                  <LinkifiedText text={selected.bio} />
+                ) : (
+                  "아직 상세 소개가 등록되지 않았습니다."
+                )}
               </p>
+              {safeHttpUrl(selected.portfolioUrl) && (
+                <p className="mt-3 text-xs">
+                  <span className="font-bold text-wb-muted">포트폴리오 링크: </span>
+                  <a
+                    href={safeHttpUrl(selected.portfolioUrl)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-wb-coral underline underline-offset-2 break-all hover:text-wb-coral-hover"
+                  >
+                    {selected.portfolioUrl}
+                  </a>
+                </p>
+              )}
             </div>
 
             {/* Featured Portfolio Showcase Window */}
@@ -685,7 +703,7 @@ export function PartnersBrowser({ partners }: { partners: PartnerProfile[] }) {
                         </h4>
                         {pf.detail && (
                           <p className="mt-1.5 text-xs leading-5 text-wb-muted">
-                            {pf.detail}
+                            <LinkifiedText text={pf.detail} />
                           </p>
                         )}
                       </div>
